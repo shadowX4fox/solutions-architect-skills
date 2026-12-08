@@ -111,6 +111,11 @@ if ! bun test; then
     echo "   then update FROZEN_SHA and FROZEN_VERSION in utils/manifest.test.ts."
     exit 1
 fi
+# the command center's snapshot test (headless Chrome) runs alone — bunfig.toml keeps it out of the run above
+if ! bun run test:snapshot; then
+    echo "❌ ERROR: the command center snapshot test failed."
+    exit 1
+fi
 echo ""
 
 # Validate skill frontmatter. An over-long description is silently truncated at

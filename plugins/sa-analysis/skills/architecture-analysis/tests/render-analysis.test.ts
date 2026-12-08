@@ -167,6 +167,24 @@ describe("render-analysis", () => {
     expect(md).toMatch(/\| B1 ⚡ SPOF\+Blast \| `Component C1` \(SPOF C1\)/);
   });
 
+  test("an Isolated row the report or the SPOF report contradicts is refused before anything is written (issue #29)", () => {
+    run(syntheticFill("spof", "en"));   // the SPOF report names `Component C1` a critical single point of failure
+    const f: any = syntheticFill("blast-radius", "en");
+    const high = f.sections["High-Blast Components"].rows[0].cells.Component;
+    f.sections["Isolated Components"].rows = [
+      { cells: { Component: high, Type: "Service", "Why Isolated": "Fan-out 0" } },
+      { cells: { Component: "`Component C1`", Type: "Web Application", "Why Isolated": "Fan-out 0; the users lose every flow (S1)" } },
+      { cells: { Component: "`Store 9`", Type: "Cache", "Why Isolated": "Circuit breaker with a fallback read (docs/08 § 10.3)" } },
+    ];
+    const r = run(f);
+    expect(r.code).toBe(1);
+    const errs = r.json.errors.join("\n");
+    expect(errs).toContain("is in both High-Blast Components and Isolated Components");
+    expect(errs).toContain("its own row states an S1 impact");
+    expect(errs).toMatch(/SPOF report names it a critical single point of failure \(C1\)/);
+    expect(errs).not.toContain("Store 9");
+  });
+
   test("a blast label the judge has not answered joins nothing and is reported as undecided with the worksheet", () => {
     run(syntheticFill("spof", "en"));
     const f: any = syntheticFill("blast-radius", "en");

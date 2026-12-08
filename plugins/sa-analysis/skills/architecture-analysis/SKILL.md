@@ -347,6 +347,11 @@ prints (`… · <n> SPOF cross-reference(s) from analysis/SPOF-<date>.md`) is th
 both reports present is a naming mismatch to report, not a failure. Skip the step when either lens
 was not part of this run — Blast Radius already joined against whatever SPOF report was on disk.
 
+The same pass refuses an **Isolated** row that the SPOF report names a critical (C) single point of
+failure (exit 1, `Isolated Components: …`). Move that row out of the fill's `Isolated Components`
+into `High-Blast Components` with its tier from the payload's Flow reach table
+(`BLAST_RADIUS.md` § Entry Components), then re-run the command.
+
 ---
 
 ## Step 4 — Collect Results and Report

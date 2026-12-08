@@ -16,6 +16,9 @@ bun run build
 # Run unit tests (Bun test framework)
 bun test
 
+# The command center's snapshot test (headless Chrome) — kept out of `bun test` by bunfig.toml, run alone
+bun run test:snapshot
+
 # Run tests in a specific file
 bun test plugins/sa-records/skills/architecture-definition-record/tests/catalog-diff.test.ts
 

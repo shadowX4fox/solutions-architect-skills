@@ -128,6 +128,14 @@ describe("analysis-prepare", () => {
     expect(facts("coupling").edges.filter((e: any) => e.source === "docs/05")).toEqual([]);
   });
 
+  test("blast radius: the flows each component carries, and an entry component — fan-out 0, flows through it — is never isolated by fan-out (issue #29)", () => {
+    run("blast-radius");
+    const p = payload("blast-radius");
+    expect(p).toContain("Flow reach");
+    expect(p).toContain("| `Ledger API` | 1 | 1 of 1 (100 %) | S1 | 0 | entry |");   // nothing depends on it, every flow runs through it
+    expect(p).toContain("| `Ledger DB` | 1 | 1 of 1 (100 %) | S1 | 1 |  |");          // carries the flow, and the API depends on it: not an entry
+  });
+
   test("latency: the flow's own block is carried verbatim and no sum of phase budgets is printed", () => {
     run("latency-budget");
     const p = payload("latency-budget");

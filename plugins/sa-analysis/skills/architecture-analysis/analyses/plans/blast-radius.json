@@ -45,7 +45,7 @@
       "id": "^B\\d{1,3}$",
       "omitWhenEmpty": false,
       "htmlOmit": false,
-      "note": "components with total blast fan-out > 3, ordered by fan-out descending; B1, B2 … in that order; Tier S1–S4; Cascade Risk = Cascading / Bulkhead / Fail-open / Fail-closed; the renderer adds the ⚡ SPOF+Blast marker from the latest SPOF report — do not write it"
+      "note": "components with total blast fan-out > 3, and every component scored S1 or S2 whatever its fan-out — an entry component (Flow reach table: entry) with Direct Consumers = Actors (<n> of <m> user flows); ordered by fan-out descending, then tier; B1, B2 … in that order; Tier S1–S4; Cascade Risk = Cascading / Bulkhead / Fail-open / Fail-closed; the renderer adds the ⚡ SPOF+Blast marker from the latest SPOF report — do not write it"
     },
     {
       "key": "Isolated Components",
@@ -62,7 +62,7 @@
       ],
       "omitWhenEmpty": false,
       "htmlOmit": false,
-      "note": "components whose failure is fully contained (fan-out 0 or Isolated tier)"
+      "note": "components whose failure is contained by a documented bulkhead, fallback or circuit breaker — Why Isolated names it and where it is documented; fan-out 0 alone never qualifies, and a component in the High-Blast table, scored S1 or a critical (C) SPOF is never Isolated (the renderer rejects it)"
     },
     {
       "key": "Cascade Paths",

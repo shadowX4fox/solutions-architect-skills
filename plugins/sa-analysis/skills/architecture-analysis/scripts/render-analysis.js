@@ -314,6 +314,16 @@ const fill = JSON.parse(fs.readFileSync(path.resolve(fillPath), "utf8").replace(
 const plan = loadPlan(fill.lens);
 fill.today = opt('--today') || fill.today || new Date().toISOString().slice(0, 10);
 const errors = validate(plan, fill);
+// Blast Radius: an Isolated row the report or the SPOF report contradicts is refused before anything is written (issue #29)
+if (plan.lens === 'blast-radius') {
+  const BC = require('./blast-check.js'), sec = (k) => ((fill.sections || {})[k] || {}).rows || [];
+  const spof = latestReport(path.join(root, 'analysis'), 'SPOF');
+  BC.isolatedConflicts({
+    high: sec('High-Blast Components').map((r) => (r.cells || {}).Component).filter(Boolean),
+    isolated: sec('Isolated Components').map((r) => ({ component: (r.cells || {}).Component, why: (r.cells || {})['Why Isolated'] })),
+    spofCritical: spof ? BC.spofCriticalOf(fs.readFileSync(spof, 'utf8').replace(/\r\n?/g, '\n')) : [],
+  }).forEach((c) => errors.push(`Isolated Components: ${c.message}`));
+}
 if (errors.length) {
   if (jsonOut) console.log(JSON.stringify({ ok: false, errors }, null, 2));
   else { console.error(`✗ ${fill.lens} fill: ${errors.length} problem(s)`); errors.forEach((e) => console.error(`    ✗ ${e}`)); }

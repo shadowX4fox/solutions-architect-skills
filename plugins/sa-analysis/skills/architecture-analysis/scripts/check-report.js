@@ -28,7 +28,24 @@ targets.forEach(t => {
   else files.push(p);
 });
 
-const results = files.map(f => checkReport(f, fs.readFileSync(f, "utf8").replace(/\r\n?/g, "\n")));
+const BC = require('./blast-check.js');
+const readMd = (f) => fs.readFileSync(f, "utf8").replace(/\r\n?/g, "\n");
+// a Blast Radius report is also held to itself and to the SPOF report beside it — the same date, else the newest (issue #29)
+const spofFor = (f) => {
+  const dir = path.dirname(f), date = (path.basename(f).match(/(\d{4}-\d{2}-\d{2})/) || [])[1];
+  const all = fs.readdirSync(dir).filter(n => /^SPOF-\d{4}-\d{2}-\d{2}\.md$/i.test(n)).sort();
+  const pick = all.find(n => date && n.includes(date)) || all.pop();
+  return pick ? path.join(dir, pick) : null;
+};
+const results = files.map(f => {
+  const md = readMd(f), r = checkReport(f, md);
+  if (/^BLAST-RADIUS-.*\.md$/i.test(path.basename(f)) && !r.skipped) {
+    const spof = spofFor(f);
+    BC.isolatedConflicts(Object.assign(BC.fromMarkdown(md), { spofCritical: spof ? BC.spofCriticalOf(readMd(spof)) : [] }))
+      .forEach(c => r.errors.push({ message: `Isolated Components: ${c.message}` }));
+  }
+  return r;
+});
 const rel = (f) => path.relative(process.cwd(), f).replace(/\\/g, '/') || f;
 if (json) {
   console.log(JSON.stringify(results.map(r => Object.assign({}, r, { file: rel(r.file), items: r.items.map(i => ({ id: i.id, label: i.label, severity: i.severity || null })) })), null, 2));

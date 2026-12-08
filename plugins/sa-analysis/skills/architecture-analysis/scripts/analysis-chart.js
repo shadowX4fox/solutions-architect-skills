@@ -336,6 +336,7 @@ function lensModel(root, lens, focus, view) {
     return { kind, lens, file: rep.file, date: rep.date, groups: f ? groups.filter((x) => normName(x.id) === f || normName(x.title).includes(f)) : groups, focus };
   }
   if (kind === 'graph') {
+    const tierRank = (t) => { const m = String(t || '').match(/S([1-4])/i); return m ? +m[1] : 9; };
     // a report without the section (no anchor — a hand-written or pre-renderer report) cannot be read: named, never drawn as
     // "no high-blast component"; the section present with no rows is a result, not a failure — the figure says so (11.8.6)
     if (!/<!--\s*SECTION:\s*High-Blast Components\s*-->/.test(rep.md)) throw Object.assign(new Error(`${rep.file} has no High-Blast Components section`), { code: 1 });
@@ -346,7 +347,8 @@ function lensModel(root, lens, focus, view) {
     tier: c(r, /^Tier/i), direct: list(c(r, /Direct/i)), indirect: list(c(r, /Indirect/i)),
       fanout: c(r, /Fan-out/i), cascade: c(r, /Cascade/i), bulkhead: c(r, /Bulkhead/i) }));
     const pick = (f && rows.find((r) => normName(r.name) === f || normName(r.id) === f)) || (f && rows.find((r) => normName(r.name).includes(f)))
-      || rows.slice().sort((x, y) => (parseInt(y.fanout, 10) || 0) - (parseInt(x.fanout, 10) || 0))[0];
+      // the widest; at equal fan-out the higher tier — an entry component (fan-out 0, S1) is the figure when nothing is wider
+      || rows.slice().sort((x, y) => (parseInt(y.fanout, 10) || 0) - (parseInt(x.fanout, 10) || 0) || tierRank(x.tier) - tierRank(y.tier))[0];
     let links = [];
     try { links = JSON.parse(fs.readFileSync(path.join(root, '.cache', 'sa-skills', 'facts.json'), 'utf8')).integrations || []; } catch { links = []; }
     return { kind, lens, file: rep.file, date: rep.date, row: pick, rows, links, focus, found: !f || !!rows.find((r) => r === pick && (normName(r.name).includes(f) || normName(r.id) === f)) };

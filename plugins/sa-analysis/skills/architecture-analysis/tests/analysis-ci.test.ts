@@ -236,6 +236,15 @@ describe('analysis-chart.js --lens — one lens\'s own figure', () => {
     } finally { rmSync(join(ROOT, 'analysis', 'BLAST-RADIUS-2026-03-01.md')); }
   });
 
+  test('blast radius: at equal fan-out the higher tier is the figure — an entry component at fan-out 0 is drawn (issue #29)', () => {
+    put('analysis/BLAST-RADIUS-2026-03-01.md', '# Blast\n### 2.1 High-Blast Components <!-- SECTION: High-Blast Components -->\n\n| # | Component | Tier | Direct Consumers | Indirect Consumers | Total Blast Fan-out | Cascade Risk | Bulkhead Present |\n|---|---|---|---|---|---|---|---|\n| B1 | `Hub API` | S2 | Actors (2 of 3 user flows) | None | 0 | Cascading | No |\n| B2 | `Web Portal` | S1 | Actors (3 of 3 user flows) | None | 0 | Cascading | No |\n');
+    try {
+      const m = lensModel(ROOT, 'blast-radius');
+      expect(m.row).toMatchObject({ name: 'Web Portal', tier: 'S1', direct: ['Actors (3 of 3 user flows)'], indirect: [] });
+      expect(lensSvg(m, info, { embed: false })).toContain('Blast radius — Web Portal');
+    } finally { rmSync(join(ROOT, 'analysis', 'BLAST-RADIUS-2026-03-01.md')); }
+  });
+
   test('latency: a flow by its number, its hops against the target; no focus, the flow over budget', () => {
     put('analysis/LATENCY-BUDGET-2026-03-01.md', LAT);
     try {

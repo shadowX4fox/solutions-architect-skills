@@ -1,6 +1,6 @@
 {
   "name": "sa-skills",
-  "version": "11.10.0",
+  "version": "11.10.1",
   "description": "Claude Code plugin for architecture documentation",
   "license": "MIT",
   "type": "module",
@@ -10,6 +10,7 @@
   "scripts": {
     "build": "tsc",
     "test": "bun test",
+    "test:snapshot": "bun test --path-ignore-patterns='plugins/sa-alia/**' ./plugins/sa-visualization/skills/architecture-command-center/tests/snapshot.test.ts",
     "typecheck": "tsc --noEmit",
     "check:frontmatter": "bun scripts/check-skill-frontmatter.ts",
     "check:agents": "bun scripts/check-agent-structure.ts",
@@ -17,7 +18,7 @@
     "check:encoding": "bun scripts/check-text-encoding.ts",
     "check:catalog": "bun scripts/check-skill-catalog.ts",
     "check:generic": "bun scripts/check-generic.ts",
-    "check": "bun run typecheck && bun run check:frontmatter && bun run check:agents && bun run check:lazyload && bun run check:encoding && bun run check:catalog && bun run check:generic && bun run bundle:check && bun test",
+    "check": "bun run typecheck && bun run check:frontmatter && bun run check:agents && bun run check:lazyload && bun run check:encoding && bun run check:catalog && bun run check:generic && bun run bundle:check && bun test && bun run test:snapshot",
     "bundle:handoff-agent": "bun tools/bundle-handoff-agent.ts",
     "bundle:check": "bun tools/bundle-handoff-agent.ts --check"
   },

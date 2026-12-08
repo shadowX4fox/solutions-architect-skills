@@ -1,3 +1,5 @@
 [test]
 # plugins/sa-alia holds Claude Code mods: their tests import `claude-code/testing` and run under `claude plugin test plugins/sa-alia`
-pathIgnorePatterns = ["plugins/sa-alia/**"]
+# the command center's snapshot test drives headless Chrome and times a render: beside a hundred test files it starves and
+# fails at random, so it runs alone after them (`bun run test:snapshot`, in `check` and the release build)
+pathIgnorePatterns = ["plugins/sa-alia/**", "plugins/sa-visualization/skills/architecture-command-center/tests/snapshot.test.ts"]

@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 10.1.0 is the first public release. Earlier versions were developed privately and their history is not published.
 
+## [11.10.1] - 2026-12-08
+
+### Fixed
+- **Blast Radius no longer reports an entry component as Isolated** (#29). A portal, app or public API that the actors use has component fan-out 0, because its consumers are people. The spec accepted fan-out 0 alone as Isolated, so a component whose failure stopped every user flow, and that the SPOF report named critical, was listed as contained. Isolated now needs a containment mechanism the documents state (a bulkhead, a fallback or a circuit breaker). An entry component is scored S1–S4 by the user flows it carries, and at S1 or S2 it goes in High-Blast Components with `Direct Consumers` = `Actors (<n> of <m> user flows)` (`BLAST_RADIUS.md` § Entry Components).
+- **The Blast Radius figure no longer comes out empty** for a small system whose components are all entry points. At equal fan-out, `analysis-chart.js` draws the higher tier.
+
+### Added
+- **Flow reach in the Blast Radius payload.** `analysis-prepare.js` lists, for each component, the documented flows whose phase Hops name it exactly, its share of the flows, the tier that share gives, and whether it is an entry component. Hop names that match no component are listed, never guessed.
+- **A contradicted Isolated row is refused.** `scripts/blast-check.js`, run by `render-analysis.js` before it writes and by `check-report.js`, fails an Isolated row whose component is also in High-Blast Components, whose own text states S1, or that the SPOF report beside it names a critical (C) single point of failure.
+
+### Changed
+- **The command center's snapshot test runs alone.** It drives headless Chrome and failed at random when it ran beside the other test files. `bunfig.toml` keeps it out of `bun test`, and `bun run test:snapshot` runs it after them, in `bun run check` and in the release build.
+
+**Upgrade**: a Blast Radius report written before this release may now fail `check-report.js`. Run the lens again (`run architecture analysis`, Blast Radius).
+
 ## [11.10.0] - 2026-11-03
 
 ### Added
