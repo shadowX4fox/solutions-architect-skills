@@ -2,6 +2,12 @@
 
 Alia in Claude Code — the suite's optional plugin, released on its own cadence (tags `sa-alia-v<version>`; `sa-ux-v<version>` up to 0.11.0, when it was named sa-ux). Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [1.6.5]
+
+### Fixed
+
+- **A helper on the folded run, on the desktop app.** The desktop app folds a turn's calls into one line («Ran a command, ran a subagent»), and 1.6.4's helper sat on the Agent call's own row, which is then drawn only once the person unfolds the line. So an analysis, whose turn also runs commands, showed no helper. Where the surface is not the terminal, a folded run that holds an Agent call is drawn under the helper of its first sub-agent, the engine's line beneath.
+
 ## [1.6.4]
 
 ### Fixed

@@ -530,6 +530,20 @@ describe('sa-alia, end to end on every surface', () => {
       await call.unmount()
     })
 
+    test(`${surface}: a folded run that holds an Agent call is the helper's where the surface is not the terminal`, async ($, on) => {
+      engine(on)
+      await $.session.start({ cwd: '/p', surface, isInteractive: true })
+      const call = (tool: string, input: unknown) => ({ tool_use_id: tool, tool, input, isRunning: false, isErrored: false, isInterrupted: false })
+      const group = await $.ui.mount({ plugin: 'sa-alia', surface, component: 'ToolGroup', props: { calls: [call('Bash', { command: 'ls' }), call('Agent', { subagent_type: 'sa-analysis:reviewers:architecture-analysis-agent', description: 'SPOF analysis' })], isActive: false, isExpanded: false } as never })
+      const drawn = JSON.stringify(await group.drawn())
+      if (surface === 'terminal') expect(drawn).not.toMatch(/reviewer|revisora/)
+      else expect(drawn).toMatch(/reviewer|revisora/)
+      await group.unmount()
+      const plain = await $.ui.mount({ plugin: 'sa-alia', surface, component: 'ToolGroup', props: { calls: [call('Bash', { command: 'ls' })], isActive: false, isExpanded: false } as never })
+      expect(await plain.find({ type: 'Text', text: 'Alia' })).toBeUndefined()
+      await plain.unmount()
+    })
+
     test(`${surface}: replyCodec off leaves replies as they are`, { options: { replyCodec: false } }, async ($, on) => {
       engine(on)
       await $.session.start({ cwd: '/p', surface, isInteractive: true })

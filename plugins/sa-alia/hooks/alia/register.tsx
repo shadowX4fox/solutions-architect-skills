@@ -172,6 +172,20 @@ export function registerAlia(on: On, options: PluginOptions) {
     return await Helper($, $.ui.resolve(e), e.surface, who, await read($, langAtom), row)
   })
 
+  // the folded run that holds an Agent call (1.6.5): the desktop app folds a turn's calls into one line («Ran a command,
+  // ran a subagent»), and the call's own row is then drawn only when the person unfolds it — the line itself goes under
+  // the helper of the first sub-agent in it, the engine's line beneath
+  on('ui.render', { component: 'ToolGroup' }, async ($, e, next) => {
+    if (e.surface === 'terminal' || e.props.isExpanded || !replyCodec || !(await read($, aliaAtom))) return next(e)
+    const call = e.props.calls.find((c) => c.tool === 'Agent' || c.tool === 'Task')
+    if (!call) return next(e)
+    const input = (call.input || {}) as { subagent_type?: unknown; description?: unknown }
+    const who = typeof input.subagent_type === 'string' && input.subagent_type ? input.subagent_type : 'general-purpose'
+    await traceRow($, e.surface, { origin: { kind: 'tool-group' }, text: e.props.calls.map((c) => c.tool).join(',') }, who)
+    const row = await next(e)
+    return await Helper($, $.ui.resolve(e), e.surface, who, await read($, langAtom), row)
+  })
+
   // the architecture in the prompt footer, beside the engine's modes: `✦ v1.10.2 Released` — what every turn works on
   on('ui.render', { component: 'SessionMode' }, async ($, e, next) => {
     const say = await read($, aliaAtom)
