@@ -520,6 +520,16 @@ describe('sa-alia, end to end on every surface', () => {
       await msg.unmount()
     })
 
+    test(`${surface}: the Agent call's row is the helper's where the surface is not the terminal`, async ($, on) => {
+      engine(on)
+      await $.session.start({ cwd: '/p', surface, isInteractive: true })
+      const call = await $.ui.mount({ plugin: 'sa-alia', surface, component: 'ToolUse', props: { tool_use_id: 't1', tool: 'Agent', input: { subagent_type: 'sa-analysis:reviewers:architecture-analysis-agent', description: 'STRIDE analysis', prompt: 'x' }, isRunning: true, isErrored: false, isInterrupted: false } as never })
+      const drawn = JSON.stringify(await call.drawn())
+      if (surface === 'terminal') expect(drawn).not.toMatch(/reviewer|revisora/)
+      else { expect(drawn).toMatch(/reviewer|revisora/); expect(drawn).toMatch(/architecture-analysis-agent/) }
+      await call.unmount()
+    })
+
     test(`${surface}: replyCodec off leaves replies as they are`, { options: { replyCodec: false } }, async ($, on) => {
       engine(on)
       await $.session.start({ cwd: '/p', surface, isInteractive: true })

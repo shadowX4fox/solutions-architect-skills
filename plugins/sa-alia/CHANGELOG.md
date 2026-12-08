@@ -2,6 +2,12 @@
 
 Alia in Claude Code — the suite's optional plugin, released on its own cadence (tags `sa-alia-v<version>`; `sa-ux-v<version>` up to 0.11.0, when it was named sa-ux). Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [1.6.4]
+
+### Fixed
+
+- **On the desktop app a helper shows on the Agent call's row.** The desktop app (Claude Code 2.1.339) raises no user-role row for a sub-agent's report or its completion notice (the trace of 1.6.3 showed the person's prompts alone), so there was nothing to draw her helper over. Where the surface is not the terminal, the row of the Agent call itself is drawn under the helper, its role read from the call's own `subagent_type`. The terminal keeps its message rows.
+
 ## [1.6.3]
 
 ### Fixed

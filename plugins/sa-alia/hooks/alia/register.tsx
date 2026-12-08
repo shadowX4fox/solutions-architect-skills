@@ -158,6 +158,20 @@ export function registerAlia(on: On, options: PluginOptions) {
     return await Helper($, $.ui.resolve(e), e.surface, who, await read($, langAtom), row)
   })
 
+  // the Agent call's own row, where the surface is not the terminal (1.6.4): the desktop app raises no user-role row for
+  // a sub-agent's report or its completion notice — the call's row is the one place it shows the sub-agent, and its
+  // input names the type. The terminal draws the message rows above, so its call rows stay the engine's.
+  on('ui.render', { component: 'ToolUse' }, async ($, e, next) => {
+    if (e.surface === 'terminal' || (e.props.tool !== 'Agent' && e.props.tool !== 'Task') || !replyCodec || !(await read($, aliaAtom))) return next(e)
+    const input = (e.props.input || {}) as { subagent_type?: unknown; description?: unknown }
+    const who = typeof input.subagent_type === 'string' && input.subagent_type ? input.subagent_type : 'general-purpose'
+    const description = typeof input.description === 'string' ? input.description : ''
+    rememberAgent([e.props.tool_use_id], who, description)
+    await traceRow($, e.surface, { origin: { kind: `tool-use:${e.props.tool}` }, text: description }, who)
+    const row = await next(e)
+    return await Helper($, $.ui.resolve(e), e.surface, who, await read($, langAtom), row)
+  })
+
   // the architecture in the prompt footer, beside the engine's modes: `✦ v1.10.2 Released` — what every turn works on
   on('ui.render', { component: 'SessionMode' }, async ($, e, next) => {
     const say = await read($, aliaAtom)
