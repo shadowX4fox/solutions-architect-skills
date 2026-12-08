@@ -199,13 +199,22 @@ function prtRow(gh, repo, rows) {
   const meta = ghJson(gh, ['api', `repos/${repo}`]);
   if (meta.error || !meta.value || !(meta.value.visibility === 'public' || meta.value.private === false)) return;
   const item = 'Actions event policy';
-  const fix = `Settings → Actions → Policies (${repo}): a policy, enforcement Active, workflow path ${REVIEW_FILE}, an event rule allowing ${REVIEW_EVENTS.join(', ')} — a change to a GitHub protection, the owner's to make`;
+  const fix = `Settings → Actions → Policies (${repo}): a policy, enforcement Active, workflow path ${REVIEW_FILE}, Restrict events allowing ${REVIEW_EVENTS.join(', ')} — the template is ci/service/architecture-review.policy.json; a change to a GitHub protection, the owner's to make`;
   const runs = ghJson(gh, ['api', `repos/${repo}/actions/workflows/architecture-review.yml/runs?event=pull_request_target&per_page=5`]);
   const last = !runs.error && runs.value && (runs.value.workflow_runs || [])[0];
   const seen = last && last.conclusion === 'startup_failure' ? ` (its last pull request run: startup_failure, ${last.html_url})` : '';
   const pol = ghJson(gh, ['api', `repos/${repo}/actions/policies?has_parents=true&per_page=100`]);
   if (pol.error) { row(rows, seen ? '✗' : '!', `${item} — not readable (${pol.error}): on a public repository GitHub's default blocks pull_request_target, and the review never starts${seen}`, fix); return; }
-  const events = (pol.value && pol.value.policies || []).filter((p) => p.enforcement !== 'disabled' && coversReview(p)
+  // the list leaves out each policy's conditions and rules: they are read one policy at a time
+  const full = (pol.value && pol.value.policies || []).map((p) => {
+    if (p.rules) return p;
+    const href = (p._links && p._links.self && p._links.self.href || '').replace(/^https:\/\/[^/]+\//, '') || `repos/${repo}/actions/policies/${p.id}`;
+    const one = ghJson(gh, ['api', href]);
+    return one.error ? { ...p, unread: one.error } : one.value;
+  });
+  const unread = full.filter((p) => p.unread);
+  if (unread.length) { row(rows, '!', `${item} — ${unread.map((p) => `"${p.name}" not readable (${p.unread})`).join(', ')}: whether it allows pull_request_target is unknown${seen}`, fix); return; }
+  const events = full.filter((p) => p.enforcement !== 'disabled' && coversReview(p)
     && (p.rules || []).some((r) => r && r.type === 'restrict_action_events'));
   if (!events.length) { row(rows, '✗', `${item} — none: GitHub's default for a public repository blocks pull_request_target — the review ends in startup_failure, "${REVIEW_CHECK}" never posts and nothing merges${seen}`, fix); return; }
   const allows = (p) => (p.rules || []).filter((r) => r && r.type === 'restrict_action_events').every((r) => ((r.parameters || {}).allowed_events || []).includes('pull_request_target'));

@@ -354,7 +354,8 @@ default, enforced since 2026-12-02, unless an Actions event policy allows it. Th
 cannot merge the build's pull request. The fix is a repository setting the owner makes on purpose, since it relaxes a GitHub
 protection: Settings → Actions → Policies, a policy with enforcement Active, workflow path
 `.github/workflows/architecture-review.yml`, and an event rule allowing `pull_request_target`, `repository_dispatch`,
-`schedule` and `workflow_dispatch`. Scope it to that file, because an event allowlist blocks every event it does not name.
+`schedule` and `workflow_dispatch` (Restrict events). Scope it to that file, because an event allowlist blocks every event it does not name.
+The policy as the API returns it ships beside the template, `ci/service/architecture-review.policy.json`.
 `ci-setup.js service … --review` reports a public repository without it as a ✗ row and never changes it. The `recheck`
 job sets the status of a pull request whose review never started to `error`, naming the cause. After the policy is in
 place, close and reopen the pull request to run the review.

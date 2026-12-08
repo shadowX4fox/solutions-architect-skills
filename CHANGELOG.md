@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 10.1.0 is the first public release. Earlier versions were developed privately and their history is not published.
 
+## [11.10.3] - 2026-12-08
+
+### Fixed
+- **`ci-setup.js` reads each Actions policy's rules.** GitHub's policy list leaves out every policy's `conditions` and `rules`, so 11.10.2 reported a public repository with a correct event policy as still under the default block. Each policy is now read by its own link, and one that cannot be read is reported as unknown (`!`), never judged.
+
+### Added
+- **The review's Actions policy as a template**: `architecture-index-export/ci/service/architecture-review.policy.json`, an Active policy for `.github/workflows/architecture-review.yml` allowing `pull_request_target`, `repository_dispatch`, `schedule` and `workflow_dispatch`. `ci-setup.js` names it in the row's fix, and `docs/RUN_TEAMS.md` points to it.
+
 ## [11.10.2] - 2026-12-08
 
 ### Fixed

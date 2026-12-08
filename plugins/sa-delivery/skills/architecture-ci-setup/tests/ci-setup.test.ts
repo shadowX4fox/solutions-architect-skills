@@ -27,7 +27,12 @@ const fakeGh = (repos: Record<string, Repo>) => (args: string[]) => {
   if (args[0] === "api" && /^repos\/[^/]+\/[^/]+$/.test(args[1])) { const x = repos[args[1].slice(6)] || {};
     return ok({ default_branch: "main", ...(x.public === undefined ? {} : { visibility: x.public ? "public" : "private", private: !x.public }) }); }
   if (args[0] === "api" && /actions\/policies\?/.test(args[1])) { const x = repos[args[1].split("/").slice(1, 3).join("/")] || {};
-    return x.policies === "error" ? { status: 1, stdout: "", stderr: "gh: Not Found (HTTP 404)" } : ok({ total_count: (x.policies || []).length, policies: x.policies || [] }); }
+    // as GitHub lists them: without conditions and rules, which come one policy at a time
+    return x.policies === "error" ? { status: 1, stdout: "", stderr: "gh: Not Found (HTTP 404)" }
+      : ok({ total_count: (x.policies || []).length, policies: (x.policies || []).map(({ conditions, rules, ...p }: any, i: number) => ({ id: i + 1, ...p })) }); }
+  if (args[0] === "api" && /actions\/policies\/\d+$/.test(args[1])) { const x = repos[args[1].split("/").slice(1, 3).join("/")] || {};
+    const p = Array.isArray(x.policies) && x.policies[Number(args[1].split("/").pop()) - 1];
+    return p ? ok({ id: Number(args[1].split("/").pop()), ...p }) : { status: 1, stdout: "", stderr: "HTTP 404" }; }
   if (args[0] === "api" && /actions\/workflows\/architecture-review\.yml\/runs\?/.test(args[1])) { const x = repos[args[1].split("/").slice(1, 3).join("/")] || {};
     return ok({ workflow_runs: (x.reviewRuns || []).map((conclusion, i) => ({ conclusion, html_url: `https://gh/run/${i}` })) }); }
   if (args[0] === "api" && args.includes("-X") && args.some((x) => /branches\/main\/protection/.test(x))) return ok(null);
@@ -282,6 +287,11 @@ describe("ci-setup.js service", () => {
     svc.policies = [{ name: "build", enforcement: "active", conditions: { workflow_path: { include: [".github/workflows/build.yml"] } }, rules: rule(all) },
       { name: "off", enforcement: "disabled", rules: rule(all) }];
     expect(pol(C.service(SVC, { gh, ...opts })).item).toContain("none:");
+    // the template the plugin ships is the policy that passes
+    const tpl = JSON.parse(readFileSync(join(__dirname, "..", "..", "architecture-index-export", "ci", "service", "architecture-review.policy.json"), "utf8"));
+    svc.policies = [tpl];
+    expect(pol(C.service(SVC, { gh, ...opts }))).toMatchObject({ state: "✓", item: 'Actions event policy — "architecture-review" allows pull_request_target' });
+    expect(none.fix).toContain("architecture-review.policy.json");
     svc.policies = "error";
     expect(pol(C.service(SVC, { gh, ...opts }))).toMatchObject({ state: "✗", item: expect.stringContaining("not readable") });
   });
