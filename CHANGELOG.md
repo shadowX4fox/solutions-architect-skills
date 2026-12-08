@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 10.1.0 is the first public release. Earlier versions were developed privately and their history is not published.
 
+## [11.10.4] - 2026-12-08
+
+### Fixed
+- **A build pack carries one version everywhere** (#31). After a release, a Component Specification kept or edited kept its old Component Version row, and a component the run did not regenerate kept the C4 descriptor of the release before, so one pack stated two architecture versions and the service could not correct a contract copied byte for byte. A kept part's Component Version row now moves by code with its Architecture Version row (`restampComponentVersion`), an edit's restore keeps the version the edit wrote, and Phase 4 renders the descriptor of every component of the kit, kept ones included.
+
+### Added
+- **`kit-check.js` holds the component's version** (`version-stale`): a Component Specification's Component Version row against the component's descriptor file, and a C4 descriptor's Versions row against the architecture and the component. `--fix` moves the Component Version row and re-renders a stale descriptor by code; a stale Architecture Version row is never moved, since it means the part was cut before the release.
+
+**Upgrade**: a kit already released with stale stamps passes after `kit-check.js handoffs --fix` and a commit of the result.
+
 ## [11.10.3] - 2026-12-08
 
 ### Fixed

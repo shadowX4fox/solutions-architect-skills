@@ -20,7 +20,7 @@
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
-const { stampFree, restampVersion } = require(path.join(__dirname, '..', 'utils', 'manifest.ts'));
+const { stampFree, restampVersion, restampComponentVersion } = require(path.join(__dirname, '..', 'utils', 'manifest.ts'));
 
 const git = (cwd, args, opts = {}) => spawnSync('git', args, Object.assign({ cwd, encoding: 'utf8', maxBuffer: 64 << 20 }, opts));
 const tagOf = (v) => `architecture-v${v}`;
@@ -97,8 +97,9 @@ function sections(src) {
   for (const l of src.replace(/\r\n?/g, '\n').split('\n')) { const m = l.match(ANCHOR); if (m) push(m[1]); out[out.length - 1].lines.push(l); }
   return out.map((s) => ({ key: s.key, text: s.lines.join('\n') }));
 }
-const mask = (t) => restampVersion(t, '0.0.0').replace(/\b\d{4}-\d{2}-\d{2}\b/g, 'YYYY-MM-DD').replace(/[ \t]+$/gm, '').trimEnd();
+const mask = (t) => restampComponentVersion(restampVersion(t, '0.0.0'), '0.0.0').replace(/\b\d{4}-\d{2}-\d{2}\b/g, 'YYYY-MM-DD').replace(/[ \t]+$/gm, '').trimEnd();
 const versionOf = (src) => { const m = src.match(/^\|\s*(?:\*\*)?(?:Architecture Version|Versi[oó]n de la arquitectura)(?:\*\*)?\s*\|\s*v?(\d+\.\d+\.\d+)/im); return m ? m[1] : null; };
+const componentVersionOf = (src) => { const m = src.match(/^\|\s*(?:\*\*)?(?:Component Version|Versi[oó]n del componente)(?:\*\*)?\s*\|\s*v?(\d+\.\d+\.\d+)/im); return m ? m[1] : null; };
 
 function check(file, previous, declared, { restore = false } = {}) {
   const now = fs.readFileSync(file, 'utf8'), was = fs.readFileSync(previous, 'utf8');
@@ -110,9 +111,10 @@ function check(file, previous, declared, { restore = false } = {}) {
   for (const k of removed) { changed.push(k); if (!want.has(k)) undeclared.push(k); }
   const restored = [];
   if (restore && undeclared.length) {
-    const v = versionOf(now);
+    const v = versionOf(now), cv = componentVersionOf(now);
     let out = B.map((s) => (undeclared.includes(s.key) && prev.has(s.key) ? (restored.push(s.key), prev.get(s.key)) : s.text)).join('\n');
     if (v) out = restampVersion(out, v);
+    if (cv) out = restampComponentVersion(out, cv);   // a restored preamble keeps the component's version as the edit wrote it (11.10.4)
     if (out !== now) fs.writeFileSync(file, out);
   }
   return { file, changed, declared: [...want], undeclared, restored, removed };

@@ -356,9 +356,10 @@ For each REGEN Component Specification, pre-create its asset directory:
 bun [sa_skills_dir]/scripts/ensure-dir.ts <project>/handoffs/assets/NN-<slug>
 ```
 
-SKIP'd components keep their existing asset directories untouched. FAILED entries are excluded.
+SKIP'd components keep their existing asset directories; only their descriptor and security obligations are re-rendered, by code. FAILED entries are excluded.
 
-**Render the C4 descriptors by code**, one Bash call for every REGEN Component Specification:
+**Render the C4 descriptors by code**, one Bash call for **every** component of the kit — REGEN and SKIP alike, since
+the descriptor's Versions row carries the architecture's version and a kept one would ship the release before it (11.10.4):
 
 ```bash
 bun [plugin_dir]/skills/architecture-dev-handoff/scripts/c4-descriptor.js <project_root> --components <slug,slug,…> --write
@@ -436,7 +437,7 @@ bun [plugin_dir]/skills/architecture-dev-handoff/scripts/kit-edit.js check <part
 ```
 
 It compares the part with its previous text section by section (`<!-- SECTION: … -->`; dates and the Architecture
-Version row masked) and puts back the previous text of every section that changed without being declared, printing
+Version and Component Version rows masked) and puts back the previous text of every section that changed without being declared, printing
 `not declared: … (restored: …)`. Exit 1 is a section added or removed without being declared: treat the part as
 `VALIDATION_FAILED` and re-spawn it once with the line quoted. List what it restored in the Phase 7 report.
 
@@ -452,7 +453,10 @@ bun [plugin_dir]/skills/architecture-dev-handoff/scripts/kit-check.js handoffs -
 `ROW_LABELS.json` value before the check, and an Interface Contract's H1 and every endpoint slug in its visible
 text to the canonical names its payload carries (`title-names`, `component-slug`; code spans, links and file
 names keep the slug), and prints `fixed N row label(s), M name(s)` per file — never translate a
-row label by hand and never re-dispatch a part for one. A free translation (`tiempo de espera agotado` for `timeout`)
+row label by hand and never re-dispatch a part for one. It also moves a Component Specification's Component Version
+row to the component's version in its descriptor file and re-renders a C4 descriptor whose Versions row is stale
+(`version-stale`, 11.10.4) — never a stale Architecture Version row, which means the part was cut before the release.
+A free translation (`tiempo de espera agotado` for `timeout`)
 stays a `row-label-unregistered` finding: edit that cell to the label the finding names.
 
 Per file it checks the H1 and the managed / `TEMPLATE_VERSION` markers, a template placeholder

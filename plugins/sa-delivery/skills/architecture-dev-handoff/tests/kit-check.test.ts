@@ -208,6 +208,49 @@ describe("version-stale and interface-missing — a part held to its architectur
   });
 });
 
+describe("version-stale — the component's version in its specification and its C4 descriptor (11.10.4)", () => {
+  const { tmpdir } = require("os");
+  const { mkdtempSync } = require("fs");
+  const project = () => {
+    const root = mkdtempSync(join(tmpdir(), "kit-versions-"));
+    mkdirSync(join(root, "docs", "components"), { recursive: true });
+    writeFileSync(join(root, "ARCHITECTURE.md"), "<!-- ARCHITECTURE_VERSION: 2.1.0 -->\n<!-- DOC_LANGUAGE: en -->\n\n# Order Desk\n");
+    writeFileSync(join(root, "docs", "components", "README.md"), "# Components\n\n| # | Component | File | Type | Technology |\n|---|---|---|---|---|\n| 1 | Hub API | [02-hub-api.md](02-hub-api.md) | Container | Java 21 |\n");
+    writeFileSync(join(root, "docs", "components", "02-hub-api.md"), "# Hub API\n\n**Type:** Container\n**Technology:** Java 21\n**Description:** Hub API serves the orders.\n\n**Component Version:** 1.3.2\n**Architecture Version:** 2.1.0\n");
+    const h = join(root, "handoffs"); mkdirSync(join(h, "components"), { recursive: true }); mkdirSync(join(h, "assets", "02-hub-api"), { recursive: true });
+    writeFileSync(join(h, "components", "02-hub-api.md"), "# Component Specification — Hub API\n\n<!-- managed by sa-skills:architecture-dev-handoff — do not edit manually -->\n<!-- TEMPLATE_VERSION: 4.3.1 -->\n| Field | Value |\n|-------|-------|\n| Architecture Version | 2.1.0 |\n| Component Version | 1.3.1 |\n");
+    writeFileSync(join(h, "assets", "02-hub-api", "c4-descriptor.md"), "# Hub API — C4 descriptor\n\n| Field | Value |\n|---|---|\n| Versions | architecture v2.0.0 · component v1.3.2 |\n");
+    return { root, h };
+  };
+  const rules = (r: any, re: RegExp) => r.files.filter((f: any) => re.test(f.file)).flatMap((f: any) => f.findings).filter((x: any) => x.rule === "version-stale");
+
+  test("a kept specification with the old Component Version, a descriptor with the old architecture: version-stale on each", () => {
+    const { root, h } = project();
+    const r = check([h], { render: false });
+    const spec = rules(r, /components\/02-hub-api\.md$/), desc = rules(r, /c4-descriptor\.md$/);
+    expect(spec.map((x: any) => x.text)).toEqual(["Component Version 1.3.1 — the component is 1.3.2; kit-check --fix moves the row"]);
+    expect(desc).toHaveLength(1); expect(desc[0].text).toMatch(/^Versions architecture v2\.0\.0 · component v1\.3\.2 — the architecture is 2\.1\.0, the component 1\.3\.2/);
+    rmSync(root, { recursive: true, force: true });
+  });
+
+  test("--fix moves the Component Version row and re-renders the descriptor by code; the check then passes those rules", () => {
+    const { root, h } = project();
+    const r = check([h], { render: false, fix: true });
+    expect(rules(r, /./)).toEqual([]);
+    expect(readFileSync(join(h, "components", "02-hub-api.md"), "utf8")).toContain("| Component Version | 1.3.2 |");
+    expect(readFileSync(join(h, "assets", "02-hub-api", "c4-descriptor.md"), "utf8")).toMatch(/architecture v2\.1\.0 · component v1\.3\.2/);
+    rmSync(root, { recursive: true, force: true });
+  });
+
+  test("--fix never moves a stale Architecture Version row: the part was cut before the release", () => {
+    const { root, h } = project();
+    const p = join(h, "components", "02-hub-api.md"); writeFileSync(p, readFileSync(p, "utf8").replace("| Architecture Version | 2.1.0 |", "| Architecture Version | 2.0.0 |"));
+    const r = check([h], { render: false, fix: true });
+    expect(rules(r, /components\/02-hub-api\.md$/).map((x: any) => x.text)).toEqual([expect.stringMatching(/^Architecture Version 2\.0\.0 — the architecture is 2\.1\.0/)]);
+    rmSync(root, { recursive: true, force: true });
+  });
+});
+
 describe("kit-check — a kit is complete (10.5.3)", () => {
   test("a kit root without its shared parts or a component's specification fails kit-incomplete; written, it passes that rule", () => {
     const K = join(TMP, "kit-complete");

@@ -255,6 +255,16 @@ export function restampVersion(src: string, version: string): string {
     .join("\n");
 }
 
+const COMPONENT_ROW = /^\|\s*(?:\*\*)?(?:Component Version|Versi[oó]n del componente)(?:\*\*)?\s*\|\s*v?\d+\.\d+\.\d+\s*\|/i;
+/** A Component Specification's Component Version row moved to the component's version now (11.10.4); the text is otherwise unchanged. */
+export function restampComponentVersion(src: string, version: string): string {
+  if (!/^\d+\.\d+\.\d+$/.test(version)) return src;
+  return src
+    .split("\n")
+    .map((l) => (COMPONENT_ROW.test(l) ? l.replace(/(\|[^|]*\|\s*v?)\d+\.\d+\.\d+/, `$1${version}`) : l))
+    .join("\n");
+}
+
 export type SkipDecision = {
   skip: boolean;
   reason: string;

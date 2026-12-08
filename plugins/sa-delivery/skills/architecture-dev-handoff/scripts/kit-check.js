@@ -55,6 +55,7 @@ const path = require('path');
 const { check: mermaidCheck } = require(require(path.join(__dirname, '..', '..', '..', 'scripts', 'sa-skills.js')).fromSaSkills('scripts', 'shared', 'mermaid-check.js'));
 const contractCheck = require(path.join(__dirname, 'contract-check.js'));
 const rowLabels = require(path.join(__dirname, 'row-labels.js'));
+const { restampComponentVersion } = require(path.join(__dirname, '..', 'utils', 'manifest.ts'));
 
 const PLACEHOLDER = /\[(?!NOT DOCUMENTED\b)(?!(?:ADR|TDR|UC|I|F|E|B|C|K|T|S|D)-\d)[A-Z][A-Z0-9_]{2,}(?:[ —–-][^\]\n]*)?\]|\[(?:N|P|TOTAL|G|H|NN)\](?:ms|%)?/g;   // an id in brackets (`[ADR-120]`, `[I-10]`) is a citation, not a placeholder
 const stripComments = (s) => s.replace(/<!--[\s\S]*?-->/g, (m) => m.replace(/[^\n]/g, ' '));   // keep line numbers
@@ -91,15 +92,50 @@ function archVersionOf(file) {
   return null;
 }
 const VERSION_ROW = /^(architecture version|versi[oó]n de la arquitectura)$/i;
+const COMPONENT_ROW = /^(component version|versi[oó]n del componente)$/i;
+const DESCRIPTOR_ROW = /^(versions|versiones)$/i;
+// the component versions a kit must carry (11.10.4): each L2 component's `**Component Version:**`, read through the facts
+// ledger of the project found walking up from the checked path; null outside a project, or when the ledger cannot be read
+const ledgers = new Map();
+function projectRootOf(file) {
+  let d = path.dirname(path.resolve(file));
+  for (let i = 0; i < 6; i++) { if (fs.existsSync(path.join(d, 'ARCHITECTURE.md'))) return d; const up = path.dirname(d); if (up === d) break; d = up; }
+  return null;
+}
+function componentVersionOf(file, slug) {
+  const root = projectRootOf(file); if (!root || !slug) return null;
+  if (!ledgers.has(root)) { let m = null; try { const { collect } = require(require(path.join(__dirname, '..', '..', '..', 'scripts', 'sa-skills.js')).fromSaSkills('scripts', 'shared', 'arch-facts.js'));
+    m = new Map((collect(root).components || []).filter((c) => c.slug && /^\d+\.\d+\.\d+$/.test(String(c.component_version || ''))).map((c) => [c.slug, String(c.component_version)])); } catch { m = null; }
+    ledgers.set(root, m); }
+  const m = ledgers.get(root); return m ? m.get(slug) || null : null;
+}
+const slugOfSpec = (file) => { const m = path.resolve(file).replace(/\\/g, '/').match(/\/components\/\d+-([^/]+)\.md$/); return m ? m[1] : null; };
+// a C4 descriptor's Versions row (`architecture v1.2.0 · component v1.0.3`) against the architecture and the component
+function descriptorFindings(src, file) {
+  const want = archVersionOf(file), slug = (path.basename(path.dirname(file)).match(/^\d+-(.+)$/) || [])[1], comp = componentVersionOf(file, slug);
+  if (!want && !comp) return [];
+  const out = []; src.replace(/\r\n?/g, '\n').split('\n').forEach((l, i) => {
+    if (!/^\|/.test(l)) return; const cells = l.split('|'); if (!DESCRIPTOR_ROW.test(plainCell((cells[1] || '').replace(/\*\*/g, '')))) return;
+    const v = [...(cells[2] || '').matchAll(/v?(\d+\.\d+\.\d+)/g)].map((x) => x[1]);
+    if ((want && v[0] !== want) || (comp && v[1] !== comp)) out.push({ rule: 'version-stale', line: i + 1, text: `Versions ${plainCell(cells[2] || '')} — the architecture is ${want || '?'}, the component ${comp || '?'}; re-render it: c4-descriptor.js <project> --components ${slug} --write (kit-check --fix does it)` }); });
+  return out;
+}
 // version-stale — a part's Architecture Version row against the architecture it was cut from (8.152.0). A payload cut before a
 // release wrote the old version into the Component Specification while the manifest said the new one, and the build pack
 // shipped both: the developer read "8.1.1" in the 8.1.2 pack.
 function versionFindings(src, file) {
-  const want = archVersionOf(file); if (!want) return [];
-  const out = []; stripFences(stripComments(src)).split('\n').forEach((l, i) => {
+  const want = archVersionOf(file), out = [];
+  if (want) stripFences(stripComments(src)).split('\n').forEach((l, i) => {
     if (!/^\|/.test(l)) return; const cells = l.split('|'); if (!VERSION_ROW.test(plainCell((cells[1] || '').replace(/\*\*/g, '')))) return;
     const v = ((cells[2] || '').match(/\d+\.\d+\.\d+/) || [])[0];
     if (v !== want) out.push({ rule: 'version-stale', line: i + 1, text: `Architecture Version ${v || `"${plainCell(cells[2] || '')}"`} — the architecture is ${want}; cut the payloads after the release and regenerate this part` }); });
+  // a Component Specification's Component Version row against the component's version in its descriptor file (11.10.4): a
+  // part kept or edited across a release wrote the old one while the build pack's other parts carried the new
+  const comp = componentVersionOf(file, slugOfSpec(file));
+  if (comp) stripFences(stripComments(src)).split('\n').forEach((l, i) => {
+    if (!/^\|/.test(l)) return; const cells = l.split('|'); if (!COMPONENT_ROW.test(plainCell((cells[1] || '').replace(/\*\*/g, '')))) return;
+    const v = ((cells[2] || '').match(/\d+\.\d+\.\d+/) || [])[0];
+    if (v !== comp) out.push({ rule: 'version-stale', line: i + 1, text: `Component Version ${v || `"${plainCell(cells[2] || '')}"`} — the component is ${comp}; kit-check --fix moves the row` }); });
   return out;
 }
 // interface-missing — every interface the component's security obligations list (security-obligations.js, from docs/05 by code:
@@ -253,7 +289,17 @@ function check(targets, opts = {}) {
   const fixed = [];
   if (opts.fix) files.forEach((f) => { const src = fs.readFileSync(f, 'utf8').replace(/\r\n?/g, '\n'); const r = rowLabels.review(f, src, langOf(f, opts.lang));
     let text = r.fixes.length ? rowLabels.applyFixes(src, r.fixes) : src; const names = fixNames(f, text, langOf(f, opts.lang)); text = names.text;
-    if (r.fixes.length || names.n) { fs.writeFileSync(f, text); fixed.push({ file: f, labels: r.fixes.length, ...(names.n ? { names: names.n } : {}) }); } });
+    // the Component Version row only: a stale Architecture Version means the part was cut before the release, and moving its
+    // stamp would hide that
+    const comp = componentVersionOf(f, slugOfSpec(f)); let stamps = 0;
+    if (comp) { const before = text; text = restampComponentVersion(text, comp); stamps = before !== text ? 1 : 0; }
+    if (r.fixes.length || names.n || stamps) { fs.writeFileSync(f, text); fixed.push({ file: f, labels: r.fixes.length, ...(names.n ? { names: names.n } : {}), ...(stamps ? { versions: true } : {}) }); } });
+  // --fix re-renders every C4 descriptor whose Versions row is stale: it is code's (c4-descriptor.js), never a model's
+  if (opts.fix) targets.filter((t) => fs.statSync(t).isDirectory() && fs.existsSync(path.join(t, 'assets'))).forEach((d) => {
+    const stale = descriptorsOf(d).filter((f) => descriptorFindings(fs.readFileSync(f, 'utf8'), f).length);
+    const root = stale.length && projectRootOf(stale[0]); if (!root) return;
+    const slugs = stale.map((f) => path.basename(path.dirname(f)).replace(/^\d+-/, ''));
+    try { require(path.join(__dirname, 'c4-descriptor.js')).run(root, { components: slugs.join(','), handoffs: path.relative(root, path.resolve(d)) || '.', write: true }); stale.forEach((f) => fixed.push({ file: f, versions: true })); } catch { /* left as a finding */ } });
   const result = { status: 'PASS', files: files.map((f) => checkFile(f, { lang: opts.lang })), mermaid: null, fixed };
   const mm = mermaidCheck(files, { render: opts.render }); result.mermaid = { status: mm.status, render: mm.render, files: mm.files };
   mm.files.forEach((f) => { const r = result.files.find((x) => x.file === f.file); f.blocks.forEach((b) => { b.findings.forEach((x) => r.findings.push({ rule: `mermaid/${x.rule}`, line: x.line, text: x.text })); if (b.renderError) r.findings.push({ rule: 'mermaid/render', line: b.startLine, text: String(b.renderError).slice(0, 160) }); }); });
@@ -271,6 +317,10 @@ function check(targets, opts = {}) {
           r.findings.push({ rule: 'security-missing', line: 1, text: `no ${path.relative(d, sec)} rendered by security-obligations.js — run it for this component` }); }
         else { const spec = path.join(cd, n); const miss = interfaceFindings(spec, fs.readFileSync(spec, 'utf8').replace(/\r\n?/g, '\n'), fs.readFileSync(sec, 'utf8'));
           if (miss.length) { const r = result.files.find((x) => x.file === spec) || (result.files.push({ file: spec, findings: [] }), result.files[result.files.length - 1]); miss.forEach((x) => r.findings.push(x)); } } }); }); }
+  // version-stale on a C4 descriptor (11.10.4): rendered by code for the components a run regenerated only, a kept component
+  // kept the descriptor of the release it was written at, and its build pack carried two architecture versions
+  dirs.filter((d) => fs.existsSync(path.join(d, 'assets'))).forEach((d) => descriptorsOf(d).forEach((f) => {
+    const x = descriptorFindings(fs.readFileSync(f, 'utf8'), f); if (x.length) result.files.push({ file: f, findings: x }); }));
   // kit-incomplete — a kit root (a directory with assets/) carries the two shared parts and one Component Specification per
   // component whose assets code rendered (c4-descriptor.js writes assets/NN-<slug>/ for every component in scope). Every
   // check above holds the files that exist; a run whose generators never wrote (a headless session that ended while its
@@ -283,10 +333,11 @@ function check(targets, opts = {}) {
   if (result.files.some((f) => f.findings.length)) result.status = 'FAIL';
   return result;
 }
+function descriptorsOf(d) { const a = path.join(d, 'assets'); return fs.existsSync(a) ? fs.readdirSync(a, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => path.join(a, e.name, 'c4-descriptor.md')).filter((f) => fs.existsSync(f)) : []; }
 function walk(dir) { const out = []; fs.readdirSync(dir, { withFileTypes: true }).forEach((e) => { const p = path.join(dir, e.name); if (e.isDirectory()) { if (e.name !== 'assets') out.push(...walk(p)); } else out.push(p); }); return out; }
 const render = (r) => (r.fixed && r.fixed.length ? r.fixed.map((x) => `${x.file}: fixed ${[x.labels ? `${x.labels} row label(s)` : '', x.names ? `${x.names} name(s)` : ''].filter(Boolean).join(', ')}`).join('\n') + '\n' : '') + r.files.map((f) => `${f.file}: ${f.findings.length ? 'FAIL\n' + f.findings.map((x) => `    ✗ line ${x.line} [${x.rule}]: ${x.text}`).join('\n') : 'ok'}${(f.warnings || []).length ? `  (${f.warnings.length} warning(s) — contract-check.js <file> lists them)` : ''}`).join('\n') + `\nmermaid: ${r.mermaid.render}${r.contracts && r.contracts.files ? `\ncontracts: ${r.contracts.files} file(s) · ${r.contracts.redocly}` : ''}\n${r.status}`;
 
-module.exports = { check, checkFile, PLACEHOLDER, lexicon, langOf, seamPayloadOf, versionFindings, interfaceFindings, securityInterfaces };
+module.exports = { check, checkFile, PLACEHOLDER, lexicon, langOf, seamPayloadOf, versionFindings, descriptorFindings, interfaceFindings, securityInterfaces };
 
 if (require.main === module) {
   const args = process.argv.slice(2); const li = args.indexOf('--lang'); const lang = li >= 0 ? args[li + 1] : undefined; const targets = args.filter((a, i) => !a.startsWith('--') && !(li >= 0 && i === li + 1));

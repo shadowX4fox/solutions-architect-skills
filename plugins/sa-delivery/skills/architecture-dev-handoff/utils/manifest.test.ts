@@ -10,6 +10,7 @@ import {
   hashPayload,
   loadManifest,
   readTemplateVersion,
+  restampComponentVersion,
   restampVersion,
   saveManifest,
   shouldSkip,
@@ -84,6 +85,18 @@ describe("restampVersion", () => {
     expect(out).toContain("| Component Version | 1.1.1 |");
     expect(out).toContain("Architecture Version 1.1.1 in prose.");
     expect(restampVersion("| **Versión de la arquitectura** | v1.1.1 |", "1.2.0")).toBe("| **Versión de la arquitectura** | v1.2.0 |");
+  });
+});
+
+describe("restampComponentVersion (11.10.4)", () => {
+  test("moves the Component Version row, in either language, and nothing else", () => {
+    const src = "| Architecture Version | 1.2.0 |\n| Component Version | 1.0.1 |\n\nComponent Version 1.0.1 in prose.";
+    const out = restampComponentVersion(src, "1.0.2");
+    expect(out).toContain("| Architecture Version | 1.2.0 |");
+    expect(out).toContain("| Component Version | 1.0.2 |");
+    expect(out).toContain("Component Version 1.0.1 in prose.");
+    expect(restampComponentVersion("| Versión del componente | 1.4.0 |", "1.4.1")).toBe("| Versión del componente | 1.4.1 |");
+    expect(restampComponentVersion("| Component Version | 1.0.1 |", "Not documented")).toBe("| Component Version | 1.0.1 |");
   });
 });
 
