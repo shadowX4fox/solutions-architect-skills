@@ -35,6 +35,9 @@
 // No findings file, or one that is
 // not { reviewed: true }, is a blocking review-missing: the required check fails closed. A code finding is never cleared by
 // an escalation — the contract copies are the architecture's, whatever is being asked about them.
+// --recheck also marks a review that never started (#30): an open pull request whose head has no "Architecture review"
+// status and whose pull_request_target runs all ended in startup_failure — GitHub's default event policy on a public
+// repository — gets the status as an error naming the cause, linked to the run.
 // The review speaks the architecture's language (10.17.0): --lang, else SA_DOC_LANGUAGE (the service repository's variable,
 // set by ci-setup.js --settings), else English; --status-out writes the commit status's one-line description.
 // Exit 1 on a blocking finding (FAIL), 3 when only open escalations clear the blocking findings (HELD), 0 otherwise (PASS).
@@ -262,6 +265,16 @@ function render(r) {
 // and a schedule sweeps as a fallback: every open pull request whose review comment records the escalations its PASS stood
 // on, for the head it still has, is checked again — by code, no model. One that no longer covers gets the commit status
 // "Architecture review" failed and a line in the comment; re-running the review, a push or an edit of the body decides anew.
+// the review run that failed to start for this head, when every review run of it did and no status was posted; else null
+function neverStarted(gh, repo, sha) {
+  const st = gh(['api', `repos/${repo}/commits/${sha}/status`, '--jq', '[.statuses[] | select(.context == "Architecture review")] | length']);
+  if (st.status !== 0 || String(st.stdout).trim() !== '0') return null;
+  const rs = gh(['api', `repos/${repo}/actions/workflows/architecture-review.yml/runs?head_sha=${sha}&event=pull_request_target&per_page=20`, '--jq', '.workflow_runs[] | {conclusion, url: .html_url}']);
+  if (rs.status !== 0) return null;
+  const runs = String(rs.stdout || '').split('\n').filter(Boolean).map((l) => JSON.parse(l));
+  return runs.length && runs.every((r) => r.conclusion === 'startup_failure') ? runs[0].url : null;
+}
+
 async function recheck(repo, opts = {}) {
   const lang = langOf(opts.lang || process.env.SA_DOC_LANGUAGE), L = (en, es) => say(lang, en, es);
   const gh = opts.gh || ghDefault, out = [];
@@ -274,6 +287,18 @@ async function recheck(repo, opts = {}) {
   if (prs.status !== 0) throw new Error(`the open pull requests of ${repo}: ${(prs.stderr || '').trim()}`);
   const cache = new Map(), esc = (ref) => { if (!cache.has(ref)) cache.set(ref, escalationOf(gh, ref, lang)); return cache.get(ref); };
   for (const pr of lines(prs)) {
+    // a review that never started (#30): GitHub's default Actions event policy blocks pull_request_target on a public
+    // repository — the run ends in startup_failure, no job, no log, and the required status is never posted, so the pull
+    // request sits blocked with nothing saying why. A head with no "Architecture review" status whose review runs all failed
+    // to start gets the status as an error naming the cause; a review that later runs overwrites it.
+    const never = neverStarted(gh, repo, pr.head);
+    if (never) {
+      const desc = L('The review never started: the Actions event policy blocks pull_request_target — allow it, then reopen the PR',
+        'La revisión no arrancó: la política de eventos de Actions bloquea pull_request_target — permítala y reabra el PR');
+      if (!opts.dryRun) gh(['api', `repos/${repo}/statuses/${pr.head}`, '-f', 'state=error', '-f', 'context=Architecture review', '-f', `description=${desc.slice(0, 140)}`, '-f', `target_url=${never}`]);
+      out.push({ pr: pr.number, state: 'never-started', why: never });
+      continue;
+    }
     // the review's own comment: the marker and this workflow's identity — a comment anyone else starts with the marker is
     // neither read nor patched (#19)
     const cs = gh(['api', '--paginate', `repos/${repo}/issues/${pr.number}/comments?per_page=100`, '--jq', '.[] | {id, body, author: .user.login}']);
@@ -304,7 +329,7 @@ async function recheck(repo, opts = {}) {
   return out;
 }
 
-module.exports = { check, render, statusLine, refsIn, recheck, escalationOf, MARKER, ESCALATIONS, REVIEW_BOT };
+module.exports = { check, render, statusLine, refsIn, recheck, neverStarted, escalationOf, MARKER, ESCALATIONS, REVIEW_BOT };
 
 if (require.main === module) {
   (async () => {
@@ -312,7 +337,7 @@ if (require.main === module) {
     if (opt('--recheck')) {
       const res = await recheck(opt('--recheck'), { lang: opt('--lang'), runUrl: opt('--run-url'), author: opt('--author'), dryRun: a.includes('--dry-run') });
       if (a.includes('--json')) console.log(JSON.stringify(res, null, 1));
-      else { for (const x of res) console.log(`#${x.pr} ${x.state}${x.why ? ` — ${x.why}` : x.refs ? ` — ${x.refs.join(', ')}` : ''}`); if (!res.length) console.log('no open pull request stands on an escalation'); }
+      else { for (const x of res) console.log(`#${x.pr} ${x.state}${x.why ? ` — ${x.why}` : x.refs ? ` — ${x.refs.join(', ')}` : ''}`); if (!res.length) console.log('no open pull request stands on an escalation or waits on a review that never started'); }
       process.exit(0);
     }
     const dir = a[0] && !a[0].startsWith('--') ? a[0] : '.';

@@ -17,14 +17,19 @@ const git = (root: string, ...a: string[]) => spawnSync("git", ["-C", root, ...a
 const repo = (root: string, slug: string) => { mkdirSync(root, { recursive: true }); git(root, "init", "-q", "-b", "main"); git(root, "remote", "add", "origin", `https://github.com/acme/${slug}.git`); };
 
 // gh as GitHub answers it: per repository its variables, secrets and labels; the workflow permission
-type Repo = { vars?: Record<string, string>; secrets?: string[]; labels?: string[]; canPr?: boolean; runners?: { name: string; status: string; labels: string[] }[]; protection?: any; architecture?: string; workflows?: Record<string, string> };
+type Repo = { vars?: Record<string, string>; secrets?: string[]; labels?: string[]; canPr?: boolean; runners?: { name: string; status: string; labels: string[] }[]; protection?: any; architecture?: string; workflows?: Record<string, string>; public?: boolean; policies?: any[] | "error"; reviewRuns?: string[] };
 const calls: string[][] = [];
 const fakeGh = (repos: Record<string, Repo>) => (args: string[]) => {
   calls.push(args);
   const ok = (v: any) => ({ status: 0, stdout: JSON.stringify(v), stderr: "" });
   const r = repos[args[args.indexOf("-R") + 1]] || {};
   if (args[0] === "variable" && args[1] === "set") { (r.vars ||= {})[args[2]] = args[args.indexOf("--body") + 1]; return ok(null); }
-  if (args[0] === "api" && /^repos\/[^/]+\/[^/]+$/.test(args[1])) return ok({ default_branch: "main" });
+  if (args[0] === "api" && /^repos\/[^/]+\/[^/]+$/.test(args[1])) { const x = repos[args[1].slice(6)] || {};
+    return ok({ default_branch: "main", ...(x.public === undefined ? {} : { visibility: x.public ? "public" : "private", private: !x.public }) }); }
+  if (args[0] === "api" && /actions\/policies\?/.test(args[1])) { const x = repos[args[1].split("/").slice(1, 3).join("/")] || {};
+    return x.policies === "error" ? { status: 1, stdout: "", stderr: "gh: Not Found (HTTP 404)" } : ok({ total_count: (x.policies || []).length, policies: x.policies || [] }); }
+  if (args[0] === "api" && /actions\/workflows\/architecture-review\.yml\/runs\?/.test(args[1])) { const x = repos[args[1].split("/").slice(1, 3).join("/")] || {};
+    return ok({ workflow_runs: (x.reviewRuns || []).map((conclusion, i) => ({ conclusion, html_url: `https://gh/run/${i}` })) }); }
   if (args[0] === "api" && args.includes("-X") && args.some((x) => /branches\/main\/protection/.test(x))) return ok(null);
   if (args[0] === "api" && /branches\/main\/protection/.test(args[1])) { const x = repos[args[1].split("/").slice(1, 3).join("/")] || {};
     return x.protection ? ok(x.protection) : { status: 1, stdout: "", stderr: "gh: Branch not protected (HTTP 404)" }; }
@@ -246,6 +251,39 @@ describe("ci-setup.js service", () => {
     calls.length = 0;
     expect(wf(C.service(SVC, { gh, ...opts, settings: true })).state).toBe("!");   // someone's choice: reported, never undone
     expect(calls.some((c) => c[0] === "workflow")).toBe(false);
+  });
+
+  test("a public repository: GitHub's default event policy blocks pull_request_target — a ✗ row with the setting, never changed (#30)", () => {
+    const svc: Repo = { secrets: ["CLAUDE_CODE_OAUTH_TOKEN"], vars: { SA_ARCHITECTURE_REPO: "acme/order-desk" } };
+    const gh = fakeGh({ "acme/hub-api": svc, "acme/order-desk": {} });
+    const opts = { server: "https://idx/mcp", project: "order-desk", component: "hub-api", architecture: "acme/order-desk", attended: true, review: true, write: true };
+    const pol = (r: any) => r.rows.find((x: any) => x.item.startsWith("Actions event policy"));
+    expect(pol(C.service(SVC, { gh, ...opts }))).toBeUndefined();   // private, or visibility unknown: no default applies
+    svc.public = true; svc.reviewRuns = ["startup_failure"];
+    const none = pol(C.service(SVC, { gh, ...opts }));
+    expect(none.state).toBe("✗");
+    expect(none.item).toContain("none: GitHub's default for a public repository blocks pull_request_target");
+    expect(none.item).toContain("its last pull request run: startup_failure, https://gh/run/0");
+    expect(none.fix).toContain("Settings → Actions → Policies");
+    expect(none.fix).toContain("pull_request_target, repository_dispatch, schedule, workflow_dispatch");
+    expect(none.apply).toBeUndefined();   // the owner's decision: --settings never makes it
+    calls.length = 0;
+    C.service(SVC, { gh, ...opts, settings: true });
+    expect(calls.some((c) => c.includes("-X") && c.some((x) => /actions\/policies/.test(x)))).toBe(false);
+    const rule = (events: string[]) => [{ type: "restrict_action_events", parameters: { allowed_events: events } }];
+    const all = ["pull_request_target", "repository_dispatch", "schedule", "workflow_dispatch"];
+    svc.policies = [{ name: "events", enforcement: "active", source_type: "Repository", rules: rule(["push", "pull_request"]) }];
+    expect(pol(C.service(SVC, { gh, ...opts }))).toMatchObject({ state: "✗", item: expect.stringContaining('"events" (Repository) does not allow pull_request_target') });
+    svc.policies = [{ name: "review", enforcement: "active", conditions: { workflow_path: { include: [".github/workflows/architecture-review.yml"] } }, rules: rule(all) }];
+    expect(pol(C.service(SVC, { gh, ...opts }))).toMatchObject({ state: "✓", item: 'Actions event policy — "review" allows pull_request_target' });
+    svc.policies = [{ name: "review", enforcement: "active", conditions: { workflow_path: { include: [".github/workflows/**"] } }, rules: rule(["pull_request_target"]) }];
+    expect(pol(C.service(SVC, { gh, ...opts }))).toMatchObject({ state: "!", item: expect.stringContaining("not repository_dispatch, schedule, workflow_dispatch") });
+    // a policy for other files, or a disabled one, does not govern the review: the default still does
+    svc.policies = [{ name: "build", enforcement: "active", conditions: { workflow_path: { include: [".github/workflows/build.yml"] } }, rules: rule(all) },
+      { name: "off", enforcement: "disabled", rules: rule(all) }];
+    expect(pol(C.service(SVC, { gh, ...opts })).item).toContain("none:");
+    svc.policies = "error";
+    expect(pol(C.service(SVC, { gh, ...opts }))).toMatchObject({ state: "✗", item: expect.stringContaining("not readable") });
   });
 
   test("--mention: @alia with the architecture on either kind of service; the stock claude.yml kept beside it (10.20.0, 10.20.1)", () => {

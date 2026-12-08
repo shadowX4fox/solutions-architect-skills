@@ -93,4 +93,25 @@ describe("setup-permissions", () => {
     expect(p[`sa-records${M}`]).toBe(false);             // the project's own off switch: kept
     expect(p[`sa-delivery${M}`]).toBe(true);             // not at user scope: enabled for the project
   });
+  test("any plugin at user scope, not only the suite's, is not enabled again for the project — an institution pack's duplicates go too (11.10.2)", () => {
+    const cfg = join(TMP, "cfg-pack");
+    mkdirSync(join(cfg, "plugins"), { recursive: true });
+    const K = "@acme-pack-marketplace";
+    writeFileSync(join(cfg, "plugins", "installed_plugins.json"), JSON.stringify({ plugins: {
+      [`acme-pack${K}`]: [{ scope: "user" }, { scope: "project", projectPath: TMP }],
+      [`acme-extra${K}`]: [{ scope: "user" }],
+      [`team-only${K}`]: [{ scope: "project", projectPath: TMP }] } }));
+    const u = JSON.parse(readFileSync(USER, "utf-8"));
+    u.enabledPlugins = { [`acme-pack${K}`]: true, [`acme-extra${K}`]: false, [`team-only${K}`]: true };
+    writeFileSync(USER, JSON.stringify(u, null, 2));
+    const r = Bun.spawnSync(["bun", SCRIPT, EXAMPLE, USER], { stdout: "pipe", stderr: "pipe", env: { ...process.env, CLAUDE_CONFIG_DIR: cfg } });
+    expect(r.exitCode).toBe(0);
+    const out = r.stdout.toString();
+    expect(out).toContain(`claude plugin uninstall acme-pack${K} --scope project`);
+    expect(out).not.toContain(`uninstall team-only${K}`);
+    const p = JSON.parse(readFileSync(USER, "utf-8")).enabledPlugins;
+    expect(p[`acme-pack${K}`]).toBeUndefined();         // at user scope: the project's true goes
+    expect(p[`acme-extra${K}`]).toBe(false);            // the project's off switch stays
+    expect(p[`team-only${K}`]).toBe(true);              // installed for this project only: kept
+  });
 });

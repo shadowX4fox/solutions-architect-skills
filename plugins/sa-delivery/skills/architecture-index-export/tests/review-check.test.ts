@@ -220,6 +220,33 @@ describe("review-check.js --recheck — a PASS an escalation cleared, held to it
     expect((await run({ findings: both, body: "acme/order-desk#7" })).status).toBe("FAIL");
   });
 
+  test("a review that never started — pull_request_target blocked by the Actions event policy — gets the status as an error naming it (#30)", async () => {
+    // per head: the "Architecture review" statuses posted, and the conclusions of its pull_request_target review runs
+    const heads: Record<string, { statuses: number; runs: string[] }> = { h1: { statuses: 0, runs: ["startup_failure", "startup_failure"] },
+      h2: { statuses: 1, runs: ["startup_failure"] }, h3: { statuses: 0, runs: ["startup_failure", "success"] }, h4: { statuses: 0, runs: [] } };
+    const calls: string[][] = [];
+    const base = service([1, 2, 3, 4].map((n) => ({ number: n, head: `h${n}` })), calls);
+    const fake = (args: string[]) => {
+      const path = args.find((x) => x.startsWith("repos/")) || "";
+      const st = path.match(/^repos\/acme\/hub-api\/commits\/(\w+)\/status$/);
+      if (st) { calls.push(args); return { status: 0, stdout: String(heads[st[1]].statuses), stderr: "" }; }
+      const rs = path.match(/^repos\/acme\/hub-api\/actions\/workflows\/architecture-review\.yml\/runs\?head_sha=(\w+)&event=pull_request_target/);
+      if (rs) { calls.push(args); return { status: 0, stdout: heads[rs[1]].runs.map((c, i) => JSON.stringify({ conclusion: c, url: `https://ci/run/${rs[1]}-${i}` })).join("\n"), stderr: "" }; }
+      return base(args);
+    };
+    const res = await R.recheck("acme/hub-api", { gh: fake, lang: "es" });
+    expect(res).toEqual([{ pr: 1, state: "never-started", why: "https://ci/run/h1-0" }]);   // a status, a run that started, or no run: not this
+    const post = calls.filter((c) => c.some((x) => /statuses\//.test(x)));
+    expect(post).toHaveLength(1);
+    expect(post[0]).toEqual(expect.arrayContaining(["repos/acme/hub-api/statuses/h1", "state=error", "context=Architecture review", "target_url=https://ci/run/h1-0"]));
+    const desc = post[0].find((x) => x.startsWith("description="))!;
+    expect(desc).toContain("pull_request_target");
+    expect(desc.length - "description=".length).toBeLessThanOrEqual(140);
+    calls.length = 0;
+    await R.recheck("acme/hub-api", { gh: fake, dryRun: true });
+    expect(calls.some((c) => c.some((x) => /statuses\//.test(x)))).toBe(false);
+  });
+
   test("the HELD verdict records the escalations it stands on and the head; a FAIL, or a PASS without one, records none", async () => {
     const r = await run({ findings: f, body: "acme/order-desk#7", runUrl: "https://ci/run/1" });
     expect(r).toMatchObject({ status: "HELD", escalations: ["acme/order-desk#7"], head: git("rev-parse", "HEAD") });
@@ -262,7 +289,7 @@ describe("review-check.js --recheck — a PASS an escalation cleared, held to it
     const calls: string[][] = [];
     const res = await R.recheck("acme/hub-api", { gh: service([{ number: 1, head: "h1", comment: real, planted }], calls) });
     expect(res.map((x: any) => `${x.pr}:${x.state}`)).toEqual(["1:covered"]);
-    expect(calls.filter((c) => c.some((x) => /statuses|comments\/999$/.test(x)))).toEqual([]);
+    expect(calls.filter((c) => c.some((x) => /\/statuses\/|comments\/999$/.test(x)))).toEqual([]);
     // the planted comment alone: nothing to re-check, nothing written
     calls.length = 0;
     expect(await R.recheck("acme/hub-api", { gh: service([{ number: 1, head: "h1", planted }], calls) })).toEqual([]);
@@ -303,7 +330,7 @@ describe("review-check.js --recheck — a PASS an escalation cleared, held to it
       const calls: string[][] = [];
       const res = await R.recheck("acme/hub-api", { gh: service([{ number: 1, head: "h1", comment: at(`acme/order-desk#${n}`) }], calls), lang: "es", dryRun: true });
       expect(res[0]).toMatchObject({ state: "failed", why: expect.stringContaining(why) });
-      expect(calls.filter((c) => c.includes("-X") || c.some((x) => x.includes("statuses")))).toEqual([]);
+      expect(calls.filter((c) => c.includes("-X") || c.some((x) => x.includes("/statuses/")))).toEqual([]);
     }
   });
 });
@@ -370,6 +397,7 @@ describe("architecture-review.yml — the template", () => {
     expect(job).toContain('--recheck "$GITHUB_REPOSITORY"');
     expect(job).not.toContain("claude-code-action");
     expect(job).not.toContain("actions/checkout");
+    expect(job).toContain("actions: read");   // a review run that never started is told apart (#30)
     expect(yml).toContain("group: architecture-review-${{ github.event.pull_request.number || 'recheck' }}");
   });
 

@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 10.1.0 is the first public release. Earlier versions were developed privately and their history is not published.
 
+## [11.10.2] - 2026-12-08
+
+### Fixed
+- **The architecture review on a public service repository** (#30). GitHub now blocks `pull_request_target` on public repositories by default, so `architecture-review.yml` ended in `startup_failure` with no job and no log, the required status "Architecture review" was never posted, and an unattended build's pull request could not merge. `ci-setup.js service … --review` now reports a public repository whose Actions event policy does not allow the event as a ✗ row, linking the last failed run and naming the setting: Settings → Actions → Policies, an Active policy for `.github/workflows/architecture-review.yml` allowing `pull_request_target`, `repository_dispatch`, `schedule` and `workflow_dispatch`. It never changes the setting. The template header, `docs/RUN_TEAMS.md` and the ci-setup skill name it as a prerequisite.
+- **`/sa-skills:setup` removes a project's enabled entry for any plugin already installed at user scope**, not only the suite's. A project `enabledPlugins` entry for a plugin installed at user scope made Claude Code install it again at project scope, so `claude plugin list` showed it twice. `/setup` drops such a `true` entry, keeps a `false` entry or a plugin installed only for the project, and prints the `claude plugin uninstall … --scope project` line for every project-scope copy that has a user-scope twin.
+
+### Added
+- **The review's `recheck` marks a review that never started.** An open pull request whose head has no "Architecture review" status, and whose `pull_request_target` runs all ended in `startup_failure`, gets the status as `error` with the cause, linked to the run. A review that later runs overwrites it. The `recheck` job now needs `actions: read`.
+
+**Upgrade**: on a service repository with `--review`, run `ci-setup.js service … --review --write --replace architecture-review.yml` for the new `recheck`, and on a public repository create the Actions policy above, then close and reopen any pull request whose review never started.
+
 ## [11.10.1] - 2026-12-08
 
 ### Fixed

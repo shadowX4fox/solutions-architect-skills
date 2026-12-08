@@ -345,6 +345,15 @@ for (const [k, v] of Object.entries(examplePlugins)) {
     pluginsAdded++;
   }
 }
+// The same holds for every plugin, not only the suite's (11.10.2): an institution pack or any other plugin the project's
+// settings enable while it is installed at user scope gets a project install beside it, and `claude plugin list` shows it
+// once per such project. A `true` entry for a user-scope plugin goes; a `false` stays.
+const pluginsDropped: string[] = [];
+for (const [k, v] of Object.entries(mergedPlugins)) {
+  if (k in examplePlugins || v !== true || !userScope.has(k)) continue;
+  delete mergedPlugins[k];
+  pluginsDropped.push(k);
+}
 
 // --- merge extraKnownMarketplaces (object merge, user wins) ---
 const userMarketplaces = user.extraKnownMarketplaces ?? {};
@@ -533,11 +542,15 @@ const projectRoot = resolve(dirname(dirname(userPath)));
 const projectCopies: string[] = [];
 try {
   const reg = JSON.parse(readFileSync(join(configDir, "plugins", "installed_plugins.json"), "utf8")) as { plugins?: Record<string, Array<{ scope?: string; projectPath?: string }>> };
-  for (const k of pluginsAtUser) if ((reg.plugins?.[k] ?? []).some((x) => x.scope === "project" && x.projectPath && resolve(x.projectPath) === projectRoot)) projectCopies.push(k);
+  for (const [k, xs] of Object.entries(reg.plugins ?? {})) if ((xs ?? []).some((x) => x.scope === "user") && (xs ?? []).some((x) => x.scope === "project" && x.projectPath && resolve(x.projectPath) === projectRoot)) projectCopies.push(k);
 } catch { /* no install registry */ }
 if (pluginsAtUser.length > 0) {
   console.log("");
   console.log(`ℹ️   ${pluginsAtUser.length} plugin${pluginsAtUser.length === 1 ? " is" : "s are"} enabled at user scope — not enabled again for this project.`);
+}
+if (pluginsDropped.length > 0) {
+  console.log(`ℹ️   ${pluginsDropped.length} other plugin${pluginsDropped.length === 1 ? " was" : "s were"} enabled for this project and ${pluginsDropped.length === 1 ? "is" : "are"} already at user scope — the project entr${pluginsDropped.length === 1 ? "y" : "ies"} removed:`);
+  for (const k of pluginsDropped) console.log(`      ${k}`);
 }
 if (projectCopies.length > 0) {
   console.log(`    Also installed for this project (listed twice); to keep the user-scope copy only:`);

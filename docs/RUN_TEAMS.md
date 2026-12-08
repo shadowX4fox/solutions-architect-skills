@@ -348,6 +348,17 @@ the sweep is then the only re-check. The review comment is read only from the id
 App (`<slug>[bot]`) when the repository has one, else `github-actions[bot]`: a comment anyone else starts with the
 review's marker is neither read nor patched (`--author` names the identity to `review-check.js --recheck`).
 
+**A public repository must allow `pull_request_target`** (11.10.2). GitHub blocks that event on public repositories by
+default, enforced since 2026-12-02, unless an Actions event policy allows it. The review then never starts: the run ends in
+`startup_failure` with no job and no log, the status "Architecture review" is never posted, and `architecture-build-merge.yml`
+cannot merge the build's pull request. The fix is a repository setting the owner makes on purpose, since it relaxes a GitHub
+protection: Settings → Actions → Policies, a policy with enforcement Active, workflow path
+`.github/workflows/architecture-review.yml`, and an event rule allowing `pull_request_target`, `repository_dispatch`,
+`schedule` and `workflow_dispatch`. Scope it to that file, because an event allowlist blocks every event it does not name.
+`ci-setup.js service … --review` reports a public repository without it as a ✗ row and never changes it. The `recheck`
+job sets the status of a pull request whose review never started to `error`, naming the cause. After the policy is in
+place, close and reopen the pull request to run the review.
+
 **A pull request never runs its own review** (10.16.2). The review runs on `pull_request_target`, so the file that runs
 is always the default branch's. A pull request that edits the review (the verdict, the prompt, the tools) is reviewed by
 the review in force. The PR's code is only read: the checkout keeps no credential, Claude has no shell, and

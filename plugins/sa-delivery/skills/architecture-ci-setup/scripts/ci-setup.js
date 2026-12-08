@@ -181,6 +181,40 @@ function scheduleRow(gh, repo, file, rows, loss) {
   else row(rows, '!', `workflow ${file} — ${state || 'state unknown'}: ${loss}`, `gh ${enable.join(' ')}  (someone disabled it — enable it only if that was not on purpose)`);
 }
 
+// GitHub's default Actions event policy blocks pull_request_target on a public repository that has no event policy of its
+// own (#30, enforced since 2026-12-02): the review then ends in startup_failure — no job, no log —, the required status never
+// posts, and an unattended build's pull request never merges. The policies API does not list the default, so a public
+// repository with no applicable restrict_action_events policy is under it. The setting relaxes a GitHub protection: it is
+// reported with where to change it, never changed. The policy is scoped to the review's file, with the events it starts on,
+// because an event allowlist blocks every event it does not name in the workflows it covers.
+const REVIEW_FILE = '.github/workflows/architecture-review.yml';
+const REVIEW_EVENTS = ['pull_request_target', 'repository_dispatch', 'schedule', 'workflow_dispatch'];
+const globRe = (g) => new RegExp(`^${String(g).replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*\*\/?/g, '\u0000').replace(/\*/g, '[^/]*').replace(/\?/g, '[^/]').replace(/\u0000/g, '.*')}$`);
+function coversReview(policy) {
+  const wp = (policy && policy.conditions && policy.conditions.workflow_path) || {};
+  const hit = (list) => (list || []).some((g) => globRe(g).test(REVIEW_FILE));
+  return (!wp.include || !wp.include.length || hit(wp.include)) && !hit(wp.exclude);
+}
+function prtRow(gh, repo, rows) {
+  const meta = ghJson(gh, ['api', `repos/${repo}`]);
+  if (meta.error || !meta.value || !(meta.value.visibility === 'public' || meta.value.private === false)) return;
+  const item = 'Actions event policy';
+  const fix = `Settings → Actions → Policies (${repo}): a policy, enforcement Active, workflow path ${REVIEW_FILE}, an event rule allowing ${REVIEW_EVENTS.join(', ')} — a change to a GitHub protection, the owner's to make`;
+  const runs = ghJson(gh, ['api', `repos/${repo}/actions/workflows/architecture-review.yml/runs?event=pull_request_target&per_page=5`]);
+  const last = !runs.error && runs.value && (runs.value.workflow_runs || [])[0];
+  const seen = last && last.conclusion === 'startup_failure' ? ` (its last pull request run: startup_failure, ${last.html_url})` : '';
+  const pol = ghJson(gh, ['api', `repos/${repo}/actions/policies?has_parents=true&per_page=100`]);
+  if (pol.error) { row(rows, seen ? '✗' : '!', `${item} — not readable (${pol.error}): on a public repository GitHub's default blocks pull_request_target, and the review never starts${seen}`, fix); return; }
+  const events = (pol.value && pol.value.policies || []).filter((p) => p.enforcement !== 'disabled' && coversReview(p)
+    && (p.rules || []).some((r) => r && r.type === 'restrict_action_events'));
+  if (!events.length) { row(rows, '✗', `${item} — none: GitHub's default for a public repository blocks pull_request_target — the review ends in startup_failure, "${REVIEW_CHECK}" never posts and nothing merges${seen}`, fix); return; }
+  const allows = (p) => (p.rules || []).filter((r) => r && r.type === 'restrict_action_events').every((r) => ((r.parameters || {}).allowed_events || []).includes('pull_request_target'));
+  const deny = events.filter((p) => !allows(p));
+  if (deny.length) { row(rows, '✗', `${item} — ${deny.map((p) => `"${p.name}" (${p.source_type || 'Repository'})`).join(', ')} does not allow pull_request_target: the review never starts${seen}`, fix); return; }
+  const miss = REVIEW_EVENTS.filter((e) => e !== 'pull_request_target' && !events.every((p) => (p.rules || []).filter((r) => r && r.type === 'restrict_action_events').every((r) => ((r.parameters || {}).allowed_events || []).includes(e))));
+  row(rows, miss.length ? '!' : '✓', `${item} — ${events.map((p) => `"${p.name}"`).join(', ')} allows pull_request_target${miss.length ? `, not ${miss.join(', ')}: the re-check does not run on those` : ''}`, miss.length ? fix : null);
+}
+
 // the review is a required status check of the default branch, or it blocks nothing: added to the checks a protection
 // already requires, or — no protection yet — a protection that requires it of everyone, admins included; any other protection
 // is the team's, and the command is printed, never run
@@ -302,6 +336,7 @@ function service(dir, opts = {}) {
       varRow(rows, ar && (!want || ar.toLowerCase() === want.toLowerCase()) ? '✓' : '✗', `variable SA_ARCHITECTURE_REPO${ar ? ` = ${ar}` : ' — the architecture repository, where an escalation that clears a review finding lives'}`, repo, 'SA_ARCHITECTURE_REPO', want);
       reviewProtection(gh, repo, rows);
       scheduleRow(gh, repo, 'architecture-review.yml', rows, 'a pull request held on an escalation whose dispatch never came stays pending');
+      prtRow(gh, repo, rows);
     }
     if (opts.merge) varRow(rows, st.vars.SA_BUILD_AGENT ? '✓' : '✗', `variable SA_BUILD_AGENT${st.vars.SA_BUILD_AGENT ? ` = ${st.vars.SA_BUILD_AGENT}` : ' — the login whose pull requests merge on their own'}`, repo, 'SA_BUILD_AGENT', opts.agent);
   }
@@ -335,7 +370,7 @@ function service(dir, opts = {}) {
   return { side: 'service', root: dir, repo, rows };
 }
 
-module.exports = { architecture, service, compareWorkflow, architectureWorkflows, githubRepo };
+module.exports = { architecture, service, compareWorkflow, architectureWorkflows, githubRepo, prtRow };
 
 if (require.main === module) {
   const a = process.argv.slice(2), side = a[0], target = a[1] && !a[1].startsWith('--') ? a[1] : '.';
