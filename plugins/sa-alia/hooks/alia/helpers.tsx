@@ -29,33 +29,71 @@ async function agents($: EngineInterface): Promise<Array<{ id: string; type: str
   } catch { return [] }
 }
 
+type RowProps = {
+  text?: string
+  origin?: { kind?: string; from?: unknown; senderTaskId?: unknown }
+  from?: { name: string }
+  task?: { id?: string; type?: string; toolUseId?: string }
+}
+const str = (v: unknown): string | undefined => (typeof v === 'string' && v ? v : undefined)
+
+/** Whether the row may be a subagent's: a sender, a task, or a hand-back (a `peer` row, which may name neither). */
+export function maybeHelper(props: RowProps): boolean {
+  return !!(props.from || props.task || (props.origin && props.origin.kind === 'peer'))
+}
+
 /**
- * Who sent the row: the agent type behind it. A completion notice names its task (`task.id`, `task.toolUseId`); a
- * message names its sender, whose name is a role on the terminal but may be the generic `subagent` on the desktop app —
- * then the agent whose own description the row carries, or the one kind of agent running, is the sender. Null when
- * the row is no subagent's.
+ * Who sent the row: the agent type behind it, or null when the row is no subagent's.
+ * - An id the row carries — the notice's task (`task.id`, `task.toolUseId`), a hand-back's origin (`from`,
+ *   `senderTaskId`) — names the agent remembered at its spawn.
+ * - A sender's name is a role on the terminal; the desktop app may say only `subagent`. Then the agent whose own
+ *   description the row carries is the sender, else the one kind of agent this session has at work or has spawned.
+ * - A hand-back with no id and no sender is a subagent's only while this session has spawned one kind of agent.
  */
-export async function helperOf($: EngineInterface, props: { text?: string; from?: { name: string }; task?: { id?: string; type?: string; toolUseId?: string } }): Promise<string | null> {
+export async function helperOf($: EngineInterface, props: RowProps): Promise<string | null> {
   const t = props.task
-  if (t && !t.type && (t.id || t.toolUseId)) {     // a typed task is a shell, a workflow, a remote agent
-    const hit = (t.id && known.get(t.id)) || (t.toolUseId && known.get(t.toolUseId))
-    if (hit) return hit.type
-    const a = (await agents($)).find((x) => x.id === t.id)
-    return a ? a.type : null
-  }
-  if (!props.from || !props.from.name) return null
-  const name = props.from.name
-  if (helperRole(name) !== 'helper') return name
+  if (t && t.type) return null                     // a typed task is a shell's watch, a workflow, a remote agent
+  const o = props.origin && props.origin.kind === 'peer' ? props.origin : undefined
+  const ids = [t && t.id, t && t.toolUseId, o && str(o.from), o && str(o.senderTaskId)].filter((x): x is string => !!x)
+  const byId = () => ids.map((i) => known.get(i)).find((x) => !!x)
+  const hit = byId()
+  if (hit) return hit.type
   const live = await agents($)
+  const listed = byId()
+  if (listed) return listed.type
+  if (t) return null                               // a notice whose task is no agent of this session: a shell
+  const name = props.from && props.from.name
+  if (name && helperRole(name) !== 'helper') return name
+  if (name) {
+    const byName = [...known.values()].find((a) => a.type === name || a.type.split(':').pop() === name)
+    if (byName) return byName.type
+  }
   const text = props.text || ''
-  const byName = [...known.values()].find((a) => a.type === name || a.type.split(':').pop() === name)
-  if (byName) return byName.type
-  const byDescription = [...known.values()].filter((a) => a.description && text.includes(a.description))
-  const longest = byDescription.sort((x, y) => y.description.length - x.description.length)[0]
+  const longest = [...known.values()].filter((a) => a.description && text.includes(a.description)).sort((x, y) => y.description.length - x.description.length)[0]
   if (longest) return longest.type
   const running = new Set(live.filter((a) => a.status === 'running').map((a) => a.type))
   const only = running.size === 1 ? [...running][0] : undefined
-  return only ?? name   // one kind of agent at work: the message is one of them
+  if (only) return only
+  const spawned = new Set([...known.values()].map((a) => a.type))
+  const one = spawned.size === 1 ? [...spawned][0] : undefined
+  return one ?? name ?? null
+}
+
+// A trace for a surface nobody can inspect (the desktop app): while `<project>/.cache/sa-skills/alia-debug` exists, every
+// user-role row that is not the person's own is written — what the engine said of it and who she took it for — to
+// `alia-rows.json` beside it. Off without the file; the cache is never versioned.
+const traced: unknown[] = []
+let traceDir: string | null | undefined
+export async function traceRow($: EngineInterface, surface: string, props: RowProps, who: string | null) {
+  try {
+    if (traceDir === undefined) {
+      const dir = `${String(await $.session.root()).replace(/\\/g, '/')}/.cache/sa-skills`
+      traceDir = (await $.fs.exists(`${dir}/alia-debug`)) ? dir : null
+    }
+    if (!traceDir || (props.origin && props.origin.kind === 'composer')) return
+    traced.push({ surface, origin: props.origin, from: props.from, task: props.task, text: (props.text || '').slice(0, 80), who, known: known.size })
+    await $.fs.write(`${traceDir}/alia-rows.json`, JSON.stringify(traced.slice(-200), null, 1))
+  } catch { /* a trace never breaks a row */ }
 }
 
 /** The helper's codec around the engine's row: her small face in the role's ring, «Alia · <role> · <agent>», the row. */

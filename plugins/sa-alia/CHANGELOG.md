@@ -2,6 +2,16 @@
 
 Alia in Claude Code — the suite's optional plugin, released on its own cadence (tags `sa-alia-v<version>`; `sa-ux-v<version>` up to 0.11.0, when it was named sa-ux). Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [1.6.3]
+
+### Fixed
+
+- **A sub-agent's final report is a helper's row too.** Claude Code 2.1.339 delivers a sub-agent's report as a hand-back row that names neither a sender nor a task, so 1.6.2 still drew the analysis agents' reports with no helper. The row's origin carries the agent's id, which names the type she remembered at its spawn; a hand-back with no id is drawn as a helper's only while the session has spawned one kind of agent.
+
+### Added
+
+- **A trace of the rows, for a surface nobody can inspect.** While `.cache/sa-skills/alia-debug` exists in the project, every user-role row that is not the person's own is written to `.cache/sa-skills/alia-rows.json`: what the engine said of it (origin, sender, task) and who she took it for. Off without the file.
+
 ## [1.6.2]
 
 ### Fixed

@@ -506,6 +506,13 @@ describe('sa-alia, end to end on every surface', () => {
       expect(JSON.stringify(await done.drawn())).toMatch(/reviewer|revisora/)
       expect(JSON.stringify(await done.drawn())).toMatch(/architecture-analysis-agent/)
       await done.unmount()
+      // a hand-back row names neither sender nor task: its origin's id, or the one kind of agent spawned, names the role
+      const back = await $.ui.mount({ plugin: 'sa-alia', surface, component: 'UserMessage', props: { text: 'SPOF: 0 findings.', origin: { kind: 'peer', from: 'ag1', senderTaskId: 'ag1' }, isExpanded: false } as never })
+      expect(JSON.stringify(await back.drawn())).toMatch(/reviewer|revisora/)
+      await back.unmount()
+      const bare = await $.ui.mount({ plugin: 'sa-alia', surface, component: 'UserMessage', props: { text: 'SPOF: 0 findings.', origin: { kind: 'peer' }, isExpanded: false } as never })
+      expect(JSON.stringify(await bare.drawn())).toMatch(/reviewer|revisora/)
+      await bare.unmount()
       // the desktop app names the sender «subagent»: the one kind of agent running is the sender
       live.push({ id: 'ag2', type: 'sa-skills:reviewers:worksheet-judge', description: 'Hoja resolve-name', status: 'running' })
       const msg = await $.ui.mount({ plugin: 'sa-alia', surface, component: 'UserMessage', props: { text: 'Hoja respondida.', origin: { kind: 'unclassified' }, isExpanded: false, from: { name: 'subagent' } } })

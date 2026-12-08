@@ -18,7 +18,7 @@ import { openTrend } from '../radar/trend-pane'
 import { openCoverage } from '../coverage/register'
 import { openStatus } from '../status/register'
 import { openArtifact } from './open'
-import { Helper, helperOf, rememberAgent } from './helpers'
+import { Helper, helperOf, maybeHelper, rememberAgent, traceRow } from './helpers'
 import { ALIA } from './palette'
 import { DONE, SPINNER, pick } from './voice'
 
@@ -150,8 +150,9 @@ export function registerAlia(on: On, options: PluginOptions) {
   // her helpers: a sub-agent's message row under a smaller face of hers, one per role (1.1.0) — inside an architecture,
   // with the reply codec on; every other user-role row (the person's prompt, a shell's notice) passes as it is
   on('ui.render', { component: 'UserMessage' }, async ($, e, next) => {
-    if (!replyCodec || !(e.props.from || e.props.task) || !(await read($, aliaAtom))) return next(e)
-    const who = await helperOf($, e.props)
+    if (!replyCodec || !(await read($, aliaAtom))) return next(e)
+    const who = maybeHelper(e.props as never) ? await helperOf($, e.props as never) : null
+    await traceRow($, e.surface, e.props as never, who)
     if (!who) return next(e)
     const row = await next(e)
     return await Helper($, $.ui.resolve(e), e.surface, who, await read($, langAtom), row)
