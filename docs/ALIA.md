@@ -462,6 +462,8 @@ thinking on silver, a reviewer (`principle-quality-reviewer`, `architecture-anal
 «Alia · juez · worksheet-judge»; the engine's row stays beneath it, compact or expanded. The same `replyCodec` option
 turns it off.
 
+![Her helpers on the desktop app: a reviewer over a folded run, a judge, a writer and a helper on their Agent calls](images/claude-code/helpers.webp)
+
 On the desktop app the helper sits on the row of the Agent call that starts the sub-agent, or on the line the app
 folds that call into (sa-alia 1.6.5): the app
 raises no message row for a sub-agent's report ([anthropics/claude-code#102067](https://github.com/anthropics/claude-code/issues/102067)),
