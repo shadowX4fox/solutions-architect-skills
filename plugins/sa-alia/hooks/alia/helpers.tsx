@@ -14,14 +14,48 @@ async function face($: EngineInterface, file: string): Promise<string | null> {
   try { const { base64 } = await $.fs.read(`${$.plugin.root}/assets/alia/${file}`, { as: 'bytes' }); faces.set(file, base64); return base64 } catch { return null }
 }
 
-/** Who sent the row: the sender's name, or — on a sub-agent's completion notice — its type from the session's agents. */
-export async function helperOf($: EngineInterface, props: { from?: { name: string }; task?: { id?: string; type?: string } }): Promise<string | null> {
-  if (props.from && props.from.name) return props.from.name
-  if (!props.task || !props.task.id || props.task.type) return null   // a typed task is a shell, a workflow, a remote agent
+// Agent types by agent id and by the Agent call's tool_use_id, remembered at spawn and on every list: the engine drops
+// a finished subagent from `$.agent.list()` (seconds after it ends), so a completion notice drawn later — or redrawn on
+// a scroll — would find nothing there and lose its helper.
+const known = new Map<string, { type: string; description: string }>()
+export function rememberAgent(keys: Array<string | undefined>, type: string, description = '') {
+  for (const k of keys) if (k) known.set(k, { type, description })
+}
+async function agents($: EngineInterface): Promise<Array<{ id: string; type: string; description: string; status?: string }>> {
   try {
-    const agent = (await $.agent.list()).find((a) => a.id === props.task!.id)
-    return agent ? agent.type : null
-  } catch { return null }
+    const list = await $.agent.list()
+    for (const a of list) rememberAgent([a.id], a.type, a.description)
+    return list
+  } catch { return [] }
+}
+
+/**
+ * Who sent the row: the agent type behind it. A completion notice names its task (`task.id`, `task.toolUseId`); a
+ * message names its sender, whose name is a role on the terminal but may be the generic `subagent` on the desktop app —
+ * then the agent whose own description the row carries, or the one kind of agent running, is the sender. Null when
+ * the row is no subagent's.
+ */
+export async function helperOf($: EngineInterface, props: { text?: string; from?: { name: string }; task?: { id?: string; type?: string; toolUseId?: string } }): Promise<string | null> {
+  const t = props.task
+  if (t && !t.type && (t.id || t.toolUseId)) {     // a typed task is a shell, a workflow, a remote agent
+    const hit = (t.id && known.get(t.id)) || (t.toolUseId && known.get(t.toolUseId))
+    if (hit) return hit.type
+    const a = (await agents($)).find((x) => x.id === t.id)
+    return a ? a.type : null
+  }
+  if (!props.from || !props.from.name) return null
+  const name = props.from.name
+  if (helperRole(name) !== 'helper') return name
+  const live = await agents($)
+  const text = props.text || ''
+  const byName = [...known.values()].find((a) => a.type === name || a.type.split(':').pop() === name)
+  if (byName) return byName.type
+  const byDescription = [...known.values()].filter((a) => a.description && text.includes(a.description))
+  const longest = byDescription.sort((x, y) => y.description.length - x.description.length)[0]
+  if (longest) return longest.type
+  const running = new Set(live.filter((a) => a.status === 'running').map((a) => a.type))
+  const only = running.size === 1 ? [...running][0] : undefined
+  return only ?? name   // one kind of agent at work: the message is one of them
 }
 
 /** The helper's codec around the engine's row: her small face in the role's ring, «Alia · <role> · <agent>», the row. */

@@ -2,6 +2,12 @@
 
 Alia in Claude Code — the suite's optional plugin, released on its own cadence (tags `sa-alia-v<version>`; `sa-ux-v<version>` up to 0.11.0, when it was named sa-ux). Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [1.6.2]
+
+### Fixed
+
+- **A helper keeps its role on the desktop app.** From Claude Code 2.1.339 the desktop app draws her helpers, but it names a message's sender `subagent`, so every helper read «ayudante · subagent», and an analysis agent's completion notice showed no helper at all: the engine drops a finished agent from its list before the notice is drawn. She now remembers each agent's type when it is spawned, by its id and its call, and a generic sender resolves to the agent whose description the row carries, or to the one kind of agent running. The analysis agents read «revisora», the judges «juez».
+
 ## [1.6.1]
 
 ### Fixed
@@ -112,6 +118,7 @@ Alia in Claude Code — the suite's optional plugin, released on its own cadence
 ### Known issue
 
 - The desktop app does not draw them yet: it raises `ui.render` for a user-role row but paints its own row whatever a plugin returns ([anthropics/claude-code#102067](https://github.com/anthropics/claude-code/issues/102067), open; seen on 2.1.316). The terminal draws them.
+- The desktop app draws them from Claude Code 2.1.339 on (checked 2026-12-08); 1.6.2 names their role there.
 
 ## [1.0.3]
 

@@ -494,6 +494,25 @@ describe('sa-alia, end to end on every surface', () => {
       await prompt.unmount()
     })
 
+    test(`${surface}: a finished agent's notice and a message from a generic «subagent» still name the helper's role`, async ($, on) => {
+      engine(on)
+      const live: { id: string; type: string; description: string; status: string }[] = []
+      on('agent.spawn', () => ({ model: 'opus', agentId: 'ag1' }) as never)
+      on('agent.list', () => ({ value: live }) as never)
+      await $.session.start({ cwd: '/p', surface, isInteractive: true })
+      await $.agent.spawn({ prompt: 'SPOF', description: 'Análisis SPOF', subagentType: 'sa-analysis:reviewers:architecture-analysis-agent' } as never)
+      // the engine has dropped the finished agent from its list: the notice is still the reviewer's
+      const done = await $.ui.mount({ plugin: 'sa-alia', surface, component: 'UserMessage', props: { text: 'Agent "Análisis SPOF" completed', origin: { kind: 'task-notification' }, isExpanded: false, task: { id: 'ag1', status: 'completed' } } as never })
+      expect(JSON.stringify(await done.drawn())).toMatch(/reviewer|revisora/)
+      expect(JSON.stringify(await done.drawn())).toMatch(/architecture-analysis-agent/)
+      await done.unmount()
+      // the desktop app names the sender «subagent»: the one kind of agent running is the sender
+      live.push({ id: 'ag2', type: 'sa-skills:reviewers:worksheet-judge', description: 'Hoja resolve-name', status: 'running' })
+      const msg = await $.ui.mount({ plugin: 'sa-alia', surface, component: 'UserMessage', props: { text: 'Hoja respondida.', origin: { kind: 'unclassified' }, isExpanded: false, from: { name: 'subagent' } } })
+      expect(JSON.stringify(await msg.drawn())).toMatch(/judge|juez/)
+      await msg.unmount()
+    })
+
     test(`${surface}: replyCodec off leaves replies as they are`, { options: { replyCodec: false } }, async ($, on) => {
       engine(on)
       await $.session.start({ cwd: '/p', surface, isInteractive: true })

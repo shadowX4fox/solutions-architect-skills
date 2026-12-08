@@ -18,7 +18,7 @@ import { openTrend } from '../radar/trend-pane'
 import { openCoverage } from '../coverage/register'
 import { openStatus } from '../status/register'
 import { openArtifact } from './open'
-import { Helper, helperOf } from './helpers'
+import { Helper, helperOf, rememberAgent } from './helpers'
 import { ALIA } from './palette'
 import { DONE, SPINNER, pick } from './voice'
 
@@ -137,6 +137,14 @@ export function registerAlia(on: On, options: PluginOptions) {
         </Box>
       </Box>
     )
+  })
+
+  // every spawned agent's type, kept by its id and its call — the notice that reports on it may be drawn after the engine
+  // has dropped it from `$.agent.list()`
+  on('agent.spawn', async ($, e, next) => {
+    const r = await next(e)
+    if (r && !r.deny) rememberAgent([r.agentId, e.tool_use_id], e.subagentType, e.description)
+    return r
   })
 
   // her helpers: a sub-agent's message row under a smaller face of hers, one per role (1.1.0) — inside an architecture,
