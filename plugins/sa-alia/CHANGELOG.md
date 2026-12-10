@@ -2,6 +2,15 @@
 
 Alia in Claude Code — the suite's optional plugin, released on its own cadence (tags `sa-alia-v<version>`; `sa-ux-v<version>` up to 0.11.0, when it was named sa-ux). Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [1.7.0]
+
+### Added
+
+- **The command center opens in the app's panel.** On the desktop app `/alia center` and the hub's button show it in the Browser pane, live, instead of sending it to the system's browser. The pane refuses the file itself, so `scripts/serve-page.js` serves it from 127.0.0.1 under a random path: that one file, read again on every load, for as long as the session lasts. Nothing is published.
+- **Open apart, from the panel.** The page in the pane carries «Abrir aparte» in its bar, which opens the file in the system's browser; the button is added to the served copy, never to the file. The same from the hub (`↗ aparte`) and as `/alia center aparte`.
+
+Where there is no Browser pane (the terminal, an editor) it opens in the system's browser as before; a pane that refuses says why and the file opens apart.
+
 ## [1.6.5]
 
 ### Fixed

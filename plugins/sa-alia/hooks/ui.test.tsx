@@ -272,6 +272,28 @@ describe('sa-alia, end to end on every surface', () => {
       expect(box.launched.length).toBe(1)
     })
 
+    test(`${surface}: /alia center in the app's Browser pane, live from this computer; apart when asked; a refusal says why and opens apart`, async ($, on) => {
+      const box = engine(on), calls: string[] = [], spawned: string[][] = []; let refuse = false
+      on('process.spawn', async function* (_$, e) { spawned.push([...e.argv]); yield { stream: 'stdout' as const, text: 'http://127.0.0.1:41' }; yield { stream: 'stdout' as const, text: '234/abc123/\n' }; await new Promise(() => {}); return { code: 0, signal: null } as never })
+      on('tool.call', { tool: /^mcp__Claude_Browser__tabs_context$/ }, () => ({ result: {}, text: 'no tabs' }) as never)
+      on('tool.call', { tool: /^mcp__Claude_Browser__preview_start$/ }, (_$, e) => { calls.push(String((e as unknown as { url: string }).url)); return (refuse ? { result: {}, text: 'not allowed', isError: true } : { result: {}, text: 'opened' }) as never })
+      await $.session.start({ cwd: '/p', surface, isInteractive: true })
+      const run = (args: string) => $.command.run({ command: 'alia', args, origin: { kind: 'composer' }, presentation: { isFullscreen: true, columns: 160 } }) as Promise<{ text?: string }>
+      expect((await run('center')).text).toMatch(/en el panel del navegador.*Abrir aparte/)
+      expect(calls).toEqual(['http://127.0.0.1:41234/abc123/'])
+      expect(spawned[0]?.slice(2)).toEqual(['/p/visualizations/architecture-command-center.html', '--lang', 'es'])
+      await run('centro')
+      expect([calls.length, spawned.length, box.launched.length]).toEqual([2, 1, 0])   // one server, however many times she opens it
+      const ui = await $.ui.mount({ plugin: 'sa-alia', surface, component: 'Pane', requestId: 'sa-alia-alia', props: PANE })
+      await ui.press({ key: 'v-center' }); expect(calls.length).toBe(3)
+      await ui.press({ key: 'v-center-apart' })
+      expect([calls.length, box.launched.length]).toEqual([3, 1])
+      await ui.unmount()
+      expect((await run('center aparte')).text).toMatch(/^Abierto: /); expect([calls.length, box.launched.length]).toEqual([3, 2])
+      refuse = true
+      expect((await run('center')).text).toMatch(/^Abierto: .*el panel no lo mostró: not allowed/); expect(box.launched.length).toBe(3)
+    })
+
     test(`${surface}: the analyses' chart becomes a card in the transcript — the app's own drawing on the desktop, the file named in the terminal`, async ($, on) => {
       const box = engine(on)
       // the engine's Bash beneath the plugin: the script printed where its picture is

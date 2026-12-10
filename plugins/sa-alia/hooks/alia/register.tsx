@@ -1,7 +1,7 @@
 // sa-alia · Alia — the suite's navigator, present in Claude Code: `/alia` opens her codec over the architecture (where it
 // stands, her line, the way to every view), and everything of hers is under it, each view a subcommand that does what its
 // button in her hub does — `/alia status` the release, `/alia radar` the risk, `/alia arch` the explorer, `/alia center` and
-// `/alia video` the command center and the video when they exist (else the prompt that makes them); while a turn runs in an
+// `/alia video` the command center (in the app's pane, or apart) and the video when they exist (else the prompt that makes them); while a turn runs in an
 // architecture the spinner says what an architect does. Her line is composed by code (voice.ts); she
 // never sends a prompt and never edits a document.
 import { atom, read } from 'claude-code'
@@ -48,16 +48,18 @@ const SUB: Record<string, View> = {
   center: 'center', centro: 'center', mando: 'center', '3d': 'center',
   video: 'video', vídeo: 'video',
 }
+/** `/alia center aparte`: her command center in the person's own browser, never the pane. */
+const APART = /^(aparte|fuera|apart|window|browser|navegador)$/
 const SUBS = '/alia status · radar · trend · coverage · arch · center · video'
 
 /** One view, opened: a pane read now, or an artifact that exists (else its prompt filled). The command's text. */
-async function openView($: Parameters<typeof openStatus>[0], v: View, es: boolean): Promise<string> {
+async function openView($: Parameters<typeof openStatus>[0], v: View, es: boolean, apart = false): Promise<string> {
   if (v === 'status') return openStatus($)
   if (v === 'radar') return openRadar($)
   if (v === 'trend') return openTrend($)
   if (v === 'coverage') return openCoverage($)
   if (v === 'arch') return openArch($)
-  return openArtifact($, v, es)
+  return openArtifact($, v, es, apart)
 }
 
 export function registerAlia(on: On, options: PluginOptions) {
@@ -65,9 +67,10 @@ export function registerAlia(on: On, options: PluginOptions) {
   const replyCodec = options.replyCodec !== false
 
   on('command.run', { command: 'alia' }, async ($, e) => {
-    const word = e.args.trim().toLowerCase(), sub = SUB[word]
+    const word = e.args.trim().toLowerCase(), [first = '', rest = ''] = word.split(/\s+/, 2)
+    const apart = SUB[first] === 'center' && APART.test(rest), sub = apart ? 'center' as const : SUB[word]
     const es = (await read($, langAtom)) === 'es'
-    if (sub) return { text: await openView($, sub, es) }
+    if (sub) return { text: await openView($, sub, es, apart) }
     const say = await read($, aliaAtom)
     await $.ui.open({ id: ALIA_PANE, title: 'Alia' })
     const unknown = word ? (es ? ` (no conozco «${e.args.trim()}»: ${SUBS})` : ` (unknown "${e.args.trim()}": ${SUBS})`) : ''
@@ -99,6 +102,7 @@ export function registerAlia(on: On, options: PluginOptions) {
             <Box key={`row-${v.key}`} flexDirection="row" gap={1}>
               <Text color={TONE.info}>{GLYPH.step}</Text>
               <Button key={`v-${v.key}`} plain label={es ? v.es : v.en} onPress={async () => { await openView($, v.key, es) }} />
+              {v.key === 'center' ? <Button key="v-center-apart" plain label={es ? '↗ aparte' : '↗ apart'} onPress={async () => { await openView($, 'center', es, true) }} /> : null}
             </Box>
           ))}
         </Box>

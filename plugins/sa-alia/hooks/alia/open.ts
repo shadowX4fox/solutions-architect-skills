@@ -1,7 +1,9 @@
-// sa-alia · her hub's views that open what already exists: the command center's HTML and the explainer video, in the
-// system's own viewer (xdg-open, open, start). What does not exist yet is the skill's to make: the prompt is filled with
+// sa-alia · her hub's views that open what already exists: the command center's HTML in the desktop app's Browser pane
+// (panel.ts), or apart when asked or where there is no pane; the explainer video in the system's player (xdg-open, open, start). What does not exist yet is the skill's to make: the prompt is filled with
 // the words that route to it — nothing is sent on its own.
 import type { EngineInterface } from 'claude-code'
+
+import { openInPanel } from './panel'
 
 export const ARTIFACTS = {
   center: { file: 'visualizations/architecture-command-center.html', prompt: 'command center' },
@@ -16,13 +18,19 @@ export async function opener($: EngineInterface): Promise<(file: string) => stri
   return (f) => ['xdg-open', f]
 }
 
-/** Open the artifact when it exists, else fill the prompt that makes it; the text the command answers. */
-export async function openArtifact($: EngineInterface, which: keyof typeof ARTIFACTS, es: boolean): Promise<string> {
+/** Open the artifact when it exists — the command center in the app's pane unless `apart` — else fill the prompt that makes it; the text the command answers. */
+export async function openArtifact($: EngineInterface, which: keyof typeof ARTIFACTS, es: boolean, apart = false): Promise<string> {
   const a = ARTIFACTS[which], root = await $.session.root(), file = `${root}/${a.file}`
   if (await $.fs.exists(file)) {
+    let why = ''
+    if (which === 'center' && !apart) {
+      const shown = await openInPanel($, file, es ? 'es' : 'en')
+      if (shown === true) return es ? 'Centro de mando en el panel del navegador (Ctrl+Shift+B si no lo ves; Cmd+Shift+B en Mac). «Abrir aparte», en su barra, lo lleva a tu navegador.' : 'Command center in the Browser pane (Ctrl+Shift+B if you do not see it; Cmd+Shift+B on a Mac). "Open apart", in its bar, takes it to your own browser.'
+      if (shown !== 'no pane') why = es ? ` (el panel no lo mostró: ${shown.slice(0, 160)})` : ` (the pane did not show it: ${shown.slice(0, 160)})`
+    }
     try {
       const r = await $.process.run((await opener($))(file), { timeoutMs: 15000 })
-      if (r.exitCode === 0) return es ? `Abierto: ${a.file}` : `Opened: ${a.file}`
+      if (r.exitCode === 0) return (es ? `Abierto: ${a.file}` : `Opened: ${a.file}`) + why
       return es ? `No pude abrir ${a.file} (salida ${r.exitCode}).` : `Could not open ${a.file} (exit ${r.exitCode}).`
     } catch (err) { return es ? `No pude abrir ${a.file}: ${(err as Error).message}` : `Could not open ${a.file}: ${(err as Error).message}` }
   }
