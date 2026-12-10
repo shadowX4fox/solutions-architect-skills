@@ -25,7 +25,13 @@ export async function openArtifact($: EngineInterface, which: keyof typeof ARTIF
     let why = ''
     if (which === 'center' && !apart) {
       const shown = await openInPanel($, file, es ? 'es' : 'en')
-      if (shown === true) return es ? 'Centro de mando en el panel del navegador (Ctrl+Shift+B si no lo ves; Cmd+Shift+B en Mac). «Abrir aparte», en su barra, lo lleva a tu navegador.' : 'Command center in the Browser pane (Ctrl+Shift+B if you do not see it; Cmd+Shift+B on a Mac). "Open apart", in its bar, takes it to your own browser.'
+      if (shown === true) return es ? 'Centro de mando en el panel del navegador. «Abrir aparte», en su barra, lo lleva a tu navegador.' : 'Command center in the Browser pane. "Open apart", in its bar, takes it to your own browser.'
+      // loaded but out of sight: the app holds it, so it is not opened a second time
+      if (shown === 'hidden') {
+        const text = es ? 'El centro de mando está cargado en el panel del navegador, pero la app no lo muestra: pulsa Ctrl+Shift+B (Cmd+Shift+B en Mac), o `/alia center aparte` para abrirlo en tu navegador.' : 'The command center is loaded in the Browser pane, but the app is not showing it: press Ctrl+Shift+B (Cmd+Shift+B on a Mac), or `/alia center apart` for your own browser.'
+        $.ui.toast(text)   // the hub's button has no line of its own to answer on
+        return text
+      }
       if (shown !== 'no pane') why = es ? ` (el panel no lo mostró: ${shown.slice(0, 160)})` : ` (the pane did not show it: ${shown.slice(0, 160)})`
     }
     try {

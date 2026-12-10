@@ -2,6 +2,13 @@
 
 Alia in Claude Code — the suite's optional plugin, released on its own cadence (tags `sa-alia-v<version>`; `sa-ux-v<version>` up to 0.11.0, when it was named sa-ux). Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [1.7.1]
+
+### Fixed
+
+- **The command center is seen, not only loaded.** The desktop app opens a tab a plugin asks for out of sight, so 1.7.0 loaded the page in a Browser pane nobody saw, one more tab per press. She now brings the pane forward (the app's `show_pane`) and looks at what the app says is displayed; her hub gives way when it holds the panel's front. If the app still does not show it, she says so and names the key that does.
+- **One tab.** Opened again, the command center comes back in its own tab as it was left, reloaded only when the page was regenerated.
+
 ## [1.7.0]
 
 ### Added

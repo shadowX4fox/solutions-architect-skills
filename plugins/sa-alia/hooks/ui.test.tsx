@@ -272,25 +272,44 @@ describe('sa-alia, end to end on every surface', () => {
       expect(box.launched.length).toBe(1)
     })
 
-    test(`${surface}: /alia center in the app's Browser pane, live from this computer; apart when asked; a refusal says why and opens apart`, async ($, on) => {
-      const box = engine(on), calls: string[] = [], spawned: string[][] = []; let refuse = false
+    // the app as it is: a tab a plugin opens is loaded out of sight until `show_pane`, and the hub may hold the panel's front
+    test(`${surface}: /alia center in the app's Browser pane, brought forward and seen; one tab, one server; apart when asked; what went wrong is said`, async ($, on) => {
+      const box = engine(on), calls: string[] = [], spawned: string[][] = [], closed: string[] = [], toasts: string[] = []
+      const app = { tabs: [] as string[], seen: false, refuse: false, front: 'free' as 'free' | 'hub' | 'never' }
+      const answer = (text: string, isError = false) => ({ result: {}, text, ...(isError ? { isError } : {}) }) as never
+      const arg = (e: unknown) => e as { url?: string; tabId?: string; pane?: string }
+      on('clock.sleep', () => ({ value: undefined }) as never)
+      on('ui.close', (_$, e) => { closed.push(e.id); if (app.front === 'hub') app.front = 'free'; return { value: undefined } as never })
+      on('ui.toast', (_$, e) => { toasts.push(JSON.stringify(e)); return { value: undefined } as never })
       on('process.spawn', async function* (_$, e) { spawned.push([...e.argv]); yield { stream: 'stdout' as const, text: 'http://127.0.0.1:41' }; yield { stream: 'stdout' as const, text: '234/abc123/\n' }; await new Promise(() => {}); return { code: 0, signal: null } as never })
-      on('tool.call', { tool: /^mcp__Claude_Browser__tabs_context$/ }, () => ({ result: {}, text: 'no tabs' }) as never)
-      on('tool.call', { tool: /^mcp__Claude_Browser__preview_start$/ }, (_$, e) => { calls.push(String((e as unknown as { url: string }).url)); return (refuse ? { result: {}, text: 'not allowed', isError: true } : { result: {}, text: 'opened' }) as never })
+      on('tool.call', { tool: /^mcp__Claude_Browser__tabs_context$/ }, () => answer(app.tabs.length
+        ? `${JSON.stringify({ browserOpen: true, tabs: app.tabs.map((origin, i) => ({ tabId: `tab-${i}`, origin, isActive: i === app.tabs.length - 1 })) })}\nThe Browser pane is currently ${app.seen ? 'displayed' : 'hidden'}.` : 'The Browser pane is not open.'))
+      on('tool.call', { tool: /^mcp__Claude_Browser__preview_start$/ }, (_$, e) => { calls.push(`open ${arg(e).url}`); if (app.refuse) return answer('not allowed', true); app.tabs.push(new URL(arg(e).url!).origin); return answer('opened') })
+      on('tool.call', { tool: /^mcp__Claude_Browser__(tabs_select|navigate)$/ }, (_$, e) => { calls.push(`${e.tool.split('__')[2]} ${arg(e).tabId}`); return answer('ok') })
+      on('tool.call', { tool: /^mcp__ccd_view__show_pane$/ }, (_$, e) => { calls.push(`show ${arg(e).pane}`); app.seen = app.front === 'free'; return answer('Showing the Browser pane.') })
       await $.session.start({ cwd: '/p', surface, isInteractive: true })
       const run = (args: string) => $.command.run({ command: 'alia', args, origin: { kind: 'composer' }, presentation: { isFullscreen: true, columns: 160 } }) as Promise<{ text?: string }>
       expect((await run('center')).text).toMatch(/en el panel del navegador.*Abrir aparte/)
-      expect(calls).toEqual(['http://127.0.0.1:41234/abc123/'])
+      expect(calls.splice(0)).toEqual(['open http://127.0.0.1:41234/abc123/', 'show preview'])
       expect(spawned[0]?.slice(2)).toEqual(['/p/visualizations/architecture-command-center.html', '--lang', 'es'])
-      await run('centro')
-      expect([calls.length, spawned.length, box.launched.length]).toEqual([2, 1, 0])   // one server, however many times she opens it
+      expect(closed).toEqual([])   // seen: her hub stays
+      // again, the hub in front: the same tab, and the hub gives way
+      app.seen = false; app.front = 'hub'
       const ui = await $.ui.mount({ plugin: 'sa-alia', surface, component: 'Pane', requestId: 'sa-alia-alia', props: PANE })
-      await ui.press({ key: 'v-center' }); expect(calls.length).toBe(3)
+      await ui.press({ key: 'v-center' })
+      expect(calls.splice(0)).toEqual(['tabs_select tab-0', 'show preview', 'show preview']); expect(closed).toEqual(['sa-alia-alia']); expect(app.seen).toBe(true)
+      // regenerated since: reloaded in its tab
+      const html = FILES['/p/visualizations/architecture-command-center.html']!, was = html.mtimeMs; html.mtimeMs = NOW
+      await run('centro'); html.mtimeMs = was
+      expect(calls.splice(0)).toEqual(['navigate tab-0', 'show preview']); expect(spawned.length).toBe(1)
       await ui.press({ key: 'v-center-apart' })
-      expect([calls.length, box.launched.length]).toEqual([3, 1])
+      expect([calls.length, box.launched.length]).toEqual([0, 1])
       await ui.unmount()
-      expect((await run('center aparte')).text).toMatch(/^Abierto: /); expect([calls.length, box.launched.length]).toEqual([3, 2])
-      refuse = true
+      expect((await run('center aparte')).text).toMatch(/^Abierto: /); expect([calls.length, box.launched.length]).toEqual([0, 2])
+      // loaded and never shown: said, with the way to it, and not opened a second time
+      app.seen = false; app.front = 'never'
+      expect((await run('center')).text).toMatch(/la app no lo muestra: pulsa Ctrl\+Shift\+B/); expect(box.launched.length).toBe(2); expect(toasts.join()).toContain('Ctrl+Shift+B')
+      app.tabs = []; app.refuse = true
       expect((await run('center')).text).toMatch(/^Abierto: .*el panel no lo mostró: not allowed/); expect(box.launched.length).toBe(3)
     })
 
