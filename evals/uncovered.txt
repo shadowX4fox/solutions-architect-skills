@@ -1,0 +1,22 @@
+# Instruction files no case exercises, and why: `glob — reason`. suite.test.ts holds every instruction file to a case or to a line here.
+agents/generators/segment-runner.md — automatic checkpoints run segments 2–4 in series and cannot be stopped at one; its shared instructions are under create-components-c4-es
+commands/*.md — a command only names the skill it invokes; /setup is code with tests
+plugins/sa-analysis/skills/architecture-traceability/SKILL.md — coverage is decided by code and the judge, which judge-hardset measures
+plugins/sa-delivery/agents/generators/{cutsheet,ekonte,handoff-asset,seam,settei}-generator.md — the handoff kit costs $3–5 a run and is the most gated output of the suite (kit-check, contract-check, kit-coherence, kit-drift); the first case to add when a generator's prompt is rewritten
+plugins/sa-delivery/skills/architecture-dev-handoff/** — the handoff kit, as above
+plugins/sa-delivery/skills/architecture-ci-setup/SKILL.md — ci-setup.js does the work and refuses what is missing
+plugins/sa-delivery/skills/architecture-index-export/SKILL.md — by code, no model text in the bundle
+plugins/sa-records/skills/architecture-definition-record/{SKILL,ADR_GUIDE}.md — adrs-from-context holds the route that avoids loading them; the interactive ADR workflows need a user
+plugins/sa-records/skills/architecture-definition-record/workflows/catalog-mode.md — one real consumer; add a case when its text changes
+plugins/sa-records/skills/technical-debt-records/** — tdr-check.js holds every record and every status move
+plugins/sa-requirements/skills/architecture-capability-alignment/*.md — its claims are the judge's; the report is written by code
+plugins/sa-requirements/skills/architecture-readiness/*.md — interviews: a run has no user to answer; scoring and coherence are measured by coherence
+plugins/sa-visualization/** — by code; the model writes only lines the builders check
+skills/architecture-component-guardian/C4-MIGRATION-REFERENCE.md — the migration of an older layout, rare and checked by component-cli.ts
+skills/architecture-docs/{ARCHITECTURE_TYPE_SELECTION_WORKFLOW,DESIGN_DRIVER_CALCULATIONS,METRIC_CALCULATIONS,REVIEW_AUDIT_WORKFLOW,RESTRUCTURING_GUIDE,VALIDATIONS}.md — read in a full create or an audit; a full create costs over $10 a run
+skills/architecture-docs/{LAYOUT_MIGRATION_WORKFLOW,PROSE_RETROFIT_WORKFLOW}.md — long migrations that end in code gates; next candidates
+skills/architecture-docs/MERMAID_DIAGRAMS_GUIDE.md — diagram writes end in mermaid-check.js and label-check.js; next candidate
+skills/architecture-docs/references/{3-TIER,BIAN,ENTERPRISE,N-LAYER}-*.md — the same use as the MICROSERVICES pair, which create-components-c4-es carries
+skills/architecture-docs/references/{ASSET_REGENERATION_ADVISORY,C4-ELEMENT-GRAMMAR,CONTEXT7_ENRICHMENT,DIAGRAM-GENERATION-GUIDE,ICEPANEL-C4-MODEL,MISSING_SECTION_CONTRACT,PROSE_STYLE}.md — loaded on demand by a workflow whose output a code gate holds
+skills/architecture-docs/workflow1/{00-gates,00-gates-run,01-type-selection,05-auto,05-index,05.7-hygiene-gate,07-diagrams}.md — the interactive or late steps of a full create
+skills/architecture-explorer-headers/SKILL.md — explorer-cli.ts check holds every header it writes

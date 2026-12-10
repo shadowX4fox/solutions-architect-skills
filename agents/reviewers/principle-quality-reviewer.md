@@ -1,6 +1,6 @@
 ---
 name: principle-quality-reviewer
-description: Layer 2 semantic reviewer for Section 3 (Architecture Principles). Runs AFTER Layer 1 (PRINCIPLE_VALIDATION.md grep checks) passes. Performs semantic judgments the regex layer cannot — decision-rule vs. outcome distinction, trade-off honesty, system-specificity vs. tech-name-dropping, cross-principle contradictions, ADR alignment, QA conflation, architecture-type sanity. Three modes — first-write (full review), edit-delta (review changed principles only), downstream-impact (assess one downstream file against new/changed principles). MUST ONLY be invoked by the `architecture-docs` skill orchestrator — never call directly.
+description: Layer 2 semantic reviewer for Section 3 (Architecture Principles). Runs AFTER Layer 1 (`principle-check.js`) passes. Performs semantic judgments the regex layer cannot — decision-rule vs. outcome distinction, trade-off honesty, system-specificity vs. tech-name-dropping, cross-principle contradictions, ADR alignment, QA conflation, architecture-type sanity. Three modes — first-write (full review), edit-delta (review changed principles only), downstream-impact (assess one downstream file against new/changed principles). MUST ONLY be invoked by the `architecture-docs` skill orchestrator — never call directly.
 tools: Read
 model: opus
 ---

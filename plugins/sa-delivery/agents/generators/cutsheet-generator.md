@@ -285,7 +285,7 @@ Glob — everything is in the payload.
 <!-- BEGIN_BUNDLE: CUT_SHEET_TEMPLATE.md -->
 # Component Specification — [COMPONENT_NAME]
 
-<!-- managed by sa-skills:architecture-dev-handoff — do not edit manually -->
+<!-- managed by sa-skills:architecture-dev-handoff — the team that receives this kit does not edit it: changes are made in the architecture and applied here by the sa-skills skills -->
 <!-- TEMPLATE_VERSION: 4.3.1 -->
 | Field | Value |
 |-------|-------|
@@ -298,7 +298,7 @@ Glob — everything is in the payload.
 | Architecture Version | [ARCHITECTURE_VERSION] |
 | Component Version | [COMPONENT_VERSION] |
 | Generated | [GENERATION_DATE] |
-| Source Component Doc | [../docs/components/COMPONENT_FILE](../docs/components/[COMPONENT_FILE]) |
+| Source Component Doc | [[COMPONENT_FILE]](../../[COMPONENT_FILE]) |
 
 ### Role Quick Index <!-- SECTION: Role Quick Index -->
 

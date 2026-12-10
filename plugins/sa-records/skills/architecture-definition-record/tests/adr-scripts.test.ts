@@ -52,6 +52,11 @@ describe("adr-prepare", () => {
     expect(prepare(root, { candidate: 1, id: "ADR-103" }).text).toContain(`**Date**: ${local}`);
   });
 
+  test.skipIf(!DOCS)("a project with no adr/ yet — no institutional catalog imported — still gets its first payload", () => {
+    rmSync(join(root, "adr"), { recursive: true });
+    expect(prepare(root, { candidate: 1, id: "ADR-101" }).file).toBe("adr/ADR-101-cascada-de-lectura-con-conmutacion-por-lag.md");
+  });
+
   test("the ADR ID format gate", () => {
     expect(() => prepare(root, { candidate: 1, id: "ADR-042" })).toThrow(/101/);
     expect(() => prepare(root, { candidate: 1, id: "ADR-P1-001" })).toThrow(/ADR-NNN/);

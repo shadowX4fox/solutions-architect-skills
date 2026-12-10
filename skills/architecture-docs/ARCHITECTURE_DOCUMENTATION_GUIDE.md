@@ -1737,7 +1737,7 @@ The **Protocol** cell follows the connection label grammar the payload prints (p
 runtime platform, infrastructure as code, deployment, the gateway, the identity provider, the observability suite —
 whatever the institutional ADRs in force name, even when no component descriptor declares it. Section 3 is written
 after this section and its principles cite those ADRs and their technologies; a technology a principle names that is
-not here fails the Layer 2 specificity check (the 2026-10-01 control run spent a review round on three of them).
+not here fails the Layer 2 specificity check and costs a review round.
 
 **Template:**
 ```markdown

@@ -1,0 +1,24 @@
+flowchart TB
+    subgraph CA["Canal"]
+        POR["Portal de Citas"]
+    end
+    subgraph BO["Borde"]
+        BFF["BFF de Citas"]
+    end
+    subgraph SE["Servicios"]
+        SER["Servicio de Citas"]
+        REC["Programador de Recordatorios"]
+    end
+    subgraph DA["Datos"]
+        BAS[("Base de Citas")]
+    end
+    subgraph EX["Externos"]
+        AGE["Agenda Médica"]
+        SMS["Pasarela SMS"]
+    end
+    POR -->|HTTPS/JSON| BFF
+    BFF -->|HTTPS/JSON| SER
+    SER -->|JDBC| BAS
+    SER -->|HTTPS/JSON| AGE
+    REC -->|SQL/TCP| BAS
+    REC -->|HTTPS/JSON| SMS

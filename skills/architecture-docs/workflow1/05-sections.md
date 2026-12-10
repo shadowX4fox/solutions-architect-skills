@@ -6,7 +6,7 @@
 
 Instead of creating a single `ARCHITECTURE.md`, create the full multi-file `docs/` structure.
 
-> **CRITICAL**: Steps 4a–4g (C4 component structure, `workflow1/05-components.md`) are MANDATORY for ALL PO Spec paths (Option 1, 2, 3, or 4). The C4 system folder structure MUST be created regardless of how business context was provided. Do NOT skip system identification (4a–4c) or create flat component files without system subfolders.
+> **C4 component structure**: every PO Spec path (Option 1, 2, 3 or 4) runs steps 4a–4g (`workflow1/05-components.md`) — identify the systems first (4a–4c), then write each component file under its system's folder, never flat. The component index and the C4 diagrams are built from those folders.
 
 > **CRITICAL — Documentation Language**: Every file written in this step is authored in the `doc_language` resolved at Step 0.1. That means headings, prose, table cell **contents**, diagram node labels, breadcrumbs and `EXPLORER_HEADER` **values**. It does **not** mean the machine layer — filenames, HTML-comment marker names and values, table column **headers**, `EXPLORER_HEADER` field **keys**, status enum values, requirement codes, Mermaid keywords, `classDef` role names, and the four `#### Diagram: …` headings all stay English (`references/LANGUAGE_POLICY.md` §4).
 >
@@ -86,11 +86,9 @@ Creation Order below:
    display it and **stop**; the next session resumes from `workflow1/resume.md`. Never mark an item whose
    gates have not passed.
 
-Through 8.30.0 this step delegated each section to a `section-generator` sub-agent. Measured on the
-reference project (8.30.0, `scripts/session-cost.ts`): 18 calls of 20 turns each, 83 Reads and 81
-`cat`/`sed` of the corpus across them, 2.06M tokens on the sidechains — the writers explored instead
-of writing from their payload, and the whole run cost four times the in-session one. This skill
-writes in session again; with automatic checkpoints a segment runs in a `segment-runner` sub-agent.
+Do not dispatch one sub-agent per section: such writers explore the corpus instead of writing from their
+payload, at several times the cost. With automatic checkpoints a whole segment runs in one `segment-runner`
+sub-agent.
 
 **Write order — the dependency order** (8.32.0; `ARCHITECTURE_DOCUMENTATION_GUIDE.md` → "Foundational Context & Source Attribution Requirement" is the table): **S1+2 → S13 → S4 → S5 (component files, step 4 below) → S8 → S3 → S6 → S7 → S9 → S10 → S11 → `docs/11`**. Section 3 is written after the layers and the technology stack because its gate checks it against them; `docs/11` is written last because its header names components that must exist. The file list below is by file number, not by write order.
 
@@ -115,7 +113,7 @@ writes in session again; with automatic checkpoints a segment runs in a `segment
        1. Layer 1 — `bun [plugin_dir]/skills/architecture-docs/scripts/principle-check.js <project_root>`: every rule of `PRINCIPLE_VALIDATION.md`, by code (8.31.1). Quote its receipt — the rule lines, the findings with their line numbers and the `LAYER1:` line — as the report; nothing is self-attested. Read `PRINCIPLE_VALIDATION.md` only to interpret a finding.
        2. Layer 2 — run `bun [plugin_dir]/skills/architecture-docs/scripts/principle-gate-prepare.js <project_root> --mode first-write --round <n>` and invoke `agents/reviewers/principle-quality-reviewer.md` with `.cache/sa-skills/payloads/principle-gate.md` as the prompt: the principles whole, the overview / layers / tech stack as the extracts the checks read (Key Metrics, Business Value, Problem and Solution; type and layer table; tech tables plus the descriptors' technologies), the ADR ids that exist. Never paste the four files whole.
        3. Both layers must return `status: PASS` (warnings allowed) before this section is considered finalized. On FAIL, fix each **BLOCKING** finding **at the line it names** (a phrase, a cost noun, a citation, a bullet) — warnings stay as they are, and no reason is attributed to an ADR that the ADR's text does not give — and re-run from Layer 1; regenerate the file only for a structural finding. Re-review as a repair round (8.118.7): save the review to `.cache/sa-skills/payloads/principle-review-round<n>.md` and run `principle-gate-prepare.js <project_root> --mode edit-delta --round <n+1> --prior <that file>` — the diff against the last reviewed version is computed by the script. Once Layer 2 passes, stamp it: `principle-check.js <project_root> --stamp-review PASS|WARNING` — the release check blocks without a current stamp. Cap at 3 rounds counted across both layers, then escalate to user. Do NOT proceed to the sections that cite the principles (S6 → S11) until S3 passes the gate.
-       The advisory VALIDATIONS.md checklist (now described in `VALIDATIONS.md` → "Validator-Enforced Rules") documents what the gate enforces — it is no longer a separate manual step.
+       The advisory VALIDATIONS.md checklist (now described in `VALIDATIONS.md` → "Validator-Enforced Rules") documents what the gate enforces.
    - `docs/03-architecture-layers.md` — Section 4 (Architecture Layers, type-specific template)
    - `docs/04-data-flow-patterns.md` — Section 6 (Data Flow Patterns)
    - `docs/05-integration-points.md` — Section 7 (Integration Points) — gate: `integration-check.js <project_root>` (8.93.0; Protocol cells in the registered form, blocking; the Mermaid HLD's edges each a row or a stated departure)

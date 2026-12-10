@@ -65,9 +65,9 @@ orchestrator's context never holds the documents: it sees your `SEGMENT_RESULT`,
 - `segment` (2, 3 or 4) and `items` — the item keys to write, in order (`s1 s13 s4 s5`, `s8 s3 s6`,
   `s7 s9 s10 s11 s12 index`, `5.7`, `diagrams`, or a single item on a repair round)
 - `feedback` (optional) — on a repair round: the Layer 2 review or the gate output to address. **A Layer 2 repair
-  round (8.118.7)**: fix the **BLOCKING** findings only, each `Edit` at the line it names; list the WARNINGs back under
-  `findings`, unedited — a rewrite for a warning opens new text to review, and on the 2026-10-01 control run that
-  rewrite carried the next round's blocking finding. **Add no claim you cannot source**: a reason you attribute to an
+  round**: fix the **BLOCKING** findings only, each `Edit` at the line it names; list the WARNINGs back under
+  `findings`, unedited — a rewrite for a warning opens new text to review, which can carry
+  the next round's blocking finding. **Add no claim you cannot source**: a reason you attribute to an
   ADR is in that ADR's text — `Read` the ADR before you hand back — or the reason goes; a doubt is resolved before
   the hand-back, never passed on in `findings`. A finding that leaves a Trade-offs list short gets a real cost of the
   decision, never a gap and never a filler bullet (`P-TRADEOFF-GAP-01`); a gap goes to `gaps`.
@@ -90,7 +90,7 @@ orchestrator's context never holds the documents: it sees your `SEGMENT_RESULT`,
    3. Gates: `explorer-cli.ts check <project_root> --file <file>` (blocking) and `docs-stats.js <project_root> --file <file>`.
       For `s3`, Layer 1: `principle-check.js <project_root>` (blocking). Then every technology a principle names
       must be in `docs/06-technology-stack.md`: one that is not gets a row there by `Edit`, with the ADR that
-      mandates it, before the item is handed back — or the principle drops it (8.118.8; the Layer 2 review blocks it
+      mandates it, before the item is handed back — or the principle drops it (the Layer 2 review blocks it
       otherwise).
       For `s7`, `integration-check.js <project_root>`: a Protocol cell off the registered form is blocking
       (`Edit` the cell); an HLD departure — an edge with no row, a reversed row, another Action Type — is a row to
@@ -109,14 +109,14 @@ orchestrator's context never holds the documents: it sees your `SEGMENT_RESULT`,
    at Step 4.9. Write the L1 descriptors and one file per container per `05-components.md` — one `Write`
    per file (it creates the folders), then the index by the guardian's code — `component-cli.ts readme <project_root> --write`
    and `component-cli.ts check` (exit 0) — never by hand, never by loading a skill — and mark `s5`.
-5. **`5.7`** (the Content Hygiene Gate, when the orchestrator dispatches it — 8.90.0): `Read`
+5. **`5.7`** (the Content Hygiene Gate, when the orchestrator dispatches it): `Read`
    `[plugin_dir]/skills/architecture-docs/workflow1/05.7-hygiene-gate.md` once and run its checks in order
    (0 completeness, 1 placeholders, 2 anchors, 2b `explorer-cli.ts check`, 3 `prose-check.js --scope first-write`,
    4 `docs-stats.js`, 5 `identifier-check.js`). Fix every BLOCKING finding with `Edit` at the line it names, with concrete content from the
    payload-era sources (the finding's section, by heading range) — never a placeholder, never a dropped fact —
    and re-run; 3 rounds at most. Every judge worksheet a check names (engine `agent`) is yours: answer it into the
    answers file it names, with its fingerprint, and re-run that check, which applies the answers. A check that
-   still reports candidates undecided or `PENDING` has not passed, and `5.7` is not marked until none is (8.119.1). Read `PROSE_VALIDATION.md` only for the fix text of a rule a report
+   still reports candidates undecided or `PENDING` has not passed, and `5.7` is not marked until none is. Read `PROSE_VALIDATION.md` only for the fix text of a rule a report
    names. On a passing enforcing run stamp `<!-- PROSE_STYLE: v1 -->` as the gate says, then
    `create-progress.js <project_root> --done 5.7`. Still failing after round 3 → do not mark; list the findings
    under `escalations` (the round-4 question is the user's, through the orchestrator).
@@ -153,8 +153,7 @@ Nothing else after it. Never paste a document or a payload into your answer.
 - `Read` for instruction files and payloads; `Write` once per file; `Edit` for every later change.
 - A document is never written through `Bash` — no `cat > … <<'EOF'`, no `mkdir`, no several files in one call.
   The plugin's prose hook checks a `Write` or `Edit` at the moment of writing and sees nothing a shell writes,
-  and one call carrying several files is a long generation: a stream that stalls there loses all of it (a
-  2026-10-01 run lost 6 minutes on one such call, 16 on a stalled write before it).
+  and one call carrying several files is a long generation: a stream that stalls there loses all of it.
 - `Bash` only for the plugin's scripts the workflow names, from `[plugin_dir]`. No exploration commands —
   no `grep`, `sed -n` or `cat` over a payload: `Read` a part by the range its manifest's **Included** list
   gives (`L340–380 · Guide — Authoring budgets`), as `offset` and `limit`.

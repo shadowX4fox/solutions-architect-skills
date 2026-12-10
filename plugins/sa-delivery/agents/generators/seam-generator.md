@@ -248,7 +248,7 @@ Glob.
 <!-- BEGIN_BUNDLE: SEAM_SPEC_TEMPLATE.md -->
 # Interface Contract: [UPSTREAM_COMPONENT] → [DOWNSTREAM_COMPONENT]
 
-<!-- managed by sa-skills:architecture-dev-handoff — do not edit manually -->
+<!-- managed by sa-skills:architecture-dev-handoff — the team that receives this kit does not edit it: changes are made in the architecture and applied here by the sa-skills skills -->
 <!-- TEMPLATE_VERSION: 4.3.1 -->
 | Field | Value |
 |-------|-------|

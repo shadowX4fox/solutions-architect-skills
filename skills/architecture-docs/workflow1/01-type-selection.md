@@ -81,7 +81,7 @@ external, with their containers) and 4b (the focus system) here, and pass them a
 Block — **all `Proposed`** (default) · **`Accepted` for the `DECIDED` candidates**, `Proposed` for the rest · **all
 `Accepted`** — and whether a candidate no section resolves is written too, as `Proposed` (default: leave it out).
 Pass them as `--adr-status proposed|decided-accepted|accepted` and `--adr-optional write|skip`. Step 6 then asks
-nothing: on the 2026-10-01 run its question came 30 minutes in and the run waited 10 minutes for an answer.
+nothing: a question that late in the run leaves it waiting for an answer.
 
 **The optional diagrams — ask now too** (8.118.8): the two multi-select questions of Step 7.2 (`07-diagrams.md`,
 each opening with *None*), passed as `--diagrams none|<letters A–E>`. `AskUserQuestion` takes four questions per call:

@@ -1,6 +1,6 @@
 # Edit Workflow — Context Anchor, Post-Write Audit and Downstream Propagation
 
-> Workflow 2 of `architecture-docs`. Loaded when an existing `docs/` file is edited (`SKILL.md` → "Workflow 2"). It carries the Foundational Context Anchor Protocol, the Section 3 Enforcement Gate, the Post-Write Alignment Audit (Checks A–F), Step 5.5 Downstream Documentation Propagation with its Phase 1.5 Principle Alignment Audit, and the navigation-index rules. Workflow 1 (`ARCHITECTURE_TYPE_SELECTION_WORKFLOW.md`) points here for the Section 3 gate it runs at first write.
+> Workflow 2 of `architecture-docs`. Loaded when an existing `docs/` file is edited (`SKILL.md` → "Workflow 2"). It carries the Foundational Context Anchor Protocol, the Section 3 Enforcement Gate, the Post-Write Alignment Audit (Checks A–I), Step 5.5 Downstream Documentation Propagation with its Phase 1.5 Principle Alignment Audit, and the navigation-index rules. Workflow 1 (`ARCHITECTURE_TYPE_SELECTION_WORKFLOW.md`) points here for the Section 3 gate it runs at first write.
 
 **Read-once rule**: every project file named below is read at most once per run. A file already in context is reused; it is re-read only after this workflow has written to it. Verify an `Edit` by grepping the edited anchor, not by re-reading the file.
 
@@ -28,7 +28,7 @@
 
 2. **Load Context Anchor** *(REQUIRED for downstream sections)*
    - **Section 3 Enforcement Gate** (BLOCKING — runs on every write to `docs/02-architecture-principles.md`):
-     1. **Layer 1 — Prescriptive checklist**. Run `bun [plugin_dir]/skills/architecture-docs/scripts/principle-check.js <project_root>` — every rule of `skills/architecture-docs/PRINCIPLE_VALIDATION.md`, by code (8.31.1); quote its receipt verbatim as the report (the anti-self-attestation is the script's output, not a rg the model reran). A finding names the principle, the subsection and the line — fix it by editing at that line, never by regenerating the file for a one-line finding. Emit the `PRINCIPLE_VALIDATION_REPORT` block at the end with the script's findings. If any BLOCKING finding, regenerate `docs/02-architecture-principles.md` per the recommendations and re-run from rule 1. Increment round counter.
+     1. **Layer 1 — Prescriptive checklist**. Run `bun [plugin_dir]/skills/architecture-docs/scripts/principle-check.js <project_root>` — every rule of `skills/architecture-docs/PRINCIPLE_VALIDATION.md`, by code (8.31.1); quote its receipt verbatim as the report (the anti-self-attestation is the script's output, not a rg the model reran). A finding names the principle, the subsection and the line — fix it by editing at that line, never by regenerating the file for a one-line finding. Emit the `PRINCIPLE_VALIDATION_REPORT` block at the end with the script's findings. On a BLOCKING finding, apply that fix (regenerate the file only for a structural finding: order, a missing subsection) and re-run the script. Increment round counter.
      2. **Layer 2 — Semantic review**. Run `bun [plugin_dir]/skills/architecture-docs/scripts/principle-gate-prepare.js <project_root> --mode <first-write|edit-delta> --round <n> [--diff <file>]` and invoke `agents/reviewers/principle-quality-reviewer.md` with `.cache/sa-skills/payloads/principle-gate.md` as the prompt — it carries `mode`, `round`, `arch_type` (from the `<!-- ARCHITECTURE_TYPE: -->` marker), the paths, the diff, and the five blocks (`<principles>` whole; overview, layers and tech stack as the extracts the checks read; the ADR ids that exist). Never paste the four files whole. If `status: FAIL` with BLOCKING findings, fix those findings at their lines (warnings stay; no reason attributed to an ADR its text does not give) and re-run from Layer 1; the re-review is `--mode edit-delta --round <n+1> --prior <the saved review>`, the diff computed against the last reviewed version (8.118.7). Record the outcome in the report's mandatory `layer2:` field — see the report schema in `PRINCIPLE_VALIDATION.md`. **Stamp it**: on `layer2: PASS` or `WARNING`, run `bun [plugin_dir]/skills/architecture-docs/scripts/principle-check.js <project_root> --stamp-review PASS|WARNING` — it writes `<!-- PRINCIPLE_REVIEW: … sha256:… -->` as the file's last line, held to the principles' hash; the release check (`architecture-lifecycle`) blocks without a current stamp. Never stamp `SUPPRESSED`, `FAIL` or `NOT_REACHED`, and never write the stamp by hand.
      3. **Round-3 escalation**. After 3 failed rounds across both layers (counted together), STOP. Show the user all 3 rounds' reports side by side and ask: "Three revision rounds have not produced a passing principles document. Pick: (a) edit further manually, (b) accept the current version with the listed findings (explicit override), or (c) abort the workflow." Do NOT silently accept.
      4. **Layer 2 availability clauses**. *Invoked and failed* and *never invoked* are different outcomes and MUST NOT collapse into one:
@@ -36,7 +36,7 @@
         - **Could not be invoked at all** — suppressed by a session-level policy (e.g. a standing instruction not to spawn sub-agents), the agent is not registered, or `Agent(sa-skills:reviewers:principle-quality-reviewer)` was denied → **this is NOT a fail-open**. Record `layer2: SUPPRESSED`, state plainly in the user-facing summary that a BLOCKING gate did not run, and name the remedy (grant the permission, or have the user request the review explicitly). A suppressed gate MUST NOT be reported as a pass, and MUST NOT be silently absorbed into the clause above — that clause presupposes the agent ran.
         - **Layer 2 never reached** — Layer 1 returned FAIL, or the workflow aborted earlier → record `layer2: NOT_REACHED`.
      5. **Fail-closed clause**:
-        - If Layer 1 rg tools are unavailable (`rg: command not found`): treat as fail-closed → escalate immediately. The user fixes the environment or overrides.
+        - If `principle-check.js` cannot run (`bun: command not found`, a script error, no receipt): treat as fail-closed → escalate immediately. The user fixes the environment or overrides.
    - **SKIP** the Context Anchor load below when editing `docs/01-system-overview.md` only, or for typo/formatting-only fixes
    - For edits to `docs/02-architecture-principles.md`: load `docs/01-system-overview.md`, `docs/03-architecture-layers.md`, `docs/06-technology-stack.md`, and the ADR index BEFORE editing — the Section 3 Enforcement Gate above runs after the edit
    - **REQUIRED** when editing any file from `docs/03-architecture-layers.md` through `docs/09-operational-considerations.md`, or any `docs/components/*.md` file
@@ -76,10 +76,11 @@
      - Technology names matching S8 → should link to tech stack or governing ADR
      - Architecture pattern references → should link to S3 or S4
      - `<!-- TODO: Add source reference -->` markers → count and report
-   - **Check F — Prose style**: `bun [plugin_dir]/skills/architecture-docs/scripts/prose-check.js <project_root> --scope edit --file <edited file>` — `PROSE_VALIDATION.md` as code, Groups 1, 2 and 6 only (length, form and density are not re-litigated for a document you did not restructure). Quote its report line; exit 1 is a FAIL. The judgement rules of Group 6 go to the judge in force — under the default `agent` engine their candidates are undecided until the `sa-skills:reviewers:worksheet-judge` subagent answers the worksheet the report names and the same command runs again (8.119.0); under `typesafe` or `clef` they are answered in the run, every dismissal printed. Read the rulebook only for the fix text of a rule the report names.
-   - **Check G — Size budget**: `bun [plugin_dir]/skills/architecture-docs/scripts/docs-stats.js <project_root> --file <edited file>`; print the findings. Byte budgets never block; a shape budget (principle, risk cell, integration block, descriptor) blocks once the project is stamped, and its fix is to move the argument to the ADR it cites (`ARCHITECTURE_DOCUMENTATION_GUIDE.md` → "Authoring budgets"). A `changelog-unreleased` finding means `[Unreleased]` has outgrown its budget: add one line to the Phase 4 report — "`docs/CHANGELOG.md` [Unreleased] is {N} KB: a release is waiting (release my architecture)" — and keep the entry you add one line.
-   - **Check H — EXPLORER_HEADER contract (BLOCKING)**: when the edited file is a `docs/NN-*.md` or `docs/components/**/*.md`, run `bun [plugin_dir]/skills/architecture-explorer-headers/utils/explorer-cli.ts check <project_root> --file <edited file>`; an error (unknown key, missing required field, header after the first `##`, a `components` or `related_adrs` entry with no file, `component_self` not the slug) is fixed before the edit is reported done. An edit that added a component or an ADR reference updates the header in the same Edit — the check is what notices when it did not. BLOCKING findings are template boilerplate, filler, meta-narration, hedges, marketing register and first/second person — all literal strings. Regenerate the offending sentence and re-run; cap 3 rounds.
-   - **Check I — Code identifiers in English (WARNING)**: when the edited file is `docs/04`, `docs/05`, `docs/08` or a `docs/components/**/*.md`, run `bun [plugin_dir]/scripts/shared/identifier-check.js <project_root> --file <edited file>`. A path, field, schema, enum value, topic, table or key prefix the edit wrote in Spanish is renamed to English in the same edit (`LANGUAGE_POLICY.md` §4 — the handoff assets copy identifiers verbatim); prose stays in the document language. On `PENDING` the session is the judge: answer the worksheet the note names (one `1` / `0` per item — is this identifier Spanish?) into the answers file it names, then re-run with `--answers`; under `SA_JUDGE=typesafe` Jev answers and nothing is pending. Never blocks.
+   - **Checks F–I are one command**, run after the last edit and again after every fix: `bun [plugin_dir]/skills/architecture-docs/scripts/edit-check.js <project_root> --file <edited file>` (`--file` once per file edited). It runs the four below and rebuilds the facts ledger. Quote its `EDIT_CHECK:` line; on FAIL fix at the line named and run it again.
+   - **Check F — Prose style** (`prose-check.js --scope edit`) — `PROSE_VALIDATION.md` as code, Groups 1, 2, 6 and 8 only (length, form and density are not re-litigated for a document you did not restructure). The judgement rules of Groups 6 and 8 go to the judge in force — under the default `agent` engine their candidates are undecided until the `sa-skills:reviewers:worksheet-judge` subagent answers the worksheet the report names and the same command runs again (8.119.0); under `typesafe` or `clef` they are answered in the run, every dismissal printed. Read the rulebook only for the fix text of a rule the report names. BLOCKING findings are template boilerplate, filler, meta-narration, hedges, marketing register and first/second person — all literal strings. Fix the offending sentence and re-run; cap 3 rounds.
+   - **Check G — Size budget** (`docs-stats.js`): print the findings. Byte budgets never block; a shape budget (principle, risk cell, integration block, descriptor) blocks once the project is stamped, and its fix is to move the argument to the ADR it cites (`ARCHITECTURE_DOCUMENTATION_GUIDE.md` → "Authoring budgets"). A `changelog-unreleased` finding means `[Unreleased]` has outgrown its budget: add one line to the Phase 4 report — "`docs/CHANGELOG.md` [Unreleased] is {N} KB: a release is waiting (release my architecture)" — and keep the entry you add one line.
+   - **Check H — EXPLORER_HEADER contract (BLOCKING)**: (`explorer-cli.ts check`) for a `docs/NN-*.md` or `docs/components/**/*.md`; an error (unknown key, missing required field, header after the first `##`, a `components` or `related_adrs` entry with no file, `component_self` not the slug) is fixed before the edit is reported done. An edit that added a component or an ADR reference updates the header in the same Edit — the check is what notices when it did not.
+   - **Check I — Code identifiers in English (WARNING)**: (`identifier-check.js`) for `docs/04`, `docs/05`, `docs/08` or a `docs/components/**/*.md`. A path, field, schema, enum value, topic, table or key prefix the edit wrote in Spanish is renamed to English in the same edit (`LANGUAGE_POLICY.md` §4 — the handoff assets copy identifiers verbatim); prose stays in the document language. On `PENDING` the session is the judge: answer the worksheet the note names (one `1` / `0` per item — is this identifier Spanish?) into the answers file it names, then run `bun [plugin_dir]/scripts/shared/identifier-check.js <project_root> --file <edited file> --answers`; under `SA_JUDGE=typesafe` Jev answers and nothing is pending. Never blocks.
    - **Silent pass** if no issues found; display alignment report **only when misalignment, missing citations, or prose findings are detected**
 
 5.5. **Downstream Documentation Propagation**
@@ -214,7 +215,7 @@ Runs **only** when the edited file is `docs/02-architecture-principles.md` AND P
    - `docs/01-system-overview.md` → `<system_overview>` block
    - `docs/03-architecture-layers.md` → `<arch_layers>` block
    - `docs/06-technology-stack.md` → `<tech_stack>` block
-   - `Glob('adr/*.md')` ID list (one `ADR-NNN` per line, sorted) → `<adr_index>` block (the IDs alone — bodies are not needed for existence checks)
+   - The ADRs in `adr/`, one `ADR-NNN · title · status` line each, sorted → `<adr_index>` block (no bodies: the ids serve the existence checks, the titles the ADR-alignment check)
 
    **Prompt template** — positional, order must not change. Lines above the marker are stable across the batch; only `downstream_file` (last line) differs per call:
 
@@ -243,7 +244,7 @@ Runs **only** when the edited file is `docs/02-architecture-principles.md` AND P
    </tech_stack>
 
    <adr_index>
-   {one ADR-NNN id per line, sorted}
+   {one `ADR-NNN · title · status` line per ADR, sorted}
    </adr_index>
 
    # === Stable prefix ends here. Only the line below differs per call. ===
@@ -296,7 +297,7 @@ Changes detected:
 [ ] 3. docs/components/03-payment-service.md — uses {changed_component}; integration details may be stale
 
 ─── Handoff Docs ─────────────────────────────────────────
-[ ] 4. handoffs/03-payment-service-handoff.md — Section 4 references {old_tech}
+[ ] 4. handoffs/components/03-payment-service.md — § 7 Constraints references {old_tech}
 
 ─── No Updates Required ──────────────────────────────────
 ℹ️  docs/04-data-flow-patterns.md — no references to changed content
@@ -315,10 +316,10 @@ For each approved `docs/*.md` or `docs/components/*.md` file:
 2. Read the target file in full
 3. Identify passages affected by the fact-deltas
 4. Apply updates, maintaining Source Attribution links (`per [Section X](../...)`)
-6. Run the 6-check Post-Write Alignment Audit on the updated file
+5. Run the Post-Write Alignment Audit (Checks A–I) on the updated file
 6. Mark as `[x]`
 
-For approved `handoffs/*.md` files: Read, locate affected passages, update following the dev-handoff Documentation Fidelity Policy. Mark as `[x]`.
+For approved handoff kit parts (`handoffs/SYSTEM_RUNTIME_VIEW.md`, `handoffs/CROSS_CUTTING_STANDARDS.md`, `handoffs/interfaces/*.md`, `handoffs/components/*.md`): Read, locate affected passages, change only what the fact-deltas change, and keep every value traceable to its source (`architecture-dev-handoff` → "Strict Source Traceability"). The `managed by` marker in a part addresses the team that receives the kit, not this skill. Mark as `[x]`. Never edit `handoffs/README.md` or `handoffs/assets/**` here: the handoff skill writes them, and Phase 5 offers their regeneration.
 
 If user selected `skip`: Add `<!-- PROPAGATION PENDING: upstream {edited_file} changed ({date}) — downstream not yet updated -->` comment at the top of the edited file.
 
@@ -327,7 +328,7 @@ If user selected `skip`: Add `<!-- PROPAGATION PENDING: upstream {edited_file} c
 When the edited file is `docs/components/*.md` (not a section file):
 - Cascade through S5's row in the table (S6, S7, S8, S9, S10, S11)
 - Additionally rg for the **component name** (not just filename) across all `docs/` files
-- Always include the matching `handoffs/{component}-handoff.md` if it exists
+- Always include the matching `handoffs/components/NN-<slug>.md`, and the `handoffs/interfaces/*.md` that name the component's slug, if they exist
 - If `docs/components/README.md` needs updating, delegate to the `architecture-component-guardian` skill
 
 #### Phase 4: Propagation Report
@@ -374,14 +375,14 @@ Skip silently when no scene exists; a structural change — a container added or
 **Runs after**: Phase 4 report is displayed.
 **Also runs when**: User selected `skip` in Phase 2 and handoff files exist in `handoffs/` — in this case, note that handoff text was also not updated.
 
-**Skip silently when**: No `handoffs/*.md` files appeared in the Phase 3 update list (completed, deselected, or failed) AND propagation was not skipped.
+**Skip silently when**: No kit part under `handoffs/` appeared in the Phase 3 update list (completed, deselected, or failed) AND propagation was not skipped.
 
 Load `references/ASSET_REGENERATION_ADVISORY.md` and follow it (Steps 5a–5c; fact-deltas come from Phase 1a).
 
 ---
 
 6. **Verification**
-   - After edits, re-read the modified `docs/` file to verify changes
+   - Verify each `Edit` by grepping the edited anchor; do not re-read the file (the read-once rule above)
    - Use Grep to search for specific content without loading multiple files
 
 ### Discovering Available Files

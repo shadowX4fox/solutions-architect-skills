@@ -105,7 +105,8 @@ function prepare(root, opts) {
   if (!c) throw new Error(`candidate ${opts.candidate} not found in .cache/sa-skills/adr-context.md`);
   const id = String(opts.id || '');
   if (!/^ADR-\d{3}$/.test(id) || Number(id.slice(4)) <= 100) throw new Error(`--id ${id || '(none)'}: a project ADR is ADR-NNN with NNN ≥ 101 (ADR ID Format Gate)`);
-  const taken = fs.readdirSync(path.join(root, 'adr')).find((f) => f.startsWith(id + '-'));
+  const adrPath = path.join(root, 'adr');   // absent until the first ADR when the project imported no institutional catalog
+  const taken = exists(adrPath) ? fs.readdirSync(adrPath).find((f) => f.startsWith(id + '-')) : undefined;
   const file = taken ? `adr/${taken}` : `adr/${id}-${slug(c.title)}.md`;
   let lang = 'en'; try { lang = JSON.parse(read(path.join(root, '.cache', 'sa-skills', 'collect.json'))).doc_language || 'en'; } catch { const a = path.join(root, 'ARCHITECTURE.md'); if (exists(a)) lang = (read(a).match(/DOC_LANGUAGE:\s*(en|es)/) || [])[1] || 'en'; }
 

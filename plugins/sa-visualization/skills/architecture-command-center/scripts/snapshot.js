@@ -3,23 +3,24 @@
 // leaves, the caption names the project, the version, the view and the date) and writes the window as a PNG — the picture a
 // release PR or a review carries as evidence of the version it shows. No dependency: Chrome over the DevTools protocol, from Bun.
 //
-//   bun snapshot.js <viewer.html> <out.png> [--plan <component id>] [--width 1600] [--height 1000] [--scale 1|2|3] [--wait <ms>] [--chrome <path>]
+//   bun snapshot.js <viewer.html> <out.png> [--plan <component id>] [--width 1600] [--height 1000] [--scale 1|2|3] [--wait <ms>] [--timeout <ms>] [--chrome <path>]
 //
 // --plan: the plan page of that component's floor, the component selected (the viewer's #plan=<id>) — a release's evidence framed
 // on what it changed (10.21.0); the caption then names the floor and the component. An id the scene lacks: the default view.
 //
 // The browser: --chrome, else SA_CHROME / PUPPETEER_EXECUTABLE_PATH / CHROME_PATH, else Puppeteer's newest download under
 // ~/.cache/puppeteer, else google-chrome, chromium or chrome on PATH. The page is a local file the plugin rendered, so it runs with
-// --no-sandbox (CI runners and recent Ubuntu refuse Chrome's sandbox). Prints the caption on stdout; exit 1 when the viewer did not
-// start (no photo button) or the browser is missing.
+// --no-sandbox (CI runners and recent Ubuntu refuse Chrome's sandbox). Prints the caption on stdout; exit 1, and no
+// PNG, when the viewer did not enter photo mode within --timeout after --wait (a picture without its caption is no evidence) or
+// the browser is missing.
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
 const a = process.argv.slice(2), opt = (f, d) => { const i = a.indexOf(f); return i >= 0 ? a[i + 1] : d; };
 const [html, out] = a.filter((x, i) => !x.startsWith('--') && !(i > 0 && a[i - 1].startsWith('--')));
-if (!html || !out) { console.error('Usage: bun snapshot.js <viewer.html> <out.png> [--plan <component id>] [--width 1600] [--height 1000] [--scale 1|2|3] [--wait <ms>] [--chrome <path>]'); process.exit(2); }
-const PLAN = opt('--plan'), W = +opt('--width', 1600), H = +opt('--height', 1000), SCALE = +opt('--scale', 1), WAIT = +opt('--wait', 6000);
+if (!html || !out) { console.error('Usage: bun snapshot.js <viewer.html> <out.png> [--plan <component id>] [--width 1600] [--height 1000] [--scale 1|2|3] [--wait <ms>] [--timeout <ms>] [--chrome <path>]'); process.exit(2); }
+const PLAN = opt('--plan'), W = +opt('--width', 1600), H = +opt('--height', 1000), SCALE = +opt('--scale', 1), WAIT = +opt('--wait', 6000), TIMEOUT = +opt('--timeout', 30000);
 
 // the one Chrome finder of the suite (sa-skills' scripts/shared/find-chrome.js): Puppeteer's download per platform, PATH,
 // then where an installer puts one on Linux, macOS or Windows
@@ -49,10 +50,14 @@ async function main() {
   await send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: SCALE, mobile: false }, s);
   await send('Page.navigate', { url: require('url').pathToFileURL(path.resolve(html)).href + (PLAN ? '#plan=' + encodeURIComponent(PLAN) : '') }, s);   // file:///C:/… on Windows; a # in the path escaped, so the fragment stays the plan's
   await Bun.sleep(WAIT);   // the scene builds and the camera settles
-  const on = await evaluate(s, "(() => { const b = document.getElementById('b-photo'); if (!b) return false; b.click(); return true; })()");
-  if (!on) { console.error('The viewer did not start: no photo button in ' + html); done(1); }
+  // the button is in the page before the viewer's code binds it, so a click on a slow machine can do nothing: click until the
+  // caption is there (entering photo mode twice is a no-op)
+  const enter = () => evaluate(s, "(() => { const b = document.getElementById('b-photo'); if (b) b.click(); return ((document.querySelector('#photofx .caption') || {}).textContent || '').trim(); })()");
+  let caption = await enter(), late = !caption;
+  for (const t1 = Date.now(); !caption && Date.now() - t1 < TIMEOUT;) { await Bun.sleep(250); caption = await enter(); }
+  if (!caption) { console.error(`The viewer did not enter photo mode within ${WAIT + TIMEOUT} ms: ${html}`); done(1); }
+  if (late) await Bun.sleep(WAIT);   // it started after the wait: the camera still has to settle
   await Bun.sleep(3500);   // the photo bar fades after 2.6 s idle
-  const caption = await evaluate(s, "(document.querySelector('#photofx .caption') || {}).textContent || ''");
   const shot = await send('Page.captureScreenshot', { format: 'png' }, s);
   fs.mkdirSync(path.dirname(path.resolve(out)), { recursive: true });
   fs.writeFileSync(out, Buffer.from(shot.result.data, 'base64'));

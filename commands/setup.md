@@ -267,8 +267,8 @@ Only when the project is a RUN-team one — `bun "$plugin_dir/scripts/shared/sup
 bun "$plugin_dir/scripts/shared/escalate.js" labels "$PWD"
 ```
 
-It reads `origin` and lists the eighteen labels escalations and Tier 0 requests carry (`architecture-escalation`, `tier-1`,
-`tier-2`, `trigger:<id>`, `architecture-tier0`, `tier0-refused`, `tier0-auto`, `tier0-waiting`, `tier0:<kind>`), `✓` present and `✗` missing. A missing
+It reads `origin` and lists the twenty-one labels escalations, Tier 0 requests and the analysis workflow carry (`architecture-escalation`, `tier-1`,
+`tier-2`, `trigger:<id>`, `architecture-tier0`, `tier0-refused`, `tier0-auto`, `tier0-waiting`, `tier0:<kind>`, `analysis-held`, `analysis-accepted`, `analysis-automerge`), `✓` present and `✗` missing. A missing
 escalation label only leaves issues unfiltered — they are filed without it; a missing `architecture-tier0` means nobody
 can apply a Tier 0 request. Display its stdout verbatim. When any is missing, ask the user before creating them — they are
 written to the git host — and on a yes run it again with `--create`. Azure DevOps needs nothing: a tag is created by its
@@ -288,7 +288,7 @@ Restart Claude Code to reload settings.
 
 - This command does not delete or overwrite any existing user entry. If a permission grant is already present, it is counted under "already present" and left as-is.
 - The CLAUDE.md block is idempotent — re-running `/setup` replaces only the content between the `sa-skills:architecture-pointer` markers. Content above, below, or between other user sections is preserved byte-for-byte.
-- The `.gitignore` merge is append-only and line-exact. Existing entries are never rewritten; re-runs report `Unchanged` once all three sa-skills entries are present.
+- The `.gitignore` merge is append-only and line-exact. Existing entries are never rewritten; re-runs report `Unchanged` once all four sa-skills entries are present.
 - The command is idempotent end-to-end — re-running it on an already-configured project reports 0 added / N already present for permissions, `Unchanged` for the CLAUDE.md block, `Unchanged` for `.gitignore`, and the same toolchain report.
 - Step 7 writes nothing. It reads the installed packages and renders one throwaway diagram into a temporary directory that it deletes.
 - Step 8 writes at most one key, `env.USE_BUILTIN_RIPGREP`, into the project settings, and only when a system ripgrep exists and neither scope already sets it. It never edits `~/.claude/settings.json`.

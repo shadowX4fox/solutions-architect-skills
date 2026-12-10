@@ -68,7 +68,6 @@ required_dirs=(
     "plugins/sa-analysis/skills/architecture-traceability"
     "plugins/sa-delivery/skills/architecture-dev-handoff"
     "plugins/sa-delivery/skills/architecture-docs-export"
-    "plugins/sa-delivery/skills/architecture-blueprint"
     "plugins/sa-delivery/agents"
     "plugins/sa-visualization/skills/architecture-command-center"
     "plugins/sa-visualization/skills/architecture-video"
@@ -133,15 +132,6 @@ echo ""
 echo "Checking agent structure..."
 if ! bun scripts/check-agent-structure.ts; then
     echo "❌ ERROR: agent structure invalid. Fix the reported errors before building a release."
-    exit 1
-fi
-echo ""
-
-# Every file a validator reads must also be in its config's phase3.required_files,
-# or the generator writes a contract without the evidence the validator used.
-echo "Checking validator/config file coverage..."
-if ! bun scripts/check-validator-configs.ts; then
-    echo "❌ ERROR: validator/config coverage gap. Fix the reported errors before building a release."
     exit 1
 fi
 echo ""
@@ -228,9 +218,8 @@ echo "Verifying required paths are present in the package..."
 required_in_zip=(
     ".claude-plugin/plugin.json"
     "commands/setup.md"
-    "hooks/route-architecture-docs.sh"
+    "hooks/route-architecture-docs.js"
     "hooks/hooks.json"
-    "hooks/prose-hook.sh"
     "skills/architecture-docs/scripts/prose-hook.js"
     "tools/docgen/generate-doc.js"
     "tools/docgen/render-pdf.js"

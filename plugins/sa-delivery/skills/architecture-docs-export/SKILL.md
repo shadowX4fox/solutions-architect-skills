@@ -8,8 +8,8 @@ description: >
   reference, then individual ADR docs) and Handoff (the four-part handoff kit). Content is
   extracted verbatim from existing files.
   This skill only produces .docx files. A request to release, publish, ship, tag, freeze, bump or
-  finalize an architecture version is a release, not an export: it routes to `architecture-docs`
-  (`architecture-lifecycle`).
+  finalize an architecture version is a release, not an export: it routes to
+  `architecture-lifecycle`.
 triggers:
   - export architecture to Word
   - export handoff to Word

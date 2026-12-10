@@ -45,9 +45,9 @@ runs in two more dispatches and one step here, **without loading the closing fil
 - **Step 5.7** → a runner with `items: 5.7` (model sonnet): it reads `05.7-hygiene-gate.md` itself, runs the
   checks, fixes by line, answers a judge worksheet and marks `5.7`. An `escalations` line is the gate's round-4
   question: ask the user (proceed with the listed findings, or fix them how), then re-dispatch with the answer as
-  `feedback`. The 8.89.0 run did this step here at ~190K context per call.
+  `feedback`. Run here, the step would carry this session's whole context on every call.
 - **Step 6** → `06-adrs.md` here (the ADR skill's own workflow).
 - **Step 7.1** → a runner with `items: diagrams` (model opus): it writes them from `diagram-prepare.js`'s payload and
 runs the checks; this session then asks Step 7.2's question, runs the Step 7.3 audit and Step 7.3b's pending-TDR check and marks `7`. Never hand
-the diagrams to a general-purpose sub-agent: without the payload it reads the guides whole (8.89.0: 37 calls). The completion
+the diagrams to a general-purpose sub-agent: without the payload it reads the guides whole. The completion
 block's route line reads `in-session with segment runners (automatic checkpoints) — <n> dispatches, <r> repair rounds`.

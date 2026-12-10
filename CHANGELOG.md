@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 10.1.0 is the first public release. Earlier versions were developed privately and their history is not published.
 
+## [11.10.5] - 2026-12-10
+
+### Added
+- **Evals** (`evals/`): does an instruction change still behave? Fourteen cases ask a model for one thing over a synthetic project and decide by code, from its tool calls and the workspace it left: nothing written before the user approves, a finding fixed at its line, no invented figure, a release that asks for the bump, components in a Spanish project, ADRs through their writer, the failure point the documents state, the judge's accuracy. `bun evals/run.ts --changed` runs the cases a change touches and `--ab <revision>` compares two versions; nothing is billed without `--yes`. The free tests of the fixture, the cases and their coverage run in `bun run check`; `/release` runs the evals after it. Guide: `evals/README.md`.
+- **`edit-check.js`**: the code checks of an edit in one command — prose, budgets, explorer header, identifiers, then the facts ledger.
+
+### Fixed
+- **An approved edit runs all its checks.** The four commands of the Post-Write Audit were run as one or two of the four: none of six runs completed them, three of them on 11.10.4. With `edit-check.js` named in the edit workflow, six of six did, at the same cost.
+- **`adr-prepare.js` in a project with no `adr/` folder**, the normal state of a new architecture with no institutional catalog, stopped with an error instead of cutting the first payload.
+- **Instructions that contradicted the code**, from an audit of every skill, agent and command: a gate's finding is fixed at the line it names in every place that said to regenerate the section; the principle and prose gates quote the script's receipt, not search output; the edit scope of the prose check is Groups 1, 2, 6 and 8 everywhere; the handoff kit's old file names are gone; `/setup` names the twenty-one labels.
+- **Who may edit a handoff kit.** Its `managed by` line speaks to the team that receives it; the skills do edit it. The line says so, and a kit with the old wording still passes.
+- **The command center snapshot** no longer writes a picture without its caption when the viewer starts late; `--timeout` sets how long it waits.
+- **`build-release.sh`** asked for files that no longer exist and could not finish.
+
+### Changed
+- **The judge's accuracy, measured again**: 45–47 of 48 hard items over eleven runs, with zero to two wrong answers given with confidence, always among the same three. The earlier claim of none came from one run.
+
+### Known
+- The PO Spec coherence gate can block a clean spec written in Spanish: measured on 11.10.4 and on this version, one clean spec of two. It predates this release.
+
 ## [11.10.4] - 2026-12-08
 
 ### Fixed

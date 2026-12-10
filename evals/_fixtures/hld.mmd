@@ -1,0 +1,24 @@
+flowchart TB
+    subgraph CH["Channel"]
+        WEB["Web App"]
+    end
+    subgraph ED["Edge"]
+        BFF["Desk BFF"]
+    end
+    subgraph SV["Services"]
+        ORD["Order Service"]
+        REL["Outbox Relay"]
+    end
+    subgraph DA["Data"]
+        DB[("Order DB")]
+    end
+    subgraph PA["Partners"]
+        HUB["Hub API"]
+        SMS["SMS API"]
+    end
+    WEB -->|HTTPS/JSON| BFF
+    BFF -->|HTTPS/JSON| ORD
+    ORD -->|HTTPS/JSON| HUB
+    ORD -->|JDBC| DB
+    REL -->|SQL/TCP| DB
+    REL -->|HTTPS/JSON| SMS

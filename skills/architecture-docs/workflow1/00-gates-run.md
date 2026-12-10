@@ -25,7 +25,7 @@ order:
 | `0.3 align ASK` | No framework declared: ask once among the frameworks the note lists and **none**, record it with `frameworks.js --declare`, re-run the check |
 | `0.3 align WARN` | Show the note, ask *continue anyway?*; on no, stop and point to `/sa-requirements:architecture-capability-alignment` |
 | `0.3 align BLOCK` | Read the named range, display its message, **stop** |
-| `0.4 hld ASK` | One candidate → take it, say so in one line, re-run with `--hld <file>` (a question needs two options; the 8.92.7 run asked one and the tool refused the whole call). Two or more → ask among them. None → ask for the path. No skip. Re-run with `--hld <file>` until the line passes |
+| `0.4 hld ASK` | One candidate → take it, say so in one line, re-run with `--hld <file>` (a question needs two options, or the tool refuses the whole call). Two or more → ask among them. None → ask for the path. No skip. Re-run with `--hld <file>` until the line passes |
 | `0.4 hld PASS (mermaid)` | Nothing to read: every section payload carries the Mermaid verbatim |
 | `0.4 hld TRANSCRIBE (pdf · svg · png)` | Read the named range, items 2–2b: read the picture once and write the `<name>.hld.mmd` the receipt names — every box, grouping and arrow verbatim — then re-run with `--hld <file>` |
 | `0.4 hld PASS (pdf · svg · png)` | The transcription exists and states its edges: nothing to read — the payloads carry it; never read the picture again |

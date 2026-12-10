@@ -41,6 +41,7 @@ Verify structural integrity and compliance with architecture documentation stand
 10. Scalability & Performance
 11. Operational Considerations
 12. Architecture Decision Records (ADRs)
+13. Risks and Technical Debt
 
 **Common Violations**:
 - ❌ Section missing entirely

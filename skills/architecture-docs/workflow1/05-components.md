@@ -159,8 +159,8 @@
    **4e. Create README.md Component Index — the guardian's code (8.90.0)**
 
    `docs/components/README.md` is written only by `architecture-component-guardian` — by its code, not by a
-   model and not by loading the skill (its `SKILL.md` is 57 KB and stayed in the session's context for the rest of
-   the 8.89.0 control run):
+   model and not by loading the skill (its `SKILL.md` is 57 KB and would stay in the session's context for the rest of
+   the create):
 
    ```bash
    bun [plugin_dir]/skills/architecture-component-guardian/utils/component-cli.ts readme <project_root> --write

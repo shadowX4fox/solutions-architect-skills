@@ -44,7 +44,7 @@ function readme(root, opts = {}) {
   const contract = (() => { if (cuts.length !== 1) return t.anyContract(nn); const e = (m.cut_sheets || {})[cuts[0].slug] || {}; const fs_ = (e.assets || []).map((a) => ASSET_FILES[a] || a).filter((f) => f !== 'c4-descriptor.md');   // a manifest names types or files
     return fs_.length ? fs_.map((f) => `\`assets/${nn}/${f}\``).join(' · ') : t.noContract; })();
   const run = m.run || {};
-  const md = `<!-- managed by sa-skills:architecture-dev-handoff — do not edit manually -->
+  const md = `<!-- managed by sa-skills:architecture-dev-handoff — the team that receives this kit does not edit it: changes are made in the architecture and applied here by the sa-skills skills -->
 [Architecture](../ARCHITECTURE.md) > Development Handoffs
 
 # ${t.title(name)}

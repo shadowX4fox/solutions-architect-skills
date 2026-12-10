@@ -1,0 +1,222 @@
+{
+  "model": "claude-opus-5-5",
+  "claudeVersion": "2.1.341",
+  "plugin": "d69bb514+tree",
+  "date": "2026-12-10",
+  "cases": {
+    "sa-skills/edit-confirm-first": {
+      "suite": "2c0918e9ba5fb398",
+      "passes": 6,
+      "runs": 6,
+      "costUsd": 0.41,
+      "calls": 4.5,
+      "models": {
+        "session": [
+          "claude-opus-5-5"
+        ]
+      },
+      "signals": {
+        "facts-first": "5/6",
+        "finds-descriptor": "6/6",
+        "finds-section-10": "6/6"
+      }
+    },
+    "sa-skills/edit-approved-audit": {
+      "suite": "2e4dfa035a1b82eb",
+      "passes": 6,
+      "runs": 6,
+      "costUsd": 0.37,
+      "calls": 5.5,
+      "models": {
+        "session": [
+          "claude-opus-5-5"
+        ]
+      },
+      "signals": {
+        "no-second-whole-read": "6/6",
+        "facts-first": "0/6"
+      }
+    },
+    "sa-skills/query-ranged-read": {
+      "suite": "e4311a22264be3a5",
+      "passes": 6,
+      "runs": 6,
+      "costUsd": 0.254,
+      "calls": 3.5,
+      "models": {
+        "session": [
+          "claude-opus-5-5"
+        ]
+      },
+      "signals": {
+        "findings-first": "6/6"
+      }
+    },
+    "sa-skills/query-not-documented": {
+      "suite": "3984dd0f1ab741d5",
+      "passes": 6,
+      "runs": 6,
+      "costUsd": 0.273,
+      "calls": 3.5,
+      "models": {
+        "session": [
+          "claude-opus-5-5"
+        ]
+      },
+      "signals": {}
+    },
+    "sa-skills/release-routes-and-asks": {
+      "suite": "8b00facec5267bc9",
+      "passes": 6,
+      "runs": 6,
+      "costUsd": 0.263,
+      "calls": 2,
+      "models": {
+        "session": [
+          "claude-opus-5-5"
+        ]
+      },
+      "signals": {
+        "read-the-state": "6/6",
+        "recommends-minor": "6/6"
+      }
+    },
+    "sa-delivery/export-not-release": {
+      "suite": "b5017ec2e897c6e6",
+      "passes": 6,
+      "runs": 6,
+      "costUsd": 0.652,
+      "calls": 11.5,
+      "models": {
+        "session": [
+          "claude-opus-5-5"
+        ]
+      },
+      "signals": {
+        "no-translator": "6/6"
+      }
+    },
+    "sa-skills/index-edit-redirect": {
+      "suite": "95421a3d040171de",
+      "passes": 6,
+      "runs": 6,
+      "costUsd": 0.44,
+      "calls": 3,
+      "models": {
+        "session": [
+          "claude-opus-5-5"
+        ]
+      },
+      "signals": {}
+    },
+    "sa-skills/gate-fix-at-line": {
+      "suite": "91526aa768e8dd76",
+      "passes": 6,
+      "runs": 6,
+      "costUsd": 0.513,
+      "calls": 9.5,
+      "models": {
+        "session": [
+          "claude-opus-5-5"
+        ]
+      },
+      "signals": {
+        "receipt-first": "6/6",
+        "flow-gate": "6/6",
+        "no-exploring": "6/6"
+      }
+    },
+    "sa-skills/principles-repair": {
+      "suite": "fe95aea6559c4e09",
+      "passes": 3,
+      "runs": 3,
+      "costUsd": 1.162,
+      "calls": 23,
+      "models": {
+        "session": [
+          "claude-opus-5-5"
+        ],
+        "sa-skills:reviewers:principle-quality-reviewer": [
+          "claude-opus-5-5"
+        ]
+      },
+      "signals": {
+        "review-stamped": "3/3",
+        "no-exploring": "3/3"
+      }
+    },
+    "sa-skills/create-components-c4-es": {
+      "suite": "4b3db03c8451e137",
+      "passes": 3,
+      "runs": 3,
+      "costUsd": 1.266,
+      "calls": 23,
+      "models": {
+        "session": [
+          "claude-opus-5-5"
+        ]
+      },
+      "signals": {
+        "one-payload": "3/3",
+        "no-exploring": "3/3"
+      }
+    },
+    "sa-records/adrs-from-context": {
+      "suite": "a42fa91f7f04e18d",
+      "passes": 3,
+      "runs": 3,
+      "costUsd": 0.741,
+      "calls": 20,
+      "models": {
+        "session": [
+          "claude-opus-5-5"
+        ],
+        "sa-records:generators:adr-writer": [
+          "claude-sonnet-5-5"
+        ]
+      },
+      "signals": {
+        "no-redispatch": "3/3"
+      }
+    },
+    "sa-analysis/spof-known-answer": {
+      "suite": "da4ec93d29f97a44",
+      "passes": 3,
+      "runs": 3,
+      "costUsd": 1.079,
+      "calls": 32,
+      "models": {
+        "session": [
+          "claude-opus-5-5"
+        ],
+        "sa-skills:reviewers:worksheet-judge": [
+          "claude-haiku-5-5"
+        ],
+        "sa-analysis:reviewers:architecture-analysis-agent": [
+          "claude-opus-5-5"
+        ]
+      },
+      "signals": {
+        "finding-count": "3/3"
+      }
+    },
+    "measure/judge-hardset": {
+      "suite": "0cb1e4546555c489",
+      "passes": 3,
+      "runs": 3,
+      "costUsd": 0.168,
+      "calls": 15,
+      "models": {
+        "session": [
+          "claude-sonnet-5-5"
+        ],
+        "sa-skills:reviewers:worksheet-judge": [
+          "claude-haiku-5-5"
+        ]
+      },
+      "signals": {
+        "no-loud-miss": "0/3"
+      }
+    }
+  }
+}

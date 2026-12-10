@@ -43,7 +43,6 @@ nothing errors.
 |---|---|---|
 | `technical-debt-records` | Writes the 13.2 summary row for every TDR it creates | Emits the block; the TDR file is still written and not rolled back |
 | `architecture-analysis` | Tech Debt/EOL lens cross-references declared debt to mark findings `Already tracked (TDR-NNN)` | Emits the block; rows become `[SECTION NOT DOCUMENTED]`; the version/EOL half of the analysis still completes |
-| `architecture-compliance` | `SECTION_MAPPING_GUIDE.md` maps S13 into contract sections | Emits the block for the affected contract only |
 
 **No proactive check exists.** Nothing scans an existing architecture and reports the section
 missing before someone needs it.

@@ -178,6 +178,17 @@ not to collide. A template literal that would make them collide is a **template 
 
 ---
 
+## Who edits the kit
+
+The `managed by` marker on line 1 or 3 of every part speaks to the **team that receives the kit**: they read it and
+request changes from the architecture, never edit it. It does not bind the skills. This skill writes and edits every
+part; `architecture-docs` (Workflow 2, propagation) and `architecture-definition-record` (ADR propagation) edit the
+text of the four parts after the user approves the change. `handoffs/README.md`, `assets/NN-<slug>/security.md` and
+`c4-descriptor.md` are rendered by code: no skill edits their text, it re-runs the script. A kit written before this
+wording says `do not edit manually`; it means the same.
+
+---
+
 ## Strict Source Traceability
 
 Everything in every part of the kit traces to a source. Rules cite
@@ -635,7 +646,7 @@ It reads the manifest just updated, the facts ledger and the payload builder's
 it by hand. Format, for reference:
 
 ```
-Line 1: <!-- managed by sa-skills:architecture-dev-handoff — do not edit manually -->
+Line 1: <!-- managed by sa-skills:architecture-dev-handoff — the team that receives this kit does not edit it: changes are made in the architecture and applied here by the sa-skills skills -->
 Line 2: [Architecture](../ARCHITECTURE.md) > Development Handoffs
 Line 3: (blank)
 Line 4: # Service Handoff Kit — <project>

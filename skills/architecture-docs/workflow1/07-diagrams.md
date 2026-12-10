@@ -24,8 +24,8 @@
    `label-check.js` enforces, the facts (systems, containers with layer, type and technology, layers,
    integrations), the Mermaid HLD, `docs/03`'s outline and the commands that check the write. **Do not** load
    `DIAGRAM-GENERATION-GUIDE.md`, `MERMAID_DIAGRAMS_GUIDE.md` or the design standard, do not read `docs/03`–`05`
-   whole, and never read a check script's source — run it and read its output. The 8.89.0 control run's diagram
-   sub-agent read all of those (~230 KB, 37 calls) and was the most expensive sub-agent of the run.
+   whole, and never read a check script's source — run it and read its output: together they are
+   ~230 KB, and the payload already carries what the diagrams need from them.
    **Automatic checkpoints**: dispatch this step to a `segment-runner` with `items: diagrams` (`workflow1/05-auto.md`)
    instead of writing it here; Step 7.2's question and the Step 7.3 audit stay in this session.
 6. Determine architecture type from the `<!-- ARCHITECTURE_TYPE: ... -->` comment inserted in Step 4 (already known in context)
@@ -130,8 +130,8 @@ E. Security Architecture Diagrams → docs/07-security-architecture.md
 Reply with letters (e.g., "A, C") or "None" to skip.
 ```
 
-**Ask it with `AskUserQuestion`, and always offer none** (8.92.7 — the 8.92.6 control run asked one multi-select of four
-diagrams, dropped C, and had no way to answer "none" but *Other*). The tool caps a question at four options, so ask
+**Ask it with `AskUserQuestion`, and always offer none** (one multi-select of the
+diagrams has no way to answer "none" but *Other*). The tool caps a question at four options, so ask
 **two multi-select questions in one call**, each opening with its own *none* option:
 
 | Question | Options |
@@ -192,7 +192,7 @@ Run the audit on all mandatory diagrams:
 ##### Step 7.3b: Pending TDRs (8.92.7)
 
 A create can cite a technical debt record before any exists — a principle or an ADR writes "the waiver is pending,
-TDR-001" — and nothing asked for it (the 8.92.6 control run left three citations of TDR-001 with no `tdr/`). By code:
+TDR-001" — and nothing asks for it, so the citation would stay without a record. By code:
 
 ```bash
 bun [plugin_dir]/plugins/sa-records/skills/technical-debt-records/scripts/tdr-check.js <project_root> --pending   # optional: technical-debt-records; without it, skip the offer

@@ -4,7 +4,7 @@
 >
 > **Executed by code since 8.31.1**: `bun [plugin_dir]/skills/architecture-docs/scripts/principle-check.js <project_root> [--file <path>] [--type <ARCH_TYPE>] [--json]` runs every rule below in order and prints the receipt — one line per rule, then every finding with its principle, subsection and **line**, then `LAYER1: PASS | FAIL — n blocking finding(s), m warning(s)`; exit 1 on a BLOCKING finding. Blocks are matched on their `PRINCIPLE:` / `LABEL:` anchors (the English visible forms are the fallback for a legacy document) and the lexicons carry both languages, so a Spanish Trade-offs that says *deuda* or *guardia* passes `P-TRADEOFF-QUANT-01` as *debt* does. The `grep` under each rule documents the rule and stays the reference for its fix text; **nobody transcribes it at run time** — the first `architecture-editor` run wrote 139 lines of Python into its scratchpad to run this layer, and a rule rewritten per run is not the same rule twice. Fix a finding **by editing at the line it names**; regenerate the file only for a structural finding (order, a missing subsection). Maximum 3 rounds, then escalate to the user with all reports side by side.
 >
-> Optimized for **reliability**, not token cost. Run every rule on every write to `docs/02-architecture-principles.md` — first-write, edit, migration, or release. Do not short-circuit. Do not self-attest "passed" without producing the rg output below the rule.
+> Optimized for **reliability**, not token cost. Run every rule on every write to `docs/02-architecture-principles.md` — first-write, edit, migration, or release. Do not short-circuit. Do not self-attest "passed" without the script's receipt.
 
 ## Related Documentation
 
@@ -50,20 +50,20 @@ If any required file is missing for a *first-write* run, the missing file makes 
 2. Detect arch_type from `<!-- ARCHITECTURE_TYPE: -->` in `docs/03-architecture-layers.md`. If absent → arch_type = "unknown" and skip P-TYPE-MATRIX-01 with a WARNING.
 3. Extract per-principle blocks from the principles file. A "principle block" runs from one `### N. <Name>` heading up to the next `### ` heading or end of file.
 4. Run rules in the order documented below. For each rule:
-   - Execute the documented `grep`/`rg` command via Bash exactly as written.
-   - Quote the command output (or "no output" if empty) directly under the rule in the report. Findings without quoted output are treated as FAIL by the orchestrator.
+   - Match the rule's documented pattern against the principle blocks.
+   - Print the rule's line in the receipt. The report quotes the receipt; findings without it are treated as FAIL by the orchestrator.
    - Apply the pass criterion. Emit a finding (BLOCKING or WARNING) when the criterion is not met.
 5. Emit the final `PRINCIPLE_VALIDATION_REPORT` block (schema below).
 6. Hand the report to the orchestrator. The orchestrator decides PASS/FAIL/REVISE based on `blockingFindings`.
 ```
 
-**Anti-self-attestation rule**: Each rule's section in the report MUST include the literal rg output (or "no output"). The orchestrator's gate text in `SKILL.md` says: *if a rule's report is missing the rg output excerpt, treat the rule as FAIL*.
+**Anti-self-attestation rule**: The report MUST quote the receipt `principle-check.js` printed on this run: its line per rule, its findings and its `LAYER1:` line. A rule the receipt does not show, or a report without the receipt, is a FAIL.
 
 ---
 
 ## Rule Reference
 
-Run order is the order below. Halt on the first BLOCKING failure, regenerate, re-run from rule 1. Cap: 3 rounds.
+The script runs every rule, in the order below. Fix each BLOCKING finding at the line it names, then re-run the script. Cap: 3 rounds.
 
 ### Group 1 — Structural (BLOCKING)
 
@@ -242,7 +242,7 @@ rg -c '^[*+] ' <tradeoffs-block>
 
 **Pass criterion**: 0 such bullets. A gap that drives a stated cost passes ("the unclassified tier adds USD 60K a year").
 
-**Fail message**: `Principle <N> Trade-offs states an open item, not a cost. A gap is not a trade-off: report it in the writer's gaps and the risk register (docs/10), and write a cost the decision carries in its place — never a TODO, never a filler bullet.` P-TRADEOFF-COUNT-01's three bullets are three costs; a principle short of one gets a real cost, never a gap to fill the count — on the 2026-10-01 control run that padding cost a full Layer 2 round.
+**Fail message**: `Principle <N> Trade-offs states an open item, not a cost. A gap is not a trade-off: report it in the writer's gaps and the risk register (docs/10), and write a cost the decision carries in its place — never a TODO, never a filler bullet.` P-TRADEOFF-COUNT-01's three bullets are three costs; a principle short of one gets a real cost, never a gap to fill the count: the Layer 2 review blocks that padding, at the cost of a round.
 
 #### `P-TRADEOFF-NEG-01` — Trade-offs is not "None" / "Minimal" / "N/A"
 
@@ -467,7 +467,7 @@ PRINCIPLE_VALIDATION_REPORT:
 |---|---|
 | `status: PASS`, `blockingFindings: 0`, `warningFindings: 0` | Layer 1 done. Proceed to Layer 2 (`principle-quality-reviewer`). |
 | `status: PASS`, `blockingFindings: 0`, `warningFindings: ≥1` | Layer 1 done with warnings. Surface warnings in the user-facing summary, proceed to Layer 2. |
-| `status: FAIL`, `blockingFindings: ≥1` | Show findings to the model, regenerate `docs/02-architecture-principles.md`, re-run from Layer 1 rule 1. Increment round counter. |
+| `status: FAIL`, `blockingFindings: ≥1` | Show findings to the model, fix each at the line it names (regenerate the file only for a structural finding: order, a missing subsection), re-run Layer 1. Increment round counter. |
 | `round == 3 AND status: FAIL` | Escalate to user with all 3 rounds' reports side by side. Do NOT silently accept. The user picks: (a) edit manually, (b) hand-override (with explicit acknowledgment), or (c) abort the workflow. |
 | `layer2: PASS` | Both layers done. The Section 3 Enforcement Gate is satisfied. |
 | `layer2: WARNING` | Layer 2 was invoked but returned empty / errored / timed out. Surface "Layer 2 unavailable — manual semantic review required" in the user-facing summary and proceed. |

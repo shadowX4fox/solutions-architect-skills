@@ -238,7 +238,7 @@ No Bash, no Grep, no Glob — the payload contains everything you need.
 <!-- BEGIN_BUNDLE: SYSTEM_EKONTE_TEMPLATE.md -->
 # System Runtime View — [PROJECT_NAME]
 
-<!-- managed by sa-skills:architecture-dev-handoff — do not edit manually -->
+<!-- managed by sa-skills:architecture-dev-handoff — the team that receives this kit does not edit it: changes are made in the architecture and applied here by the sa-skills skills -->
 <!-- TEMPLATE_VERSION: 4.3.1 -->
 | Field | Value |
 |-------|-------|

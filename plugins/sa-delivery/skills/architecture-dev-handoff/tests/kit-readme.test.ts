@@ -37,7 +37,7 @@ describe("kit-readme", () => {
     const r = readme(TMP);
     expect(r).toMatchObject({ lang: "es", seams: 1, cut_sheets: 2, outdated: ["web-app"], missing: [] });
     const md = readFileSync(join(TMP, "handoffs/README.md"), "utf8");
-    expect(md).toMatch(/^<!-- managed by sa-skills:architecture-dev-handoff — do not edit manually -->\n\[Architecture\]\(\.\.\/ARCHITECTURE\.md\) > Development Handoffs\n\n# Kit de Entrega a Desarrollo — Mesa de Pedidos\n\nKit de cuatro partes\./);
+    expect(md).toMatch(/^<!-- managed by sa-skills:architecture-dev-handoff — the team that receives this kit does not edit it: changes are made in the architecture and applied here by the sa-skills skills -->\n\[Architecture\]\(\.\.\/ARCHITECTURE\.md\) > Development Handoffs\n\n# Kit de Entrega a Desarrollo — Mesa de Pedidos\n\nKit de cuatro partes\./);
     expect(md).toMatch(/## Documentos compartidos\n\n\| Documento \| Generado \|\n\|---\|---\|\n\| \[SYSTEM_RUNTIME_VIEW\.md\]\(SYSTEM_RUNTIME_VIEW\.md\) \| 2026-09-08 \|\n\| \[CROSS_CUTTING_STANDARDS\.md\]\(CROSS_CUTTING_STANDARDS\.md\) \| 2026-09-08 \|/);
     expect(md).toMatch(/\| \*\*Dev\*\* \(construyes cada componente\) \|/);   // more than one component: no single focus
     expect(md).toMatch(/## Contratos de interfaz\n\n\| # \| Arista \| Contrato de Interfaz \| ADR relacionados \| Generado \|\n\|[-|]+\n\| 1 \| Web App → Hub API \| \[web-app→hub-api\.md\]\(interfaces\/web-app→hub-api\.md\) \| ADR-101, ADR-102 \| 2026-09-08 \|/);

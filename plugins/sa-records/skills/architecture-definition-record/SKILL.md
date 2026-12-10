@@ -638,7 +638,7 @@ Fact changes:
 3. [ ] docs/components/08-confluent-kafka.md — {what needs updating}
 
 ─── Handoff Docs (handoffs/) ────────────────────────
-4. [ ] handoffs/08-confluent-kafka-handoff.md — {what needs updating}
+4. [ ] handoffs/components/08-confluent-kafka.md — {what needs updating}
 
 ─── No Updates Required ──────────────────────────────────
 ℹ️  docs/07-security-architecture.md — references ADR-{NNN} but content is status-independent
@@ -665,13 +665,13 @@ For each approved item, apply the change following the architecture-docs Context
    - Status changes: update `per [ADR-NNN]` citations to note the new status where relevant
    - Deprecated/rejected: add `<!-- ADR-{NNN} deprecated/rejected — review this section -->` beside affected content
    - For supersede: replace `per [ADR-{old}]` with `per [ADR-{new}]`; update derived facts
-5. Run the 5-check Post-Write Alignment Audit (Checks A–E from architecture-docs)
+5. Run the Post-Write Alignment Audit on the file (Checks A–I, `architecture-docs` → `EDIT_WORKFLOW.md`)
 6. Mark `[x]` in the checklist
 
-**For `handoffs/*.md`:**
-1. Read the handoff file
-2. Locate ADR references (typically Section 13 "ADRs Referenced") and any content derived from the ADR decision
-3. Update following the handoff Documentation Fidelity Policy: only change what the ADR changed; preserve all other content
+**For the handoff kit parts** (`handoffs/SYSTEM_RUNTIME_VIEW.md`, `handoffs/CROSS_CUTTING_STANDARDS.md`, `handoffs/interfaces/*.md`, `handoffs/components/*.md`) — never `handoffs/README.md` or `handoffs/assets/**`, which the handoff skill writes:
+1. Read the kit part
+2. Locate the references to this ADR (`rg -n "ADR-{NNN}" <file>`) and any content derived from the ADR decision
+3. Update following `architecture-dev-handoff` → "Strict Source Traceability": only change what the ADR changed; preserve all other content. The `managed by` marker in a part addresses the team that receives the kit, not this skill.
 4. Mark `[x]` in the checklist
 
 **For `ARCHITECTURE.md` Section 12 table:**
@@ -692,7 +692,7 @@ Change: {old_status} → {new_status}
 Documentation updates completed:
 [x] docs/04-data-flow-patterns.md — retention figures updated
 [x] docs/components/08-confluent-kafka.md — retention figures updated
-[x] handoffs/08-confluent-kafka-handoff.md — acceptance criteria updated
+[x] handoffs/components/08-confluent-kafka.md — acceptance criteria updated
 
 Deselected (manual update required):
 [ ] docs/09-operational-considerations.md — DR runbook: confirm two-phase recovery procedure
@@ -710,7 +710,7 @@ Pending markers added:
 **Runs after**: Phase 4 report is displayed.
 **Also runs when**: User selected `skip` in Phase 2 and handoff files exist in `handoffs/` — in this case, note that handoff text was also not updated.
 
-**Skip silently when**: No `handoffs/*.md` files appeared in the Phase 3 update list (completed, deselected, or failed) AND propagation was not skipped.
+**Skip silently when**: No kit part under `handoffs/` appeared in the Phase 3 update list (completed, deselected, or failed) AND propagation was not skipped.
 
 Load `../architecture-docs/references/ASSET_REGENERATION_ADVISORY.md` (architecture-docs skill, resolve under `[plugin_dir]/skills/`) and follow it (Steps 5a–5c; fact-deltas come from Phase 1d; use the ADR wording).
 

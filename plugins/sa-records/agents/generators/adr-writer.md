@@ -69,8 +69,8 @@ candidate did not.
    Notes. Where the payload carries no fact for a field, write `Not documented` — never a placeholder in
    brackets, never an invented figure. **Keep inside the payload's budgets before you write**: count the words of
    Context (Problem Statement, Requirements and Business Drivers together), Decision, Rationale, Consequences and
-   Alternatives, and cut to the per-subsection limits the payload's Target block gives — on the 8.90.0 run 8 of 14
-   ADRs came back over Context and each cost a second dispatch.
+   Alternatives, and cut to the per-subsection limits the payload's Target block gives: an ADR
+   over its budget costs a second dispatch.
 3. Return the result.
 
 ## Output Format

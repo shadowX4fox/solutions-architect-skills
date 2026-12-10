@@ -599,8 +599,8 @@ User Question
 - ✅ Start with the most specific section first
 - ✅ Load additional sections if the first doesn't fully answer the question
 - ✅ Consider cross-section queries for complex questions
-- ✅ Resolve Section N → file path using the canonical S1–S12 mapping in ARCHITECTURE_DOCUMENTATION_GUIDE.md before reading
-- ✅ Read the target `docs/NN-*.md` file in full — no offset/limit needed (files are 50–400 lines)
+- ✅ Resolve Section N → file path using the canonical S1–S13 mapping in `SKILL.md` → "Section number vs file prefix" before reading
+- ✅ Run `explorer-cli.ts findings` first and read only the matched ranges; read a whole `docs/NN-*.md` file only when the findings are empty or the answer spans it
 - ✅ Synthesize multi-section answers clearly
 
 **DON'T:**
@@ -622,23 +622,22 @@ User Question
 
 **Step 2: Resolve S-prefix to file paths**
 
-Using the canonical S1–S12 → file mapping (see ARCHITECTURE_DOCUMENTATION_GUIDE.md):
+Using the canonical S1–S13 → file mapping (`SKILL.md` → "Section number vs file prefix"):
 - S9 → `docs/07-security-architecture.md`  (file prefix 07, NOT 09)
 - S4 → `docs/03-architecture-layers.md`
 
-**Step 3: Read the primary file in full**
+**Step 3: Find the lines, then read the matched range of the primary file**
 ```
-Read(file_path="docs/07-security-architecture.md")
+bun [plugin_dir]/skills/architecture-explorer-headers/utils/explorer-cli.ts findings <project_root> --query "authentication,OAuth,JWT,deployment,containers"
+Read(file_path="docs/07-security-architecture.md", offset=<section start>, limit=<section length>)
 ```
-
-No offset/limit — files are 50–400 lines and designed to be read whole.
 
 **Step 4: Extract authentication details**
 - Found under `## Authentication & Authorization`: OAuth 2.0, JWT tokens, MFA for admins
 
-**Step 5: Read the secondary file in full**
+**Step 5: Read the matched range of the secondary file**
 ```
-Read(file_path="docs/03-architecture-layers.md")
+Read(file_path="docs/03-architecture-layers.md", offset=<section start>, limit=<section length>)
 ```
 
 **Step 6: Extract deployment details**
@@ -657,7 +656,7 @@ with auto-scaling enabled for high availability.
 - [Cloud Infrastructure](docs/03-architecture-layers.md#cloud-infrastructure)
 ```
 
-**Why no offsets?** A `docs/NN-*.md` file holds one section and is typically small enough to read whole. Reading in full is cheaper than computing offsets, and the file path + header anchor is the canonical citation format. (This is a load-strategy observation, not a size limit — there is no file line cap; see `references/PROSE_STYLE.md` § Length targets.)
+**Why ranges?** The findings already name the file, the line and the heading, so reading the rest of the file adds tokens and no answer. The citation stays the file path plus the header anchor, never a line number.
 
 ---
 

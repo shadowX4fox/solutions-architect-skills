@@ -15,7 +15,7 @@
  * the project folder's name — kept when at least 10 characters long with a space or a hyphen, and not a technology the
  * project's components declare (a product name is everyone's). No project configured: skipped, exit 0 (CI, a contributor).
  *
- * Scanned: tracked files under scripts/, skills/, agents/, plugins/, hooks/, tools/ and commands/ — code, instructions,
+ * Scanned: tracked files under scripts/, skills/, agents/, plugins/, hooks/, tools/, commands/ and evals/ — code, instructions,
  * templates, tests, examples. Not scanned: changelogs, README, CLAUDE.md and docs/ (history may say where a rule was
  * measured), the vendored standards, and this check's own baseline.
  *
@@ -32,7 +32,7 @@ import { basename, join, resolve } from "path";
 
 const ROOT = resolve(import.meta.dir, "..");
 const BASELINE = join(ROOT, "scripts", "generic-baseline.json");
-const SCAN = /^(scripts|skills|agents|plugins|hooks|tools|commands)\//;
+const SCAN = /^(scripts|skills|agents|plugins|hooks|tools|commands|evals)\//;
 const TEXT = /\.(md|js|ts|tsx|json|sh|txt|ya?ml|html)$/;
 const SKIP = /(^|\/)CHANGELOG[^/]*\.md$|\/references\/design-language\/|\/bian-v14\/|node_modules|^scripts\/generic-baseline\.json$/;
 

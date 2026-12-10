@@ -17,12 +17,12 @@ architecture-definition-record Phase 1d).
 | database, table, column, schema, index, constraint, migration, DDL, SQL | `ddl.sql` |
 | Redis, cache, key, TTL, expiration, eviction | `redis-key-schema.md` |
 | message, event, topic, queue, consumer, producer, Kafka, RabbitMQ, stream | `asyncapi.yaml` |
-| Avro, schema registry | `schema.avsc` |
+| Avro, schema registry | `*.avsc` |
 | Protobuf, proto | `schema.proto` |
 
 If no keywords match → skip this phase silently.
 
-**Step 5b — Identify affected components**: For each `handoffs/*-handoff.md` file that was touched in Phase 3 (or would have been if propagation was skipped/deselected), check whether `handoffs/assets/NN-<component-name>/` exists and contains any of the matched asset types. Exclude components with no asset directory or no matching asset files on disk.
+**Step 5b — Identify affected components**: For each `handoffs/components/NN-<slug>.md` file that was touched in Phase 3 (or would have been if propagation was skipped/deselected), check whether `handoffs/assets/NN-<slug>/` exists and contains any of the matched asset types. Exclude components with no asset directory or no matching asset files on disk.
 
 If zero components remain after filtering → skip silently.
 

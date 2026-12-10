@@ -252,7 +252,7 @@ Use brackets around the technology with version: `[Spring Boot 3.2]`, `[PostgreS
 | Component relationships | `## Key Relationships` section of this README |
 | Scaling details | `docs/08-scalability-and-performance.md` |
 | Extra index columns beyond 5 | **Not permitted** — update this skill's format spec first |
-| Development handoff docs | `handoffs/NN-*-handoff.md` — managed by `architecture-dev-handoff` skill |
+| Development handoff docs | `handoffs/components/NN-<slug>.md` — managed by `architecture-dev-handoff` skill |
 
 ---
 

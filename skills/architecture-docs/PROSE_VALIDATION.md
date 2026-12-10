@@ -52,7 +52,7 @@ one. See `PROSE_STYLE.md` § "No file-length cap".
 | Scope | Read |
 |---|---|
 | `first-write`, `release` | § Text Normalization, § Run Procedure, § Rule Reference (all 8 groups), § Output Format, § Failure Semantics, the matching § Appendix A block |
-| `edit` (Post-Write Check F) | § Text Normalization, § Run Procedure, **Groups 1, 2 and 6 only**, § Output Format, the `edit` block of § Appendix A |
+| `edit` (Post-Write Check F) | § Text Normalization, § Run Procedure, **Groups 1, 2, 6 and 8 only**, § Output Format, the `edit` block of § Appendix A |
 
 `rg -n '^##' PROSE_VALIDATION.md` gives the offsets; read the ranges the scope names rather than the whole file.
 
@@ -136,13 +136,12 @@ is never denied; the gates below still run, and they now find what the hook miss
 2. Resolve **scope**: `first-write` | `edit` | `release` (Appendix A).
 3. Resolve `doc_language` per `LANGUAGE_POLICY.md` §3. **Run both language branches regardless** —
    a mixed-language document is itself a defect.
-4. Run rules in document order. Quote each rule's command output (or `no output`) directly under
-   the rule in the report.
-5. Halt on the first BLOCKING failure, regenerate, re-run from rule 1, increment the round counter.
+4. Run `scripts/prose-check.js` for that scope: it runs the scope's rules. Quote its report line and findings.
+5. On a BLOCKING finding, fix the lines the findings name, re-run the script, increment the round counter.
 6. Emit `PROSE_VALIDATION_REPORT` at the end, on PASS as well as FAIL.
 
-**Anti-self-attestation rule**: each rule's section in the report MUST include the literal command
-output. A rule reported as passing without its output is a FAIL.
+**Anti-self-attestation rule**: the report MUST quote the `PROSE_VALIDATION_REPORT` line the script printed
+on this run, with its findings and its undecided candidates. A pass reported without that line is a FAIL.
 
 ---
 
@@ -489,7 +488,7 @@ PROSE_VALIDATION_REPORT:
 |---|---|
 | `status: PASS`, `blockingFindings: 0`, `warningFindings: 0` | Gate check passes. Proceed |
 | `status: PASS`, `blockingFindings: 0`, `warningFindings: ≥1` | Surface warnings in the user-facing summary, proceed. Do **not** loop on warnings |
-| `status: FAIL`, `blockingFindings: ≥1` | Show findings, regenerate the offending content only, re-run from rule 1. Increment round |
+| `status: FAIL`, `blockingFindings: ≥1` | Show findings, fix the offending lines only, re-run the script. Increment round |
 | `round == 3 AND status: FAIL` | Escalate with all 3 rounds side by side. User picks: (a) edit manually, (b) hand-override with explicit acknowledgment, (c) abort |
 | `mode: report-only` | Never blocks. Print one summary line and proceed |
 | `grep` unavailable | **Fail-closed** — escalate immediately. The user fixes the environment or overrides |

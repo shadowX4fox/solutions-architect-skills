@@ -124,7 +124,7 @@ alta", never `idDispositivo`. A data value the architecture defines as data (a p
 pattern an ADR prescribes) keeps the form its ADR gives it. Checked by `scripts/shared/identifier-check.js` (a WARNING:
 code finds the code spans and JSON keys, the judge decides which are Spanish).
 
-**Enum values** (round-tripped by `manifest-generator.ts` and `field-updater.ts`)
+**Enum values** (matched by code — a translated value breaks its reader)
 - `Compliant` / `Non-Compliant` / `Not Applicable` / `Unknown`
 - `Approved` / `In Review` / `Draft` / `Rejected`
 - `Critical` / `High` / `Medium` / `Low`
@@ -415,7 +415,7 @@ for and must not.
 | **Canonical component names** | Never. `shp-bs-gift-cards-and-bundles` stays exactly that — the Component Naming Fidelity rule binds translated output identically |
 | **Technology and product names** | Never. `PostgreSQL`, `Kafka`, `Spring Boot`, `Kubernetes` — including version strings |
 | **Numbers, units, metrics** | The value never changes; the separators follow the export language — a number is written as a reader of that language reads it. `es` groups thousands with `.` and marks decimals with `,` (`4.000.000`, `0,1 %`); `en` groups with `,` and marks decimals with `.` (`4,000,000`, `0.1%`). Left in the source convention, `4.000.000` reads as four in English. Units and metric names (`TPS`, `p99`, `ms`) never translate. What is not a quantity keeps its dots: version strings (`7.1.0`), section numbers (`§ 11.3`), identifiers, and any number inside a code span or a quoted evidence string. `translation-check.js` compares values, so a number left in the source convention fails it |
-| **Compliance `Code` / `Category` / `Status` cells** | Never. `validators.ts` matches these with `case_sensitive: true`, and a reader must be able to line the export up against the register |
+| **Compliance `Code` / `Category` / `Status` cells** | Never. Code matches these case-sensitively, and a reader must be able to line the export up against the register |
 | **Traceability status values** | Never. `Covered`, `Partial`, `Not Covered` |
 | **Quoted evidence strings** | Never. A traceability or compliance row quoting source text is citing it; translate the citation and it stops being evidence. Leave the quote, translate the surrounding prose |
 | **ADR / TDR identifiers** | Never. `ADR-001` stays; the ADR's *title prose* translates |
