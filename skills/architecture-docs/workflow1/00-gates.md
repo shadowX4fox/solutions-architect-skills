@@ -169,44 +169,27 @@ Please describe your business context — the problem you're solving, who it's f
 key objectives, constraints, and any other business requirements you have in mind.
 ```
 
-Wait for user input.
+Wait for user input, then save it word for word as `PO_CONTEXT.md` at the project root.
 
-**Step 0.2b: Evaluate against PO Spec scoring rubric**
+**Step 0.2b: Score it — by code**
 
-- Load `plugins/sa-requirements/skills/architecture-readiness/PO_SPEC_SCORING_GUIDE.md`
-- Map the user's input to the 8 PO Spec sections
-- Score each section using the weighted rubric defined in `plugins/sa-requirements/skills/architecture-readiness/PO_SPEC_SCORING_GUIDE.md` § "Section Weights" (8 sections, weighted 0–10, ≥7.5 = ready — update that file if weights ever change)
-- Display the evaluation results:
-  ```
-  📊 Business Context Evaluation (scored against PO Spec rubric)
-
-  Section                    | Score | Weight | Weighted
-  ---------------------------|-------|--------|--------
-  1. Business Context        | X%    | 1.0    | X.XX
-  2. Stakeholders & Users    | X%    | 0.5    | X.XX
-  3. Business Objectives     | X%    | 1.5    | X.XX
-  4. Use Cases               | X%    | 2.5    | X.XX
-  5. User Stories            | X%    | 0.5    | X.XX
-  6. UX Requirements         | X%    | 1.0    | X.XX
-  7. Business Constraints    | X%    | 2.0    | X.XX
-  8. Success Metrics & KPIs  | X%    | 1.0    | X.XX
-  ─────────────────────────────────────────────
-  Total                                        X.XX/10.0
-  ```
+Run (optional: with sa-requirements absent, skip it and the check of 0.2d, and say so)
+`bun [sa_requirements_dir]/skills/architecture-readiness/scripts/po-spec-score.js PO_CONTEXT.md --source` (optional, as
+above), where `[sa_requirements_dir]` is `[plugin_dir]/plugins/sa-requirements`. Exit 10: dispatch `sa-skills:reviewers:worksheet-judge`
+on each worksheet it names, in one message, and run it again. Show its table and the facts not stated as printed; never
+estimate a percentage.
 
 **Step 0.2c: Interview for gaps (if score < 7.5)**
 
-- Identify sections scoring below 50% (Critical Gaps) and 50–74% (Moderate Gaps)
-- Prioritize by weight: ask about HIGH-priority gaps first (Use Cases → Business Constraints → Business Objectives)
-- For each gap, ask targeted questions derived from that section's evaluation criteria in the scoring guide
-- After each answer, re-score the affected section
-- Continue until score reaches ≥7.5 or all HIGH-priority sections are ≥75%
-- If score still < 7.5 after addressing HIGH-priority sections, ask about MEDIUM-priority gaps
-- Display updated scorecard after the interview round
+- Ask for the facts the script lists as not stated, highest worth first, with the question it prints, 2–3 per message.
+  Offer no value of your own: what the user does not know becomes an Open Question
+- Append each answer, in the user's words, to `PO_CONTEXT.md` and run the script again
+- Continue until the score reaches ≥ 7.5 or the user has no more answers, and show the last table
 
 **Step 0.2d: Generate inline PO Spec and proceed**
 
-- Compile all gathered context into a structured PO Spec document
+- Compile `PO_CONTEXT.md` into a structured PO Spec document — its words, nothing added
+- Hold it to what the user said (optional, as in 0.2b): `bun [sa_requirements_dir]/skills/architecture-readiness/scripts/po-spec-grounding.js PRODUCT_OWNER_SPEC.md --source PO_CONTEXT.md`; remove, or ask about, every line it reports
 - Save as `PRODUCT_OWNER_SPEC.md` at project root (using the template from `plugins/sa-requirements/skills/architecture-readiness/templates/PO_SPEC_TEMPLATE.md`)
 - Render the distribution PDF by running `plugins/sa-requirements/skills/architecture-readiness/SKILL.md` workflow 5 — the PO Spec is stakeholder-facing, so the PDF is produced here exactly as it is in the standalone readiness flows. A failed render warns and continues; it never blocks architecture creation.
 - Display: `✅ Product Owner Specification created: PRODUCT_OWNER_SPEC.md (score: X.X/10.0)`

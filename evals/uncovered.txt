@@ -10,7 +10,7 @@ plugins/sa-records/skills/architecture-definition-record/{SKILL,ADR_GUIDE}.md �
 plugins/sa-records/skills/architecture-definition-record/workflows/catalog-mode.md — one real consumer; add a case when its text changes
 plugins/sa-records/skills/technical-debt-records/** — tdr-check.js holds every record and every status move
 plugins/sa-requirements/skills/architecture-capability-alignment/*.md — its claims are the judge's; the report is written by code
-plugins/sa-requirements/skills/architecture-readiness/*.md — interviews: a run has no user to answer; scoring and coherence are measured by coherence
+plugins/sa-requirements/skills/architecture-readiness/{CHAT_MODE,PO_SPEC_SYNC_WORKFLOW,PRODUCT_OWNER_SPEC_GUIDE,REQUIREMENTS_ELICITATION_GUIDE}.md — interviews and approvals: a run has no user to answer; what they write is held by po-spec-grounding.js and po-spec-proposals.js
 plugins/sa-visualization/** — by code; the model writes only lines the builders check
 skills/architecture-component-guardian/C4-MIGRATION-REFERENCE.md — the migration of an older layout, rare and checked by component-cli.ts
 skills/architecture-docs/{ARCHITECTURE_TYPE_SELECTION_WORKFLOW,DESIGN_DRIVER_CALCULATIONS,METRIC_CALCULATIONS,REVIEW_AUDIT_WORKFLOW,RESTRUCTURING_GUIDE,VALIDATIONS}.md — read in a full create or an audit; a full create costs over $10 a run

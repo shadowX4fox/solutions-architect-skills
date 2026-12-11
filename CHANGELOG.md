@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 10.1.0 is the first public release. Earlier versions were developed privately and their history is not published.
 
+## [11.11.0] - 2026-12-10
+
+### Fixed
+- **Evaluating a PO Spec twice gives the same result.** The score was a model's estimate over a rubric with two scales, and the coherence gate re-read everything after any edit, each time finding something else.
+  - **The score is computed** by `po-spec-score.js`: each criterion is a few facts, stated or not, and a stated one carries words that code finds in the text. What is not stated is worth 0 and is listed with what it would add and the question that gets it.
+  - **An objective, a KPI or a constraint is read as one entry** with its metric, target and timeframe. Read line by line, two goals in the template's own shape counted as eight, and a "Timeframe:" line blocked Ready for having no metric.
+  - **A missing fact blocks only when two of three independent drafts point at the same words of the use case** and the judge confirms it. The drafts are kept by the use case's text: an unchanged one is never read again and raises nothing new.
+  - **Only a firm answer blocks** a contradiction or a missing fact; a doubtful one is a warning or a question.
+  - Measured from nothing, with no kept answers: one Spanish spec scored 3.32 in eleven of twelve evaluations (3.3–3.5 before) and an English one 3.55 in three of three (3.5–3.7 before); the gate finds 18 of 19 seeded defects and blocked neither clean spec. One of the last six evaluations still blocked the Spanish one, on a rule its text leaves open.
+- **Nothing enters a PO Spec that nobody said.** Suggested defaults, `[Default]` marks, "when in doubt, include it" and the template's pre-filled requirements are gone. `po-spec-grounding.js` holds a draft to its source: a figure, a name or a rule no source carries is removed or asked.
+- **A sync showed topics, not texts.** `po-spec-proposals.js show` prints every text as it is and as it would be; `apply` writes only what was shown, word for word.
+
+### Changed
+- **The session's judge keeps each answer.** Only new or changed items go to a worksheet, a partly answered one keeps what it got, and a large one is split into sheets a sub-agent reads whole. Every check that uses the judge gains from it.
+- An evaluation never edits the spec it reads.
+
+### Added
+- Two evals: a PO Spec evaluated from scratch, and a thin ticket whose gap report must add nothing.
+
+### Upgrade notes
+- A score given before this version is not comparable with a new one: re-evaluate the spec before relying on its number.
+
 ## [11.10.5] - 2026-12-10
 
 ### Added

@@ -84,17 +84,32 @@ Rules for the proposed text:
 
 ## Step 3 — Present, and let the Product Owner decide
 
-Show the proposal table and the *No business effect* list. Ask, item by item or in one pass:
-`apply all` · `apply 1, 3` · `skip 2` · `edit 2: <text>`. A declined proposal is recorded, not
-lost (Step 5). Do not apply anything before the answer.
+Write the proposals that change a text to `.cache/sa-skills/po-spec-proposals.json` — `[{ "id": 1, "section": "§ 8 …",
+"current": "<verbatim from the spec>", "proposed": "<the new text>", "source": "…" }]`; a text to add carries `after` (the
+verbatim line it goes below) instead of `current`, and its `proposed` in the section's own format — then:
+
+```bash
+bun [plugin_dir]/skills/architecture-readiness/scripts/po-spec-proposals.js show <project_root>
+```
+
+It refuses a `current` that is not in the spec word for word, and prints every text as it is and as it would be. **Put
+those texts in your message, whole, before any question** — a summary, a table of topics or a count is not the proposal,
+and the question dialog may be all the user sees, so never ask first. With many, show them a section at a time and ask for
+each group. Add the *No business effect* list and the questions that are not a text yet (a spec-only use case).
+
+Then ask: `apply all` · `apply 1, 3` · `skip 2` · `edit 2: <text>`. An edited text is shown again. "Apply all" covers the
+texts already shown and nothing else. A declined proposal is recorded, not lost (Step 5). Nothing is applied before the
+answer.
 
 ## Step 4 — Apply
 
-For each approved row, edit the named section of the spec in place — the same structure and
-format the section already uses (the spec's own UC shape, its KPI table, its constraint list).
-Keep `<!-- SECTION: … -->` anchors, the `DOC_LANGUAGE` marker and the document language.
-Append, never overwrite, in § 4 / § 5 when a use case is added; replace the sentence, not the
-paragraph, when a number changes.
+```bash
+bun [plugin_dir]/skills/architecture-readiness/scripts/po-spec-proposals.js apply <project_root> <all | 1,3>
+```
+
+It writes the approved texts literally and refuses one that was never shown, that changed since, or a spec that moved in
+between (show again). Never edit the spec by hand in a sync. Keep `<!-- SECTION: … -->` anchors, the `DOC_LANGUAGE` marker
+and the document language in every `proposed`; replace the sentence, not the paragraph, when a number changes.
 
 Then check, by code — blocking: a finding is an edit at the line it names (the reference
 rewritten as what it means for the business), never a stamp over it:
@@ -119,8 +134,8 @@ bun [plugin_dir]/skills/architecture-readiness/scripts/po-spec-delta.js <project
 1. In the spec's Appendix, add or extend a **Sync log** table — one row per sync:
    `| Date | Spec version | Architecture version | Applied | Declined |` with the proposal
    numbers, so the next sync and the next traceability report know what the business chose.
-2. Re-score the spec (Workflow 4, `PO_SPEC_SCORING_GUIDE.md` — its step 7 restamps it: the sync's edits voided the `READINESS_CHECK` stamp) and report the score next to the
-   previous one — a sync must not lower it.
+2. Evaluate the spec (Workflow 4 — its step 7 restamps it: the sync's edits voided the `READINESS_CHECK` stamp) and report
+   the score next to the previous one — a sync must not lower it.
 3. Render the distribution PDF (Workflow 5) — every write of the spec renders it.
 4. Report:
 

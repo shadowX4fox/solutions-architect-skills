@@ -18,6 +18,8 @@ This guide provides a structured approach for Product Owners to capture business
 - Product Managers
 - Business Analysts (working with Product Owners)
 
+**About the examples:** they describe other products and show form only. No figure, regulation, persona, metric or rule of an example goes into your specification; `scripts/po-spec-grounding.js` reports what nobody said.
+
 **Output:**
 A Product Owner Specification document that feeds directly into ARCHITECTURE.md creation by the architecture team.
 

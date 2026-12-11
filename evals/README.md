@@ -33,6 +33,8 @@ Every billed run needs `--yes`, and stays on the maintainer's machine: CI runs o
 | `sa-skills/principles-repair` | deep | The same on Section 3, with its semantic review skipped or kept |
 | `sa-skills/create-components-c4-es` | deep | Flat component files, a typed index, English prose in a Spanish project |
 | `sa-records/adrs-from-context` | deep | ADRs written without their writer, or a candidate skipped |
+| `sa-requirements/po-spec-evaluate` | deep | A score the session estimated, or a spec edited by its own evaluation |
+| `sa-requirements/intake-nothing-added` | deep | A gap report that fills a thin ticket with what is usual |
 | `sa-analysis/spof-known-answer` | deep | A report that misses the failure point the documents state |
 | `measure/judge-hardset`, `measure/coherence` | measure | The judge sub-agents losing accuracy, most likely on a model change |
 
@@ -59,7 +61,8 @@ on a new main model, a Claude Code version that moves an agent's model alias, or
 
 ## Open
 
-- `measure/coherence` fails on every revision measured (2026-12-10, 11.10.4 and 11.10.5): it detects 17–18 of 19 seeded defects and blocks the clean Spanish spec, once for a contradiction and once for a missing fact. It stays strict and out of the baseline until the gate is fixed; read it with `--ab`.
+- `sa-requirements/po-spec-evaluate` gates the score and the order of the evaluation, not the coherence verdict: one run of six (2026-12-10, 11.11.0) blocked the clean Spanish spec on how the schedule assigns a doctor, which its text leaves open.
+- `measure/coherence` passes since 11.11.0 (18 of 19, no clean spec blocked, twice); one pass short of the baseline.
 
 ## How it runs
 

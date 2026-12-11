@@ -13,13 +13,16 @@
 //                and whether each metric measures each objective. Blocking: an objective no use case serves, an objective
 //                no metric measures. Warning: a use case that serves no objective (scope creep), a metric that measures
 //                none.
-//   acceptance   one Given / When / Then test per use case, written by the acceptance-test-writer subagent from the use
-//                case's own words, with the facts it would have had to invent listed apart; the judge then checks every
-//                clause against the use case, and every fact the writer lists as missing against all the use cases (one
-//                writer pass is noisy — a dismissed one becomes a question), then each confirmed one alone: a business
-//                fact, or a detail a test takes as given (a clock, a polling interval, where data lives) — a detail
-//                becomes a question too. Blocking: a use case whose test needs a confirmed missing business fact.
-//                Warning: a clause the use case does not state (the test assumes it).
+//   acceptance   three independent Given / When / Then drafts per use case, written by the acceptance-test-writer
+//                subagent from the use case's own words, each listing the facts it would have had to invent beside the
+//                words of the use case that refer to them. One draft is noisy: over 14 re-runs of one real spec, 59 of 81
+//                use cases whose text had not changed came back with another list (11.11.0). So a fact counts only when
+//                two drafts point at the same words and those words are in the use case (code); then the judge checks it
+//                against all the use cases, and alone: a business fact, or a detail a test takes as given (a clock, a
+//                polling interval, where data lives). Blocking: a use case whose test needs a confirmed missing business
+//                fact. The rest are questions. Warning: a clause of the first draft the use case does not state.
+//                The drafts and what the judge dismissed are kept per use case, by its text (`acceptance.json`): a use
+//                case nobody edited is never drafted again and raises nothing new.
 //   closure      every state a use case names and every trigger, against all the use cases. The judge asks, per state,
 //                whether the sentences naming it read its records from another system and whether a step puts an item
 //                into it (either closes it) and, per trigger, whether it can happen as they stand. Blocking: a state no use case sets, a trigger no use case produces
@@ -41,6 +44,12 @@ const { parseSpec, plain } = require(path.join(__dirname, '..', '..', '..', 'scr
 const CK = require('./po-spec-checkability.js');
 const LABELS = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'references', 'solution-labels.json'), 'utf8')).labels;
 const HI = 0.6, LO = 0.4;
+// a contradiction blocks on a confident no only: the seeded ones read 0–0.12, a case one use case leaves open 0.3–0.4 —
+// and blocked in two of three first evaluations of one clean spec (2026-12-10)
+const COLLIDE = 0.2;
+// the same for a missing fact: the seeded ones read 0.8–0.95, a debatable one 0.72 — under this it is a question, not a block
+const FIRM = 0.75;
+const DRAFTS = 3, AGREE = 2;   // acceptance drafts per use case, and how many must point at the same gap
 const TEST_WRITER = 'sa-requirements:generators:acceptance-test-writer';
 
 const Q = {
@@ -89,6 +98,10 @@ function goalOf(text) {
 /** A KPI row's numbers: the first and the last cell that start with a number. */
 function rowOf(text) {
   const cells = String(text).split(/\s+·\s+|\s*\|\s*/).map((c) => c.trim()).filter(Boolean), q = [];
+  const said = (re) => { for (const c of cells) { const m = c.match(re) && c.slice(c.indexOf(':') + 1).trim().match(new RegExp('^[<>≤≥~=\\s]*' + QTY, 'u')); if (m) return { v: num(m[1]), unit: unitOf(m[2]) }; } return null; };
+  const b = said(/^(?:current )?baseline[^:]*:|^(?:current value|l[íi]nea base|valor actual)[^:]*:/i), t = said(/^(?:target|meta|goal value)[^:]*:/i);
+  if (b && t) return { baseline: b.v, target: t.v, unit: b.unit || t.unit };
+  if (cells.some((c) => ATTR.test(c))) return null;   // a labelled entry without both figures states no pair
   for (const c of cells.slice(1)) { const m = c.match(new RegExp('^' + QTY, 'u')); if (m) q.push({ v: num(m[1]), unit: unitOf(m[2]) }); }
   return q.length >= 2 ? { baseline: q[0].v, target: q[q.length - 1].v, unit: q[0].unit || q[q.length - 1].unit } : null;
 }
@@ -110,11 +123,52 @@ function ucText(uc, lang = 'en') {
     .map((k, i) => [L[i], k]).map(([l, k]) => { const v = part(k); return v.length ? `${l}: ${v.join(' | ')}` : null; }).filter(Boolean);
   return `${uc.id} ${uc.name}. ${bits.join('. ')}`;
 }
-/** The statements of a requirement section's H3 blocks, by anchor or visible name, skipping the named ones. */
-function blockStatements(lines, sectionAnchor, { only = null, skip = [] } = {}) {
+// the attribute lines of one objective or KPI — "Metric: …", "Plazo: …" — parts of an entry, never an entry of their own
+const ATTR = /^(?:\*\*)?\s*(?:metrics?|measure|target|goal value|time ?frame|deadline|due(?: date)?|date|(?:current )?baseline|current value|definition|measurement(?: method)?|owner|responsible|source|frequency|m[ée]tricas?|medida|meta|objetivo|plazo|fecha(?: l[íi]mite)?|l[íi]nea base|baseline actual|valor actual|definici[óo]n|(?:m[ée]todo de )?medici[óo]n|responsable|due[ñn]o|fuente|frecuencia)\s*(?:\([^)]*\))?\s*(?:\*\*)?\s*:/i;
+const METRIC_ATTR = /^(?:metrics?|measure|m[ée]tricas?|medida)\b[^:]*:\s*\S/i, TARGET_ATTR = /^(?:target|goal value|meta|objetivo)\b[^:]*:\s*\S/i;
+const ENTRY_MAX = 900;
+/**
+ * The entries of a block: an objective, a KPI, a constraint — each once, with the lines that describe it (11.11.0). A
+ * heading or a bold label over attribute lines is one entry; a list item takes its nested lines and the attribute lines
+ * that follow it; a table row is one; any other bullet or paragraph is one. Read bullet by bullet, two objectives in the
+ * template's own shape counted as eight, and "Timeframe: December" blocked Ready for having no metric.
+ */
+function entriesOf(body, startLine) {
+  const nodes = [];
+  body.forEach((raw, k) => {
+    const l = raw.replace(/<!--[\s\S]*?-->/g, ''), t = l.trim(), line = startLine + k + 1;
+    const blank = k > 0 && !String(body[k - 1]).trim();
+    if (/^#{4,6}\s/.test(t)) { nodes.push({ kind: 'label', text: plain(t.replace(/^#+\s+/, '')), line }); return; }
+    if (/^\*\*[^*]+\*\*:?$/.test(t) && !ATTR.test(t)) { nodes.push({ kind: 'label', text: plain(t).replace(/:$/, ''), line }); return; }
+    const [st] = CK.statementsOf(t.startsWith('|') ? [raw, body[k + 1] || ''] : [raw], startLine + k);
+    if (!st || st.line !== line || /^[^:]{2,40}:\s*[<>~≤≥]?\[[^\]]*\]%?$/.test(st.text)) return;   // a separator row, or an attribute still holding the template's placeholder
+    const bullet = /^(?:[-*+]|\d+[.)])\s+/.test(t);
+    nodes.push({ kind: t.startsWith('|') ? 'row' : bullet ? 'item' : 'para', text: st.text, line, indent: l.match(/^\s*/)[0].replace(/\t/g, '    ').length, attr: ATTR.test(st.text), follows: !blank });
+  });
+  const out = []; let label = null, scope = [];
+  const entry = (title, rest) => { const parts = [title, ...rest.filter((n) => n.attr), ...rest.filter((n) => !n.attr)], said = parts.map((n) => n.text);
+    out.push({ text: said.join(' · ').slice(0, ENTRY_MAX), line: title.line, title: title.text, measured: said.some((x) => METRIC_ATTR.test(x)) && said.some((x) => TARGET_ATTR.test(x)) }); };
+  const close = () => {
+    const top = scope.length ? Math.min(...scope.map((n) => n.indent)) : 0;
+    if (label && scope.some((n) => n.attr && n.indent === top)) { entry(label, scope); return; }
+    for (let i = 0; i < scope.length;) {
+      const head = scope[i]; let j = i + 1;
+      if (head.kind !== 'row') while (j < scope.length && scope[j].kind !== 'row' && (scope[j].indent > head.indent || scope[j].attr || (scope[j].kind === 'para' && scope[j].follows))) j++;
+      const rest = scope.slice(i + 1, j);
+      if (rest.length && /:$/.test(head.text) && !rest.some((n) => n.attr)) rest.forEach((n) => entry(n, []));   // "Must achieve:" over its bullets
+      else entry(head, rest);
+      i = j;
+    }
+  };
+  for (const n of nodes) { if (n.kind === 'label') { close(); label = n; scope = []; } else scope.push(n); }
+  close();
+  return out;
+}
+/** The entries of a requirement section's H3 blocks, by anchor or visible name, skipping the named ones. */
+function blockStatements(lines, sectionAnchor, { only = null, skip = [], read = entriesOf } = {}) {
   const sec = CK.SECTIONS.find((s) => s.anchor === sectionAnchor); const r = sec && CK.sectionLines(lines, sec); if (!r) return [];
   const body = lines.slice(r.start + 1, r.end), out = []; let cur = null, buf = [], bufStart = r.start + 1;
-  const flush = () => { const keep = only ? only.test(cur || '') : !skip.some((re) => re.test(cur || '')); if (keep) out.push(...CK.statementsOf(buf, bufStart)); };
+  const flush = () => { const keep = only ? only.test(cur || '') : !skip.some((re) => re.test(cur || '')); if (keep) out.push(...read(buf, bufStart)); };
   body.forEach((l, k) => { if (/^###\s/.test(l)) { flush(); cur = l; buf = []; bufStart = r.start + 1 + k + 1; } else buf.push(l); });
   flush();
   return out;
@@ -160,10 +214,53 @@ function extract(text) {
 }
 
 // ---- the acceptance tests: a request for the writer, its answer verified clause by clause ------------------------------
-const fingerprintOf = (ucs) => crypto.createHash('sha256').update(JSON.stringify(ucs.map((u) => u.text))).digest('hex').slice(0, 16);
+const hash = (v) => crypto.createHash('sha256').update(JSON.stringify(v)).digest('hex').slice(0, 16);
+const norm = (x) => String(x).toLowerCase().replace(/[^\p{L}\p{N}%]+/gu, ' ').trim();
 function testRequest(ucs, outPath, fp) {
-  return [`# Acceptance test request`, '', `Write one Given / When / Then test per use case below, from its own words only. List under \`missing\` only the facts a use case refers to but leaves undefined; edge cases it never mentions go under \`questions\`. Write the answer to \`${outPath}\` as JSON with \`"fingerprint": "${fp}"\` — see your instructions for the shape.`, '',
+  return [`# Acceptance test request`, '', `Write one Given / When / Then test per use case below, from its own words only. List under \`missing\` only the facts a use case refers to but leaves undefined, each with the words of the use case that refer to it; edge cases it never mentions go under \`questions\`. Write the answer to \`${outPath}\` as JSON with \`"fingerprint": "${fp}"\` — see your instructions for the shape.`, '',
     `${ucs.length} use case(s).`, '', ...ucs.flatMap((u) => [`### ${u.id}`, '', u.text, ''])].join('\n');
+}
+/**
+ * The drafts on disk, per use case text: files whatever a writer left, and asks for what is still missing — one request
+ * per draft, so the three are independent. A request still open is named again, never written twice.
+ */
+function acceptanceStore(dir) {
+  const file = path.join(dir, 'acceptance.json'); let st; try { st = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { st = {}; }
+  const store = { drafts: st.drafts || {}, dismissed: st.dismissed || {}, issued: st.issued || {} }, notes = [];
+  const save = () => { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(file, JSON.stringify(store)); };
+  for (const [fp, req] of Object.entries(store.issued)) {
+    const f = path.join(dir, req.out); if (req.done || !fs.existsSync(f)) continue;
+    let t; try { t = JSON.parse(fs.readFileSync(f, 'utf8')); } catch { notes.push(`${req.out} does not parse — requested again`); req.done = true; continue; }
+    if (t.fingerprint !== fp) { notes.push(`${req.out} was written for other use cases — requested again`); req.done = true; continue; }
+    for (const [id, key] of Object.entries(req.keys)) if (t.tests && t.tests[id]) (store.drafts[key] = store.drafts[key] || [])[req.draft] = t.tests[id];
+    req.done = true;
+  }
+  const request = (ucs) => {
+    const open = [];
+    for (let d = 0; d < DRAFTS; d++) {
+      let need = ucs.filter((u) => !(store.drafts[hash(u.text)] || [])[d]);
+      for (const req of Object.values(store.issued)) if (!req.done && req.draft === d && need.some((u) => Object.values(req.keys).includes(hash(u.text))) && fs.existsSync(path.join(dir, req.in))) { open.push(path.join(dir, req.in)); need = need.filter((u) => !Object.values(req.keys).includes(hash(u.text))); }
+      if (!need.length) continue;
+      let fp = hash([d, ...need.map((u) => u.text)]); if (store.issued[fp]) fp = hash([fp, Object.keys(store.issued).length]);
+      const name = `acceptance-${fp.slice(0, 8)}`, req = { draft: d, in: `${name}.request.md`, out: `${name}.tests.json`, keys: Object.fromEntries(need.map((u) => [u.id, hash(u.text)])) };
+      store.issued[fp] = req; fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(path.join(dir, req.in), testRequest(need, path.join(dir, req.out), fp)); open.push(path.join(dir, req.in));
+    }
+    save(); return [...new Set(open)];
+  };
+  return { store, notes, request, save };
+}
+/** The gaps two drafts agree on: facts whose quoted words are in the use case and overlap. The rest are questions. */
+function agreedGaps(u, drafts) {
+  const text = ` ${norm(u.text)} `, groups = [], loose = [];
+  drafts.forEach((t, d) => (t.missing || []).forEach((m) => {
+    const fact = String((m && m.fact) || (typeof m === 'string' ? m : '')).trim(), words = norm((m && m.words) || ''); if (!fact) return;
+    const at = words ? text.indexOf(` ${words} `) : -1; if (at < 0) { loose.push(fact); return; }
+    const span = [at + 1, at + 1 + words.length];
+    const g = groups.find((x) => { const cut = Math.min(x.span[1], span[1]) - Math.max(x.span[0], span[0]); return cut > 0 && cut >= 0.5 * Math.min(x.span[1] - x.span[0], span[1] - span[0]); });
+    if (g) g.drafts.add(d); else groups.push({ fact, span, drafts: new Set([d]) });
+  }));
+  groups.sort((a, b) => a.span[0] - b.span[0]);
+  return { agreed: groups.filter((g) => g.drafts.size >= AGREE).map((g) => g.fact), loose: [...groups.filter((g) => g.drafts.size < AGREE).map((g) => g.fact), ...loose] };
 }
 
 // ---- stage 2 + 3 ------------------------------------------------------------------------------------------------------
@@ -177,7 +274,7 @@ async function check(specPath, opts = {}) {
   const ask = async (spec, items) => {
     if (!items.length || !J) return {};
     try { const res = await J.judge(spec, items, { engine, root, answers: opts.answers, cache: opts.cache, fetch: opts.fetch, apiKey: opts.apiKey });
-      if (res.pending) pending.push({ kind: 'worksheet', path: res.pending, dispatch: res.dispatch || J.WORKSHEET_JUDGE || 'the worksheet-judge subagent' });
+      for (const f of res.pendingFiles || (res.pending ? [res.pending] : [])) pending.push({ kind: 'worksheet', path: f, dispatch: res.dispatch || J.WORKSHEET_JUDGE || 'the worksheet-judge subagent' });
       return res.answers || {};
     } catch (e) { if (e.name !== 'JudgeError') throw e; notes.push(e.message); return {}; }
   };
@@ -202,7 +299,7 @@ async function check(specPath, opts = {}) {
   const measured = (o) => ex.metrics.map((m) => ({ m: m.id, p: p(ma[`M-${o.id}-${m.id}`]) }));
   const trace = ex.objectives.map((o) => {
     const s = served(o), m = measured(o), sOpen = s.filter((x) => x.p == null).length, mOpen = m.filter((x) => x.p == null).length;
-    const by = s.filter((x) => x.p != null && x.p >= HI).map((x) => x.uc), mby = m.filter((x) => x.p != null && x.p >= HI).map((x) => x.m);
+    const by = s.filter((x) => x.p != null && x.p >= HI).map((x) => x.uc), mby = [...(o.measured ? ['its own metric and target'] : []), ...m.filter((x) => x.p != null && x.p >= HI).map((x) => x.m)];
     if (!by.length && !sOpen && ex.useCases.length) findings.push({ eval: 'trace', blocking: true, test: 'objective-unserved', where: `${o.id} (line ${o.line})`, text: `no use case delivers "${o.text.slice(0, 140)}"`, ask: 'Which use case delivers this objective? Add it, or move the objective to Aspirations.' });
     if (!mby.length && !mOpen) findings.push({ eval: 'trace', blocking: true, test: 'objective-unmeasured', where: `${o.id} (line ${o.line})`, text: `no metric measures "${o.text.slice(0, 140)}"`, ask: 'Which number shows this objective is being reached — its baseline and its target?' });
     if (sOpen || mOpen) undecided.push({ eval: 'trace', what: o.id, open: sOpen + mOpen });
@@ -214,41 +311,38 @@ async function check(specPath, opts = {}) {
   }
 
   // acceptance tests
-  const fp = fingerprintOf(ex.useCases), testsPath = path.join(dir, 'acceptance-tests.json'), reqPath = path.join(dir, 'acceptance-request.md');
-  let tests = null;
-  if (fs.existsSync(testsPath)) { try { const t = JSON.parse(fs.readFileSync(testsPath, 'utf8')); if (t.fingerprint === fp) tests = t.tests || {}; else notes.push('acceptance tests on disk were written for other use cases — requested again'); } catch { notes.push('acceptance tests on disk do not parse — requested again'); } }
-  const acceptance = [];
-  if (ex.useCases.length && !tests) {
-    fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(reqPath, testRequest(ex.useCases, testsPath, fp));
-    pending.push({ kind: 'tests', path: reqPath, dispatch: TEST_WRITER });
-    undecided.push({ eval: 'acceptance', what: 'every use case', open: ex.useCases.length });
-  } else if (tests) {
-    const clauses = ex.useCases.flatMap((u) => { const t = tests[u.id] || {}; return ['given', 'when', 'then'].flatMap((k) => (t[k] || []).map((c, i) => ({ id: `C-${u.id}-${k}${i + 1}`, uc: u.id, clause: String(c), state: { clause: String(c), use_case: u.judgeText } }))); });
+  const acc = acceptanceStore(opts.testsDir || dir); notes.push(...acc.notes);
+  const requests = ex.useCases.length ? acc.request(ex.useCases) : [], acceptance = [];
+  for (const r of requests) pending.push({ kind: 'tests', path: r, dispatch: TEST_WRITER });
+  const draftsOf = (u) => acc.store.drafts[hash(u.text)] || [], ready = ex.useCases.filter((u) => { const d = draftsOf(u); return Array.from({ length: DRAFTS }, (_, i) => d[i]).every(Boolean); });
+  for (const u of ex.useCases) if (!ready.includes(u)) undecided.push({ eval: 'acceptance', what: u.id, open: 1 });
+  if (ready.length) {
+    const clauses = ready.flatMap((u) => { const t = draftsOf(u)[0]; return ['given', 'when', 'then'].flatMap((k) => (t[k] || []).map((c, i) => ({ id: `C-${u.id}-${k}${i + 1}`, uc: u.id, clause: String(c), state: { clause: String(c), use_case: u.judgeText } }))); });
     // a clause the use case states word for word is code's, never a question
-    const norm = (x) => x.toLowerCase().replace(/[^\p{L}\p{N}%]+/gu, ' ').trim();
     const verbatim = new Set(clauses.filter((c) => { const n = norm(c.clause); return n.length > 0 && norm(ex.useCases.find((u) => u.id === c.uc).text).includes(n); }).map((c) => c.id));
     const ca = { ...(await ask(Q.clause, clauses.filter((c) => !verbatim.has(c.id)).map(({ id, state }) => ({ id, state })))), ...Object.fromEntries([...verbatim].map((id) => [id, { p: 1, by: 'code' }])) };
-    // a fact the writer lists as missing blocks only when the judge confirms no use case gives it — one writer pass is noisy
-    const all = ex.useCases.map((u) => u.judgeText).join('\n');
-    const gaps = ex.useCases.flatMap((u) => ((tests[u.id] || {}).missing || []).map(String).filter(Boolean).map((m, i) => ({ id: `G-${u.id}-${i + 1}`, state: { missing: m, use_case: u.judgeText, use_cases: all } })));
-    const ma1 = await ask(Q.missing, gaps);
-    // a confirmed gap is then asked alone whether it is a business fact; a detail goes to the questions
-    const ka = await ask(Q.kind, gaps.filter((g) => p(ma1[g.id]) >= HI).map((g) => ({ id: g.id, state: { missing: g.state.missing } })));
-    const ma2 = Object.fromEntries(gaps.map((g) => { const x = p(ma1[g.id]); return [g.id, x == null ? undefined : x < HI ? ma1[g.id] : ka[g.id] == null ? undefined : { p: Math.min(x, p(ka[g.id])) }]; }).filter(([, a]) => a));
-    for (const u of ex.useCases) {
-      const t = tests[u.id];
-      if (!t) { undecided.push({ eval: 'acceptance', what: u.id, open: 1 }); continue; }
-      const mine = clauses.filter((c) => c.uc === u.id), open = mine.filter((c) => ca[c.id] == null).length;
+    // a gap two drafts agree on blocks only when the judge confirms no use case gives it, and that it is a business fact;
+    // one it dismissed stays dismissed while its use case reads the same — another use case's edit never reopens it
+    const all = ex.useCases.map((u) => u.judgeText).join('\n'), found = new Map(ready.map((u) => [u.id, agreedGaps(u, draftsOf(u))]));
+    const settled = (u, m) => (acc.store.dismissed[hash(u.text)] || []).includes(norm(m));
+    const gaps = ready.flatMap((u) => found.get(u.id).agreed.map((m, i) => ({ id: `G-${u.id}-${i + 1}`, u, m, state: { missing: m, use_case: u.judgeText, use_cases: all } })).filter((g) => !settled(u, g.m)));
+    const ma1 = await ask(Q.missing, gaps.map(({ id, state }) => ({ id, state })));
+    const ka = await ask(Q.kind, gaps.filter((g) => p(ma1[g.id]) >= FIRM).map((g) => ({ id: g.id, state: { missing: g.m } })));
+    const verdict = (g) => { const x = p(ma1[g.id]); return x == null ? null : x < FIRM ? x : ka[g.id] == null ? null : Math.min(x, p(ka[g.id])); };
+    for (const g of gaps) { const x = verdict(g); if (x != null && x < FIRM) (acc.store.dismissed[hash(g.u.text)] = acc.store.dismissed[hash(g.u.text)] || []).push(norm(g.m)); }
+    acc.save();
+    for (const u of ready) {
+      const t = draftsOf(u)[0], mine = clauses.filter((c) => c.uc === u.id), own = gaps.filter((g) => g.u === u);
+      const open = mine.filter((c) => ca[c.id] == null).length + own.filter((g) => verdict(g) == null).length;
       const invented = mine.filter((c) => { const x = p(ca[c.id]); return x != null && x <= LO; }).map((c) => c.clause);
-      const claimed = (t.missing || []).map(String).filter(Boolean), mOpen = claimed.filter((_, i) => ma2[`G-${u.id}-${i + 1}`] == null).length;
-      const missing = claimed.filter((_, i) => { const x = p(ma2[`G-${u.id}-${i + 1}`]); return x != null && x >= HI; });
-      const questions = [...(t.questions || []).map(String).filter(Boolean), ...claimed.filter((_, i) => { const x = p(ma2[`G-${u.id}-${i + 1}`]); return x != null && x < HI; })];
-      if (questions.length) findings.push({ eval: 'acceptance', blocking: false, test: 'open-questions', where: u.id, text: `${u.id} ${u.name} is silent on: ${questions.join('; ')}`, ask: 'Worth asking the Product Owner; not a blocker.' });
+      const missing = own.filter((g) => verdict(g) >= FIRM && verdict(g) != null).map((g) => g.m);
+      const questions = [...found.get(u.id).agreed.filter((m) => settled(u, m)), ...(t.questions || []).map(String).filter(Boolean), ...found.get(u.id).loose];
+      if (questions.length) findings.push({ eval: 'acceptance', blocking: false, test: 'open-questions', where: u.id, text: `${u.id} ${u.name} is silent on: ${questions.slice(0, 6).join('; ')}${questions.length > 6 ? `; and ${questions.length - 6} more` : ''}`, ask: 'Worth asking the Product Owner; not a blocker.' });
       if (missing.length) findings.push({ eval: 'acceptance', blocking: true, test: 'untestable', where: u.id, text: `${u.id} ${u.name} cannot be tested as written — ${missing.map((m) => `missing: ${m}`).join('; ')}`, ask: 'State each missing fact in the use case — its number, its rule, its result.' });
       // a clause the judge cannot find in the use case is the writer's assumption — often harmless setup — so it warns
       if (invented.length) findings.push({ eval: 'acceptance', blocking: false, test: 'test-assumes', where: u.id, text: `${u.id} ${u.name}: the test assumes ${invented.map((c) => `"${c}"`).join('; ')}`, ask: 'Confirm each assumption, or state it in the use case.' });
-      if (open + mOpen) undecided.push({ eval: 'acceptance', what: u.id, open: open + mOpen });
-      acceptance.push({ use_case: u.id, given: t.given || [], when: t.when || [], then: t.then || [], missing, invented, questions, open: open + mOpen });
+      if (open) undecided.push({ eval: 'acceptance', what: u.id, open });
+      acceptance.push({ use_case: u.id, given: t.given || [], when: t.when || [], then: t.then || [], missing, invented, questions, open });
     }
   }
 
@@ -291,7 +385,7 @@ async function check(specPath, opts = {}) {
   for (const k of pairs) {
     const x = p(ka[k.id]);
     if (x == null) { undecided.push({ eval: 'conflict', what: k.where, open: 1 }); continue; }
-    if (x <= LO) findings.push({ eval: 'conflict', blocking: true, test: 'contradiction', where: k.where, text: `${k.what} cannot both hold as written`, ask: 'Which one wins? Change the other, or narrow both so they no longer collide.' });
+    if (x <= COLLIDE) findings.push({ eval: 'conflict', blocking: true, test: 'contradiction', where: k.where, text: `${k.what} cannot both hold as written`, ask: 'Which one wins? Change the other, or narrow both so they no longer collide.' });
     else if (x < HI) findings.push({ eval: 'conflict', blocking: false, test: 'possible-contradiction', where: k.where, text: `${k.what} may collide`, ask: 'Confirm both can hold, or say which one wins.' });
     if (x < HI) conflicts.push({ where: k.where, p: x });
   }
@@ -351,7 +445,7 @@ function render(r) {
   return out.join('\n');
 }
 
-module.exports = { check, extract, render, statesOf, goalOf, rowOf, limitOf, Q, LABELS, TEST_WRITER, fingerprintOf };
+module.exports = { check, extract, render, entriesOf, agreedGaps, statesOf, goalOf, rowOf, limitOf, Q, LABELS, TEST_WRITER, DRAFTS, hash };
 
 if (require.main === module) {
   const args = process.argv.slice(2), opt = (f) => { const i = args.indexOf(f); return i >= 0 ? args[i + 1] : undefined; };

@@ -13,7 +13,10 @@
 //               once per worksheet rather than answering it in its own context (8.133.0): Haiku 5.5 answered the
 //               judge's hard set (scripts/judge-hardset/) 65 of 66 against Jev's and Clef's 63, with no wrong answer
 //               at a confidence any site acts on.
-//               No network, no key, no cost apart from the session's own.
+//               No network, no key, no cost apart from the session's own. Answers are kept per item (11.11.0,
+//               `<spec>.agent.json`): an unchanged item is never asked twice, so a re-run after an edit asks what the
+//               edit touched and nothing else moves; over one Read's size the items are dealt into several worksheets
+//               (`pending` names them joined by " and ", `pendingFiles` lists them).
 //   typesafe  — Jev over the TypeSafe System One API. Opt-in: the key lives outside the repository
 //               (TYPESAFE_API_KEY), the items leave the machine, and the answer is not deterministic
 //               between runs, so every answer is cached by content and a re-run over the same
@@ -147,7 +150,9 @@ function normalize(spec, raw, by) {
   if (spec.type === 'noul') {
     const v = typeof raw === 'number' ? raw : typeof raw === 'object' ? (raw.noul ?? raw.p ?? raw.value ?? raw.probability) : /^(s[ií]|yes|true|1)$/i.test(String(raw).trim()) ? 1 : /^(no|false|0)$/i.test(String(raw).trim()) ? 0 : NaN;
     if (typeof v !== 'number' || Number.isNaN(v)) throw new JudgeError(`noul answer is not a number: ${JSON.stringify(raw)}`, 'answer');
-    a.p = v > 1 ? v / 100 : v; return a;
+    a.p = v > 1 ? v / 100 : v;
+    if (typeof raw === 'object' && typeof raw.quote === 'string') a.quote = raw.quote;
+    return a;
   }
   if (spec.type === 'choice') {
     if (typeof raw === 'string') { a.choice = raw; return a; }
@@ -182,12 +187,38 @@ function renderState(state) {
   return '```json\n' + JSON.stringify(state, null, 1) + '\n```';
 }
 function answerFormat(spec) {
+  // `evidence: true` on a noul spec: a yes carries the words that show it, and the caller checks them against the state
+  if (spec.type === 'noul' && spec.evidence) return 'Answer every id with the probability that the answer is yes and, when it is 0.5 or more, the words of the item that show it, copied exactly, 3 to 25 words from one line: `"<id>": {"p": 0.9, "quote": "<the words>"}`. A no needs no quote: `"<id>": {"p": 0.1}`. The quote is checked against the text: one that is not there word for word voids the answer.';
   if (spec.type === 'noul') return 'Answer every id with `1` (yes) or `0` (no), or a probability between them: `"<id>": 1`.';
   if (spec.type === 'choice') return 'Answer every id with the key of the chosen option — `"<id>": "<option>"` — or, when you are not sure, with your confidence too: `"<id>": {"choice": "<option>", "confidence": 0.6}`. A bare key counts as confident.';
   return 'Answer every id with the level number (0 is the first level) — `"<id>": 0` — or `"<id>": {"score": 0, "confidence": 0.6}` when you are not sure. A bare number counts as confident.';
 }
-function runAgent(spec, items, opts) {
-  const file = worksheetPath(spec, opts), hash = itemsHash(spec, items), out = answersPath(spec, opts);
+/**
+ * A worksheet is one Read for the subagent that answers it (11.11.0). Over SHEET.bytes or SHEET.items the items are dealt
+ * into several, each named by its own fingerprint, and a long text several items of a sheet share is printed once and
+ * referred to: measured on 596 pairs, one 1.8 MB worksheet came back with 28 answers. Under the limit nothing changes.
+ */
+const SHEET = { bytes: 34000, items: 60, shared: 200 };
+const longStrings = (state) => (state && typeof state === 'object' ? Object.values(state).filter((v) => typeof v === 'string' && v.length >= SHEET.shared) : []);
+const renderItem = (it, state) => [`### ${it.id}`, '',
+  it.options ? 'Options: ' + Object.entries(it.options).map(([k, v]) => `\`${k}\`${v ? ` — ${typeof v === 'string' ? v : stable(v)}` : ''}`).join(' · ') + '\n' : '', renderState(state), ''].join('\n');
+function dealItems(items, opts) {
+  const max = { ...SHEET, ...(opts.sheet || {}) }, whole = items.map((it) => renderItem(it, it.state));
+  if (items.length <= max.items && whole.reduce((n, t) => n + Buffer.byteLength(t), 0) <= max.bytes) return [{ items, texts: [] }];
+  const count = new Map(); for (const it of items) for (const t of longStrings(it.state)) count.set(t, (count.get(t) || 0) + 1);
+  const parts = []; let cur = null;
+  for (const [i, it] of items.entries()) {
+    const shared = longStrings(it.state).filter((t) => count.get(t) > 1);
+    const own = Buffer.byteLength(whole[i]) - shared.reduce((n, t) => n + Buffer.byteLength(t), 0);
+    const cost = () => own + shared.filter((t) => !cur.seen.has(t)).reduce((n, t) => n + Buffer.byteLength(t), 0);
+    if (!cur || cur.items.length >= max.items || (cur.items.length && cur.size + cost() > max.bytes)) { cur = { items: [], seen: new Set(), size: 0 }; parts.push(cur); }
+    cur.size += cost(); shared.forEach((t) => cur.seen.add(t)); cur.items.push(it);
+  }
+  return parts.map((p) => { const n = new Map(); for (const it of p.items) for (const t of longStrings(it.state)) n.set(t, (n.get(t) || 0) + 1); return { items: p.items, texts: [...n].filter(([, k]) => k > 1).map(([t]) => t) }; });
+}
+function writeSheet(spec, part, file, out) {
+  const hash = itemsHash(spec, part.items), name = new Map(part.texts.map((t, i) => [t, `T${i + 1}`]));
+  const refer = (state) => (part.texts.length && state && typeof state === 'object' ? Object.fromEntries(Object.entries(state).map(([k, v]) => [k, name.has(v) ? `(text ${name.get(v)})` : v])) : state);
   const crit = spec.type === 'noul' ? (spec.criteria ? [`- **Yes** means: ${spec.criteria.true}`, `- **No** means: ${spec.criteria.false}`] : [])
     : spec.type === 'choice' ? (spec.criteria ? Object.entries(spec.criteria).map(([k, v]) => `- \`${k}\`${v ? ` — ${typeof v === 'string' ? v : stable(v)}` : ''}`) : ['(each item lists its own options)'])
     : spec.criteria.map((l, i) => `- \`${i}\` — ${typeof l === 'string' ? l : stable(l)}`);
@@ -198,16 +229,89 @@ function runAgent(spec, items, opts) {
     ...crit, '',
     answerFormat(spec), 'Judge only. Correct nothing here: this decides what gets looked at.', '',
     `Write the answers to \`${out}\` as JSON: \`{"worksheet": "${hash}", "answers": {"<id>": …}}\` — the fingerprint ties them to this worksheet; answers written for another one are refused.`, '',
-    `${items.length} items.`, '', '---', '',
-    ...items.map((it) => [
-      `### ${it.id}`,
-      it.options ? 'Options: ' + Object.entries(it.options).map(([k, v]) => `\`${k}\`${v ? ` (${typeof v === 'string' ? v : stable(v)})` : ''}`).join(' · ') : '',
-      '', renderState(it.state), '',
-    ].join('\n')),
+    `${part.items.length} items.`, '',
+    ...(part.texts.length ? ['## Texts the items refer to', '', 'An item that says `(text T1)` means the whole text printed here under T1.', '', ...part.texts.flatMap((t, i) => [`#### T${i + 1}`, '', '```md', t, '```', ''])] : []),
+    '---', '',
+    ...part.items.map((it) => renderItem(it, refer(it.state))),
   ].join('\n');
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, body);
-  return { engine: 'agent', pending: file, answersFile: out, worksheet: hash, answers: {}, dispatch: WORKSHEET_JUDGE };
+  return hash;
+}
+function runAgent(spec, items, opts, store) {
+  const parts = dealItems(items, opts), sheets = parts.map((part) => {
+    const id = itemsHash(spec, part.items), open = store && store.issued[id];   // a sheet still open keeps its name: a subagent may be answering it
+    const tag = parts.length > 1 || (open && open.file !== `${spec.id}.answers.json`) ? `.${id.slice(0, 8)}` : '', file = path.join(cacheDirOf(opts), `${spec.id}${tag}.worksheet.md`), out = path.join(cacheDirOf(opts), `${spec.id}${tag}.answers.json`);
+    const hash = writeSheet(spec, part, file, out);
+    if (store) store.issued[hash] = { file: path.basename(out), keys: Object.fromEntries(part.items.map((it) => [it.id, agentKey(spec, it, opts)])) };
+    return { file, out, hash };
+  });
+  if (store) saveStore(spec, opts, store);
+  return { engine: 'agent', pending: sheets.map((x) => x.file).join(' and '), pendingFiles: sheets.map((x) => x.file), answersFile: sheets[0].out, worksheet: sheets[0].hash, answers: {}, dispatch: WORKSHEET_JUDGE };
+}
+/**
+ * The session's answers, kept per item (11.11.0): the same question on the same text is asked once, as runSystemOne does
+ * for the API judges. A worksheet then carries only the items nobody has answered, so an edit re-asks what it touched, and
+ * a partly answered worksheet keeps what it got. `issued` remembers what each worksheet asked, so answers that arrive
+ * after the items changed still count for the ones that did not. An answers file on disk wins over the store.
+ */
+const agentKey = (spec, item, opts) => cacheKey('agent', spec, item, opts.shared);
+const storePath = (spec, opts) => path.join(cacheDirOf(opts), `${spec.id}.agent.json`);
+const loadStore = (spec, opts) => { const s = loadCache(storePath(spec, opts)); return { answers: s.answers || {}, issued: s.issued || {} }; };
+const saveStore = (spec, opts, store) => saveCache(storePath(spec, opts), store);
+/** Files what one answers document says under the items its worksheet asked; true when that worksheet is one of ours. */
+function fileAnswers(spec, store, raw) {
+  const sheet = raw && raw.worksheet && raw.answers && store.issued[raw.worksheet]; if (!sheet) return false;
+  for (const [id, key] of Object.entries(sheet.keys)) if (id in raw.answers) { try { normalize(spec, raw.answers[id], 'agent'); } catch { continue; } store.answers[key] = raw.answers[id]; }
+  sheet.answered = true; return true;
+}
+function harvest(spec, opts, store) {
+  const dir = cacheDirOf(opts), plainName = path.basename(answersPath(spec, opts)); let changed = false;
+  for (const file of new Set(Object.values(store.issued).map((x) => x.file))) {
+    const f = path.join(dir, file); if (!fs.existsSync(f)) continue;
+    let raw; try { raw = JSON.parse(fs.readFileSync(f, 'utf8')); } catch { continue; }
+    if (!fileAnswers(spec, store, raw)) continue;
+    changed = true;
+    if (file !== plainName) { fs.rmSync(f, { force: true }); fs.rmSync(f.replace(/\.answers\.json$/, '.worksheet.md'), { force: true }); }   // the plain-named pair stays where callers expect it
+  }
+  // a worksheet whose every item has an answer by now — here or through a later worksheet — is done
+  for (const [hash, sheet] of Object.entries(store.issued)) if (sheet.file !== plainName && Object.values(sheet.keys).every((k) => k in store.answers)) {
+    for (const x of [sheet.file, sheet.file.replace(/\.answers\.json$/, '.worksheet.md')]) fs.rmSync(path.join(dir, x), { force: true });
+    delete store.issued[hash]; changed = true;
+  }
+  if (changed) saveStore(spec, opts, store);
+}
+const fromStore = (spec, items, opts, store) => {
+  const map = {}; for (const it of items) { const k = agentKey(spec, it, opts); if (k in store.answers) map[it.id] = store.answers[k]; }
+  return Object.keys(map).length ? applyAnswers(spec, items, { answers: map }) : { engine: 'agent', answers: {}, unanswered: items.map((it) => it.id) };
+};
+/** Answers the caller hands over: for exactly these items, or for a worksheet that asked only the ones still open. */
+function applyGiven(spec, items, opts, file) {
+  const raw = typeof file === 'string' ? JSON.parse(fs.readFileSync(file, 'utf8')) : file;
+  if (opts.cache !== false && raw && raw.worksheet && raw.worksheet !== itemsHash(spec, items)) {
+    const store = loadStore(spec, opts);
+    if (fileAnswers(spec, store, raw)) { const got = fromStore(spec, items, opts, store); if (!got.unanswered.length) { saveStore(spec, opts, store); return got; } }
+  }
+  return applyAnswers(spec, items, raw);
+}
+/** The agent engine over a store: what is answered is answered, the rest goes to a worksheet. */
+function judgeAgent(spec, items, opts) {
+  if (opts.cache === false) return answersOnDisk(spec, items, opts) || runAgent(spec, items, opts);
+  const store = loadStore(spec, opts); harvest(spec, opts, store);
+  const whole = answersOnDisk(spec, items, opts);
+  if (whole) {
+    const raw = JSON.parse(fs.readFileSync(answersPath(spec, opts), 'utf8')), map = raw.answers ?? raw;
+    for (const it of items) if (whole.answers[it.id]) store.answers[agentKey(spec, it, opts)] = map[it.id];
+    saveStore(spec, opts, store);
+    if (!whole.unanswered.length) return whole;
+  }
+  const got = fromStore(spec, items, opts, store);
+  if (!got.unanswered.length) return got;
+  const rest = items.filter((it) => got.unanswered.includes(it.id)), hash = itemsHash(spec, rest);
+  // a worksheet answered without some of its items is asked once more for those; left out again, they stay unanswered
+  const again = store.issued[hash]; if (again && again.answered) return got;
+  const res = runAgent(spec, rest, opts, store);
+  return { ...res, answers: got.answers, unanswered: got.unanswered };
 }
 /**
  * The agent loop closes on a re-run without the caller's help (8.118.5): answers the session wrote beside the worksheet,
@@ -351,10 +455,10 @@ async function judge(spec, items, opts = {}) {
   if (opts.answers === true) {   // read the answers the session wrote beside the worksheet, or write the worksheet when there are none yet
     const f = answersPath(spec, opts);
     if (!fs.existsSync(f)) return runAgent(spec, items, opts);
-    return applyAnswers(spec, items, f);
+    return applyGiven(spec, items, opts, f);
   }
-  if (opts.answers) return applyAnswers(spec, items, opts.answers);
-  if (engine === 'agent') return answersOnDisk(spec, items, opts) || runAgent(spec, items, opts);
+  if (opts.answers) return applyGiven(spec, items, opts, opts.answers);
+  if (engine === 'agent') return judgeAgent(spec, items, opts);
   return runSystemOne(engine, spec, items, opts);
 }
 

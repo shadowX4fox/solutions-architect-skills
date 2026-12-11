@@ -258,9 +258,11 @@ describe("agent engine — the loop closes on a re-run without an answers option
     expect(second.answers.a).toMatchObject({ p: 1, by: "agent" });
     expect(second.answers.b).toMatchObject({ p: 0, by: "agent" });
     const changed = await judge(spec, [...its, { id: "c", state: "New." }], { engine: "agent", root: dir });
-    expect(changed.pending).toContain("rerun.worksheet.md");                 // stale answers are not applied, never thrown
+    expect(changed.pending).toContain("rerun.worksheet.md");
+    expect(changed.answers.a).toMatchObject({ p: 1 });                         // an unchanged item keeps its answer (11.11.0)
+    expect(fs.readFileSync(changed.pending, "utf8")).not.toContain("### a\n"); expect(fs.readFileSync(changed.pending, "utf8")).toContain("### c\n");
     fs.writeFileSync(first.answersFile, JSON.stringify({ answers: { a: 1, b: 0 } }));
-    expect((await judge(spec, its, { engine: "agent", root: dir })).pending).toBeDefined();   // no fingerprint, no implicit apply
+    expect((await judge(spec, [{ id: "d", state: "Other." }], { engine: "agent", root: dir })).pending).toBeDefined();   // no fingerprint, no implicit apply
     fs.rmSync(dir, { recursive: true, force: true });
   });
 });
@@ -284,5 +286,48 @@ describe("agent engine — the worksheet loop", () => {
     writeFileSync(first.answersFile, JSON.stringify({ worksheet: first.worksheet, answers: { s1: "Compliant" } }));
     const changed = [{ id: "s1", state: { value: "TLS 1.2" } }, ...its.slice(1)];
     await expect(judge(choice, changed, { engine: "agent", root: dir, answers: true })).rejects.toThrow(/judge the new worksheet/);
+  });
+});
+
+describe("agent engine — answers kept per item, worksheets that fit one read (11.11.0)", () => {
+  const spec = { id: "kept", type: "noul" as const, question: "Can `item.a` and `item.b` both hold?" };
+  const fs = require("fs"), path = require("path");
+  const answer = (file: string, p: number, drop: string[] = []) => {
+    const t = fs.readFileSync(file, "utf8"), out = t.match(/Write the answers to `([^`]+)`/)![1], hash = t.match(/"worksheet": "([0-9a-f]+)"/)![1];
+    const ids = [...t.matchAll(/^### (\S+)$/gm)].map((m: any) => m[1]).filter((i: string) => !drop.includes(i));
+    fs.writeFileSync(out, JSON.stringify({ worksheet: hash, answers: Object.fromEntries(ids.map((i: string) => [i, p])) })); return ids;
+  };
+  test("an edit re-asks only the item it touched, whatever its id is now", async () => {
+    const first = await judge(spec, [{ id: "x1", state: { a: "one", b: "two" } }, { id: "x2", state: { a: "one", b: "three" } }], { engine: "agent", root: dir });
+    answer(first.pending, 0.9);
+    await judge(spec, [{ id: "x1", state: { a: "one", b: "two" } }, { id: "x2", state: { a: "one", b: "three" } }], { engine: "agent", root: dir });
+    const moved = await judge(spec, [{ id: "x1", state: { a: "new", b: "two" } }, { id: "x7", state: { a: "one", b: "three" } }], { engine: "agent", root: dir });
+    expect(moved.answers).toMatchObject({ x7: { p: 0.9 } }); expect(moved.unanswered).toEqual(["x1"]);
+  });
+  test("an item left out is asked once more, then stays unanswered; nothing pending", async () => {
+    const its = [{ id: "y1", state: { a: "1", b: "2" } }, { id: "y2", state: { a: "3", b: "4" } }], o = { engine: "agent", root: dir };
+    answer((await judge(spec, its, o)).pending, 1, ["y2"]);
+    const second = await judge(spec, its, o); expect(second.unanswered).toEqual(["y2"]); expect(second.pending).toBeDefined();
+    const t = fs.readFileSync(second.pending, "utf8"); fs.writeFileSync(second.answersFile, JSON.stringify({ worksheet: t.match(/"worksheet": "([0-9a-f]+)"/)![1], answers: {} }));
+    const third = await judge(spec, its, o); expect(third.pending).toBeUndefined(); expect(third.unanswered).toEqual(["y2"]);
+  });
+  test("over the limit the items are dealt into several worksheets, a shared text printed once; each answered part counts", async () => {
+    const long = "The clerk captures an order. ".repeat(40), its = Array.from({ length: 150 }, (_, i) => ({ id: `z${i}`, state: { a: long + (i < 75 ? "A" : "B"), b: `Constraint ${i}` } })), o = { engine: "agent", root: dir };
+    const r = await judge(spec, its, o);
+    expect(r.pendingFiles.length).toBe(3); expect(r.pending.split(" and ")).toEqual(r.pendingFiles);
+    for (const f of r.pendingFiles) { const t = fs.readFileSync(f, "utf8"); expect(Buffer.byteLength(t)).toBeLessThan(38000); expect(t.split(long + "A").length).toBeLessThanOrEqual(2); expect(t).toContain("(text T1)"); }
+    answer(r.pendingFiles[1], 0.8);
+    const next = await judge(spec, its, o);
+    expect(Object.keys(next.answers).length).toBe(60); expect(next.pendingFiles.length).toBe(2);
+    answer(r.pendingFiles[0], 0.8);                                             // written for the sheet of the first run
+    const last = await judge(spec, its, o); expect(Object.keys(last.answers).length).toBe(120);
+    answer(last.pendingFiles[0], 0.8); expect((await judge(spec, its, o)).pending).toBeUndefined();
+    expect(fs.readdirSync(path.join(dir, ".cache/sa-skills/judge")).filter((f: string) => /^kept\.[0-9a-f]{8}\./.test(f))).toEqual([]);
+  });
+  test("a spec that asks for evidence says how to quote, and the quote comes back with the answer", async () => {
+    const ev = { ...spec, id: "evid", evidence: true }, its = [{ id: "e1", state: { text: "Launch on 3 May 2027." } }];
+    const r = await judge(ev, its, { engine: "agent", root: dir }); expect(fs.readFileSync(r.pending, "utf8")).toContain('"quote"');
+    fs.writeFileSync(r.answersFile, JSON.stringify({ worksheet: r.worksheet, answers: { e1: { p: 0.9, quote: "Launch on 3 May 2027" } } }));
+    expect((await judge(ev, its, { engine: "agent", root: dir })).answers.e1).toMatchObject({ p: 0.9, quote: "Launch on 3 May 2027" });
   });
 });

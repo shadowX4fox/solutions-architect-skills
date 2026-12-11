@@ -47,15 +47,21 @@ passes or the script names the file and line to fix. The fix is an edit at that 
 The spec has eight sections: Business Context, Stakeholders & Users, Business Objectives, Use Cases, User Stories, UX
 Requirements, Business Constraints, Success Metrics & KPIs. Three checks decide readiness:
 
-- **Score** — weighted completeness, 0–10. **≥ 7.5** is ready for the architecture team.
+- **Score** (`po-spec-score.js`) — 0–10, by code: each fact of the rubric is stated or not, and a stated one shows the
+  words of the spec that state it. The same text gets the same score. **≥ 7.5** is ready for the architecture team.
 - **Checkability** (`po-spec-checkability.js`) — every requirement must be testable by someone who was not in the
   room: *named, closed, dated, observable, measured*. Use cases are checked part by part. A failing requirement costs
   its section 25%; a failure in Use Cases, Objectives, Constraints or Metrics caps the score at 7.4. A wish that is not
   yet checkable goes to **Appendix → Aspirations**.
 - **Coherence** (`po-spec-coherence.js`) — can it be built as written? An objective no use case serves or no metric
-  measures, a state no use case sets, a trigger nothing produces, two statements that cannot both hold, and one
-  acceptance test per use case (Given / When / Then) that names any fact the spec never gives. Figures that do not fit
+  measures, a state no use case sets, a trigger nothing produces, two statements that cannot both hold, and a
+  use case that cannot be tested because it refers to a fact the spec never gives (two of three independent readings must
+  agree). Figures that do not fit
   together are warnings.
+
+**Nothing enters that nobody said**: a draft is held to its source (`po-spec-grounding.js`) — the ticket, or the
+`DISCOVERY_SUMMARY.md` you confirmed — and a figure, name or rule found in neither is removed or asked. What you do not
+know becomes an Open Question, never a default. An evaluation never edits the spec.
 
 The spec is written in the language the interview is held in and stays **business only**: no containers, protocols or
 ADR ids.
@@ -65,7 +71,8 @@ ADR ids.
 When the architecture evolves, say `update the PO spec` (or `sync PO spec`). `po-spec-delta.js` collects by code what
 changed since the spec's `<!-- ARCHITECTURE_SYNC: <version> (<date>) -->` marker — changelog entries, the ADRs and
 TDRs they name, use cases the flows serve that the spec lacks, retired integrations. Each change with a business effect
-becomes a proposal in business language; **the Product Owner approves item by item**; the spec is stamped, re-scored
+becomes a proposal in business language; **the Product Owner reads each text as it is and as it would be, and
+approves item by item** (`po-spec-proposals.js` writes only what it showed); the spec is stamped, re-scored
 and its PDF re-rendered. Nothing is rewritten silently.
 
 ## Phase 1.5 — Capability alignment

@@ -99,10 +99,13 @@ Invoke this skill when:
 - **PRODUCT_OWNER_SPEC_GUIDE.md**: Comprehensive guide with 8-section template, examples, and best practices
 - **templates/PO_SPEC_TEMPLATE.md**: Quick-start template for creating a new PO Specification
 - **templates/PROJECT_INSTRUCTIONS_TEMPLATE.md**: the instructions of a Claude Project that runs chat mode — placeholders, where the files live, start and end of every chat (`CHAT_MODE.md` § A Claude Project)
-- **PO_SPEC_SCORING_GUIDE.md**: Weighted scoring methodology to evaluate PO Spec readiness (0-10 scale)
+- **PO_SPEC_SCORING_GUIDE.md**: The rubric `po-spec-score.js` computes, the checkability rule and the coherence gate
 - **ASYNC_INTAKE_GUIDE.md**: File-based async intake methodology — extraction rules, keyword indicators, gap report template, and follow-up question generation
 - **CHAT_MODE.md**: what runs in a Claude chat (the package without `scripts/`) — elicitation, drafting, the Discovery Summary as a file, the pre-check; load only in chat mode
 - **PO_SPEC_SYNC_WORKFLOW.md**: Workflow 6 — PO Spec Sync (architecture → PO Spec): the delta by code, the section mapping, proposals the Product Owner approves, the sync marker, the sync log. Load only for a sync
+- **scripts/po-spec-score.js**: the score of a spec or a source file, by code, each point with the quote that earns it (workflow 4, step 4)
+- **scripts/po-spec-grounding.js**: `<spec> --source <file>…` — what the draft says that no source does (workflow 1 step 8, workflow 2 step 6)
+- **scripts/po-spec-proposals.js**: `show` · `apply` — every change to an existing spec, before and after, then only what was shown
 - **scripts/po-spec-checkability.js**: `bun scripts/po-spec-checkability.js <PRODUCT_OWNER_SPEC.md> [--judge …] [--answers] [--json] | --verify <fixtures.json>` — the checkability rule over every requirement (workflow 4, step 3): statements and use-case parts by code, one judge question per candidate, per-section multipliers and the 7.4 Ready cap by code; exit 0 PASS · 1 FAIL · 10 a worksheet waits
 - **scripts/po-spec-coherence.js**: `bun scripts/po-spec-coherence.js <PRODUCT_OWNER_SPEC.md> [--judge …] [--answers] [--json]` — the coherence gate (workflow 4, step 3b): label vs substance (`references/solution-labels.json`), the objectives ↔ use cases ↔ metrics triangle, closure (every state a use case names has a setter, every trigger a producer), contradictions (use case × use case, × constraint, × out-of-scope item), sizing (an objective's figures against its KPI and against the acceptance limits of the use cases that serve it — warnings only), and one acceptance test per use case (`sa-requirements:generators:acceptance-test-writer`; a missing fact blocks once the judge confirms no use case gives it and that it is a business fact, not a detail a test takes as given, a clause the use case does not state warns); exit 0 PASS · 1 FAIL · 10 waiting
 - **scripts/coherence-eval.js**: `bun scripts/coherence-eval.js <out_dir> [--judge …]` — the gate measured on seeded defects (`tests/fixtures/coherence/`): detection and false alarms
@@ -120,24 +123,22 @@ When business context arrives via ticket, email, or document (not a live convers
 
 1. **Locate the context file**: Ask the user for the file path, or detect common patterns (`business-context.*`, `ticket-*.*`, `requirements-*.*`, `email-*.*`)
 2. **Read and parse the file**: Load the full content
-3. **Load scoring guide**: Read `PO_SPEC_SCORING_GUIDE.md` for the 8-section weighted rubric
-4. **Load async intake guide**: Read `ASYNC_INTAKE_GUIDE.md` for extraction methodology and keyword indicators
-5. **Map content to 8 PO Spec sections**: Extract what's present, mark what's missing per section. Hold every extracted requirement to the checkability rule (`PO_SPEC_SCORING_GUIDE.md` § The checkability rule): one that names no system, leaves a list open, says "later" without a date, states no observable result or uses a quality word without a number is an **aspiration**, listed apart — never counted as a requirement
-6. **Score against the rubric**: Calculate per-section completeness % and weighted total score, with the rule's penalties (a failing use-case part makes that use case incomplete; any other failing requirement costs its section 25%; any failure in Use Cases, Objectives, Constraints or Metrics caps the total at 7.4)
-7. **Generate gap report** (`PO_SPEC_GAP_REPORT.md`): Structured markdown containing:
-   - **Source file**: filename and processing date
-   - **Extraction summary**: what was found mapped to each of the 8 sections with completeness %
-   - **Score**: weighted total and per-section breakdown
-   - **Gap report**: for each section below 75% completeness:
-     - What's missing (specific sub-criteria from the scoring guide)
-     - 2-3 ready-to-send questions for the requester
-     - Priority level (HIGH / MEDIUM / LOW based on section weight)
-   - **Not yet checkable**: each failing requirement quoted, the test it fails and its ladder question (`REQUIREMENTS_ELICITATION_GUIDE.md` § The checkability ladder) — these lead the questions
-   - **Ready-to-Send Message**: A complete, copyable email/ticket message block with subject line, prioritized gap questions, **the aspirational statements to complete** (every not-yet-checkable statement quoted with what is missing, numbered `A1`…), and sign-off — ready to paste into email, ticket, or Slack, in the source's language (see ASYNC_INTAKE_GUIDE.md § Step 8 for template). Every message derived from the gap report — a ticket comment, an email, a Slack post — carries that section
-   - **Next steps**: "Send the Ready-to-Send Message to the requester → receive answers → re-run async intake with the updated file"
-8. **Save gap report**: Write to `PO_SPEC_GAP_REPORT.md` in the project root
-9. **If score ≥ 7.5**: Also draft `PRODUCT_OWNER_SPEC.md` from the extracted data using `templates/PO_SPEC_TEMPLATE.md` (aspirations under Appendix → Aspirations); flag any inferred values with `[Default — confirm before architecture handoff]`; run `po-spec-checkability.js` on the draft (workflow 4, step 3) and fix what it reports; then run workflow 5 (Distribution PDF)
-10. **If score < 7.5**: Save gap report only — do NOT draft a PO Spec, do NOT start elicitation. The gap report with its Ready-to-Send Message is the final output.
+3. **Load async intake guide**: Read `ASYNC_INTAKE_GUIDE.md` for the report and message templates
+4. **Score the file, by code** — it answers, fact by fact, what the source states (with the quote) and what it does not:
+   ```bash
+   bun [plugin_dir]/skills/architecture-readiness/scripts/po-spec-score.js <source file> --source
+   ```
+   Exit 10: dispatch `sa-skills:reviewers:worksheet-judge` once per worksheet it names, all in one message, then run the same command again. The percentages, the total, the quotes and the gaps of the report are this output's — none is yours
+5. **List what is not yet checkable**: hold every requirement the source states to the checkability rule (`PO_SPEC_SCORING_GUIDE.md` § The checkability rule): one that names no system, leaves a list open, says "later" without a date, states no observable result or uses a quality word without a number is an **aspiration**, quoted and listed apart
+6. **Generate the gap report** from the template in `ASYNC_INTAKE_GUIDE.md`: the score table as printed, what was found by its quotes, each gap with the question the script prints for it (reworded for the requester, 2-3 per section below 75%), the not-yet-checkable statements with their ladder question, the **Ready-to-Send Message** in the source's language, and the next steps
+7. **Save it** as `PO_SPEC_GAP_REPORT.md` in the project root
+8. **If score ≥ 7.5**: Also draft `PRODUCT_OWNER_SPEC.md` from the source using `templates/PO_SPEC_TEMPLATE.md` — its words, nothing added: a field the source does not answer is left out and becomes an Open Question; aspirations go under Appendix → Aspirations. Then hold it to the source and to the rule, and correct what each reports:
+   ```bash
+   bun [plugin_dir]/skills/architecture-readiness/scripts/po-spec-grounding.js PRODUCT_OWNER_SPEC.md --source <source file>
+   bun [plugin_dir]/skills/architecture-readiness/scripts/po-spec-checkability.js PRODUCT_OWNER_SPEC.md
+   ```
+   Then run workflow 5 (Distribution PDF)
+9. **If score < 7.5**: Save gap report only — do NOT draft a PO Spec, do NOT start elicitation. The gap report with its Ready-to-Send Message is the final output.
 
 ### 2. Requirements Elicitation (Interactive)
 
@@ -154,8 +155,8 @@ When this skill is activated and no existing PO Spec is found (or the user reque
    - Phase 3 — Behavior (Use Cases, User Stories) ← deepest phase, use case count reflects architecture complexity
    - Phase 4 — Experience & Measurement (UX Requirements, Success Metrics)
 5. **Produce Discovery Summary**: Structured by all 8 sections with confidence levels and open questions; present for PO confirmation before drafting
-6. **Draft PO Spec**: Load `templates/PO_SPEC_TEMPLATE.md`, fill from elicited data, run `po-spec-checkability.js` (workflow 4, step 3), self-score against `PO_SPEC_SCORING_GUIDE.md` with its multipliers and cap
-7. **Gap loop if needed**: If score < 7.5 or a critical section has a failing statement, take the failing statements first with the checkability ladder (`REQUIREMENTS_ELICITATION_GUIDE.md` § 6), then the weakest sections; re-check, re-score; save final as `PRODUCT_OWNER_SPEC.md`
+6. **Draft PO Spec**: save the confirmed summary as `DISCOVERY_SUMMARY.md`, load `templates/PO_SPEC_TEMPLATE.md`, and fill it with what the PO said — an unanswered field is left out and becomes an Open Question. Hold the draft to the summary (`po-spec-grounding.js PRODUCT_OWNER_SPEC.md --source DISCOVERY_SUMMARY.md`), removing or asking about every line it reports, then evaluate it (workflow 4)
+7. **Gap loop if needed**: If score < 7.5 or a critical section has a failing statement, take the failing statements first with the checkability ladder (`REQUIREMENTS_ELICITATION_GUIDE.md` § 6), then the facts not stated, highest worth first. Add the PO's answers, in their words, to `DISCOVERY_SUMMARY.md`, update the spec and run the same commands again; save final as `PRODUCT_OWNER_SPEC.md`
 8. **Distribution PDF**: Run workflow 5 to write `exports/PO-SPEC-<slug>.pdf` alongside the Markdown
 
 ### 3. PO Spec Creation (Template-Guided)
@@ -172,27 +173,26 @@ When this skill is activated for document creation:
 
 ### 4. PO Spec Evaluation (Score Existing)
 
-When this skill is activated to evaluate a PO Spec:
+When this skill is activated to evaluate a PO Spec. **An evaluation reads; it never edits the spec** — a correction goes through step 8.
 
-1. **Read the scoring guide**: Load PO_SPEC_SCORING_GUIDE.md to understand the weighted scoring methodology
-2. **Read the PO Spec**: Load the user's Product Owner Specification document
+1. **Run the three checks** of steps 3, 3b and 4 one after the other, even when one exits 10 or 1: dispatch everything the three leave pending in one message, then run the three again until none waits
+2. **Load `PO_SPEC_SCORING_GUIDE.md`** only to explain a finding
 3. **Check every requirement first** — the checkability rule, by code (`PO_SPEC_SCORING_GUIDE.md` § The checkability rule):
    ```bash
    bun [plugin_dir]/skills/architecture-readiness/scripts/po-spec-checkability.js <PRODUCT_OWNER_SPEC.md>
    ```
-   Exit 10: a judge worksheet waits — dispatch the `sa-skills:reviewers:worksheet-judge` subagent with the path the output names, then run the same command again. Exit 1: failing statements, each with its test and ladder question. Exit 0: every requirement is checkable. Show the `CHECKABILITY` block as printed; the per-section multipliers and the Ready cap it returns are applied in step 4, never estimated.
+   Exit 10: a judge worksheet waits — dispatch the `sa-skills:reviewers:worksheet-judge` subagent with the path the output names, then run the same command again. Exit 1: failing statements, each with its test and ladder question. Exit 0: every requirement is checkable. Show the `CHECKABILITY` block as printed; step 4 applies its multipliers and its Ready cap.
 3b. **Then the coherence gate** — can the spec be built as it stands (`PO_SPEC_SCORING_GUIDE.md` § The coherence gate):
    ```bash
    bun [plugin_dir]/skills/architecture-readiness/scripts/po-spec-coherence.js <PRODUCT_OWNER_SPEC.md>
    ```
-   Exit 10 lists what waits: a judge worksheet → dispatch `sa-skills:reviewers:worksheet-judge` with its path; the acceptance-test request → dispatch `sa-requirements:generators:acceptance-test-writer` with its path; several in one message; then run the same command again. Exit 1: blocking findings (a label no use case exercises, an objective no use case delivers or no metric measures, a use case that cannot be tested as written, a state no use case sets, a trigger no use case produces, two statements that cannot both hold), each with its fix. Show the `COHERENCE` block as printed; warnings (scope creep, open questions) go to the Product Owner but do not block.
-4. **Evaluate each section, then calculate the weighted score**: Assess completeness of all 8 sections using the evaluation criteria, multiply each requirement section by its checkability multiplier, apply the section weights (0-10 scale), then the Ready cap (7.4) when the check names one
-5. **Provide detailed feedback**:
-   - Overall score and readiness interpretation
-   - Section-by-section breakdown showing completeness %
-   - Identify gaps in critical sections (Use Cases, Business Constraints, Business Objectives)
-   - List every requirement that fails the checkability rule with its ladder question, and offer to move the ones the PO cannot make concrete to Appendix → Aspirations
-   - Provide actionable recommendations for improvement
+   Exit 10 lists what waits: a judge worksheet → dispatch `sa-skills:reviewers:worksheet-judge` with its path; an acceptance-test request → dispatch `sa-requirements:generators:acceptance-test-writer` with its path, one agent per request (the three drafts are independent on purpose); several in one message; then run the same command again. Exit 1: blocking findings (a label no use case exercises, an objective no use case delivers or no metric measures, a use case that cannot be tested as written, a state no use case sets, a trigger no use case produces, two statements that cannot both hold), each with its fix. Show the `COHERENCE` block as printed; warnings (scope creep, open questions) go to the Product Owner but do not block.
+4. **Then the score, by code** — never estimated, never adjusted:
+   ```bash
+   bun [plugin_dir]/skills/architecture-readiness/scripts/po-spec-score.js <PRODUCT_OWNER_SPEC.md>
+   ```
+   Exit 10: worksheets wait, and there is no score until they are answered. Exit 0: the section table, the quote behind each point, and the facts not stated with what each would add
+5. **Report** the three blocks as printed, then what blocks Ready with its fix, the facts not stated by worth with their question, and what the spec states well by its quotes (`PO_SPEC_SCORING_GUIDE.md` § Feedback). No percentage, strength, gap, fact or example that no block shows. Offer to move the requirements the PO cannot make concrete to Appendix → Aspirations
 6. **Determine readiness**: Score ≥7.5/10, no checkability cap and no blocking coherence finding indicates ready for architecture team handoff
 7. **Stamp it**: on every evaluation, whatever the score —
    ```bash
@@ -203,6 +203,13 @@ When this skill is activated to evaluate a PO Spec:
    spec's last line, replacing a `draft`. Exit 1: the stamp stays as it was, and the reasons it prints go to the PO with the
    feedback of step 5. The score is not stamped; the architecture's PO Spec gate (`gates-check.js` 0.2) blocks a `draft`
    or stale stamp and warns on none
+8. **A correction the PO asks for** is seen before it is written: put each one in `.cache/sa-skills/po-spec-proposals.json`
+   (`[{ "id", "section", "current", "proposed", "source" }]`, `after` instead of `current` for an addition), then
+   ```bash
+   bun [plugin_dir]/skills/architecture-readiness/scripts/po-spec-proposals.js show <project_root>
+   bun [plugin_dir]/skills/architecture-readiness/scripts/po-spec-proposals.js apply <project_root> <all | 1,3>
+   ```
+   Put the texts `show` prints in your message, whole, before asking; `apply` writes only what was shown. Then steps 1–7 again
 
 ### 5. Distribution PDF (automatic post-write)
 
@@ -210,7 +217,7 @@ When this skill is activated to evaluate a PO Spec:
 stakeholder-facing document — it is circulated for review and carries an approval footer — so a
 paginated PDF is produced alongside the Markdown rather than on request.
 
-Callers: workflow 1 step 9, workflow 2 step 7, `REQUIREMENTS_ELICITATION_GUIDE.md` § 10 step 9,
+Callers: workflow 1 step 8, workflow 2 step 7, `REQUIREMENTS_ELICITATION_GUIDE.md` § 10 step 8,
 and `architecture-docs` Workflow 1 Step 0.2d.
 
 **Step 5.1 — Resolve sa-skills' directory** — the PDF is rendered by sa-skills' `tools/docgen` (this skill ships in the
@@ -290,7 +297,7 @@ integrations — never by reading the changelog in the session or dispatching an
 it); every change with a business effect becomes a **proposal** in business language placed by the
 fixed section mapping (use cases → § 4 / § 5; targets → § 6 / § 8; external systems, vendors,
 regulation → § 7; scope → § 1 / § 3; owners → § 2; accepted debt → § 7 / Appendix); the **Product
-Owner approves item by item**; the approved rows are applied in the section's own format; the
+Owner reads each text as it is and as it would be, then approves** (`po-spec-proposals.js show`); `apply` writes exactly those texts; the
 script **stamps** the marker, bumps the spec's minor version and dates it; the Appendix gains a
 sync-log row; the spec is re-scored (Workflow 4) and the PDF rendered (Workflow 5). The spec is
 the Product Owner's document: nothing is rewritten silently, and no container, technology or
@@ -306,6 +313,7 @@ before the stamp.
 - **Measurable**: All goals and success criteria must be quantifiable
 - **Means are the architecture's**: a product, technology or design the PO proposes is kept verbatim under Appendix → Implementation Suggestions — not a requirement, not scored; the need behind it is the requirement. `po-spec-checkability.js` reports a requirement that prescribes one; `lifecycle.js status` lists the open ones; the PO Spec sync (workflow 6) writes the architecture's answer
 - **Checkable**: every requirement — use cases above all — must be checkable by someone who was not in the room: named, closed, dated, observable, measured. A wish that is not yet checkable goes to Appendix → Aspirations; `scripts/po-spec-checkability.js` holds the rule and the penalty
+- **Only what someone said**: no default, typical value, example or inference enters a spec; what nobody answered is an Open Question. `scripts/po-spec-grounding.js` holds a draft to its sources
 - **Constraint-aware**: Document all business constraints (budget, timeline, compliance)
 
 ## Integration with Other Skills
@@ -363,10 +371,10 @@ Claude (with architecture-readiness skill activated):
 - "What should I include in use cases vs user stories?" → Reference Sections 4 and 5 of guide
 
 **PO Spec Evaluation:**
-- "Evaluate my PO Spec" → Use PO_SPEC_SCORING_GUIDE.md to score the document
-- "Is my PO Spec ready for the architecture team?" → Score and assess readiness (≥7.5/10)
-- "What's missing from my business requirements?" → Identify gaps using evaluation criteria
-- "How can I improve my PO Spec score?" → Provide actionable recommendations based on section weights
+- "Evaluate my PO Spec" → Workflow 4
+- "Is my PO Spec ready for the architecture team?" → Workflow 4: the three checks, then the stamp
+- "What's missing from my business requirements?" → Workflow 4, the facts not stated
+- "How can I improve my PO Spec score?" → Workflow 4, the facts not stated by worth
 
 **PO Spec Sync:**
 - "Update the PO spec with the latest changes" / "actualiza el PO spec" / "sync the PO spec" → Workflow 6, `PO_SPEC_SYNC_WORKFLOW.md`: run `scripts/po-spec-delta.js`, propose, let the PO decide, apply, stamp
@@ -387,10 +395,10 @@ A quality elicitation should:
 - ✅ Detect the absence of an existing PO Spec before starting the interview
 - ✅ Conduct all 4 interview phases with appropriate depth (Use Cases and Constraints receive most time)
 - ✅ Apply probing techniques (scenario walking, quantification, negative probing) to increase answer depth
-- ✅ Offer industry defaults when PO is unsure, and record unknowns as Open Questions
+- ✅ Record what the PO does not know as Open Questions, with who may know — never a suggested value
 - ✅ Produce a Discovery Summary organized by all 8 sections with confidence levels
 - ✅ Confirm Discovery Summary with PO before drafting
-- ✅ Draft a PO Spec from the template, self-score it, and iterate until score ≥ 7.5/10
+- ✅ Draft a PO Spec from the template, evaluate it, and iterate until score ≥ 7.5/10
 - ✅ Save final PO Spec as `PRODUCT_OWNER_SPEC.md` with score and next-step guidance
 - ✅ Produce the distribution PDF at `exports/PO-SPEC-<slug>.pdf`, or warn without blocking if docgen is unavailable
 
@@ -409,21 +417,18 @@ A well-formed Product Owner Specification should:
 ### For PO Spec Evaluation
 
 A quality evaluation should:
-- ✅ Assess all 8 sections using the evaluation criteria from PO_SPEC_SCORING_GUIDE.md
-- ✅ Calculate weighted score correctly (applying section weights)
-- ✅ Provide clear readiness determination (Ready ≥7.5/10, Not Ready <7.5/10)
-- ✅ Give specific, actionable feedback for each gap identified
-- ✅ Prioritize feedback on high-weight sections (Use Cases, Business Constraints, Business Objectives)
-- ✅ Explain what needs to be added/improved to reach readiness threshold
+- ✅ Print the three blocks of the scripts, with no figure or finding of its own
+- ✅ Give the same result twice on the same text
+- ✅ Order the feedback by what blocks Ready, then by what each missing fact is worth
+- ✅ Leave the spec untouched, unless the PO approved the texts `po-spec-proposals.js show` printed
 
 ### For Async Intake
 
 A quality async intake should:
 - ✅ Read the provided context file completely before any analysis
-- ✅ Map content to all 8 PO Spec sections using keyword indicators from ASYNC_INTAKE_GUIDE.md
-- ✅ Calculate accurate weighted score per PO_SPEC_SCORING_GUIDE.md
+- ✅ Take the score, the quotes and the gaps from `po-spec-score.js`
 - ✅ Generate a gap report with 2-3 ready-to-send questions per gap section
 - ✅ Prioritize gaps by section weight (HIGH: Use Cases, Constraints, Objectives)
 - ✅ Save gap report as `PO_SPEC_GAP_REPORT.md` in the project root
-- ✅ If score ≥ 7.5, also produce a draft `PRODUCT_OWNER_SPEC.md` with inferred values flagged as `[Default]`, plus its distribution PDF at `exports/PO-SPEC-<slug>.pdf`
+- ✅ If score ≥ 7.5, also produce a draft `PRODUCT_OWNER_SPEC.md` that `po-spec-grounding.js` passes against the source, plus its distribution PDF at `exports/PO-SPEC-<slug>.pdf`
 - ✅ NOT start an interactive interview — this mode is fully async

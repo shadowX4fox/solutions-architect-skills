@@ -10,7 +10,7 @@
 // no Ready cap (po-spec-checkability.js) and the coherence gate PASS (po-spec-coherence.js). The judge answers those steps
 // wrote are reused by fingerprint, so a run here asks nothing new — exit 10 sends back to workflow 4. The hash covers the
 // file without the stamp line, CRLF normalized, trailing whitespace trimmed: any later edit voids it, and architecture-docs'
-// PO Spec gate (gates-check.js, 0.2) blocks a draft or a stale stamp. The score (≥ 7.5) is the model's and is not stamped.
+// PO Spec gate (gates-check.js, 0.2) blocks a draft or a stale stamp. The score is po-spec-score.js's and is not stamped.
 // `--check` reports the stamp and writes nothing. Exit 0 stamped / current · 1 the checks do not pass · 10 a check waits.
 'use strict';
 const fs = require('fs');

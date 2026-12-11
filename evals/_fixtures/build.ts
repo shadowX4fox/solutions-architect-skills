@@ -69,9 +69,25 @@ function midCreate(dir: string) {
   collect(dir, { lang: "en", systems: EN_SYSTEMS });
 }
 
+const TICKET = `From: Branch Operations
+Subject: Spare parts counter
+
+Our mechanics wait at the parts counter while the clerk looks for the part in three binders. On a busy morning the queue
+reaches the workshop. We want the clerk to type the vehicle's plate and see which parts fit it and on which shelf they are.
+If the part is not in stock the clerk should be able to ask the central warehouse for it and tell the mechanic the day it
+arrives. It has to be fast and easy to use, and it would be great to have it working before the summer campaign. The
+warehouse already has its own inventory system. Later on we would like other workshops to use it too.
+
+Thanks,
+Marta
+`;
 export const VARIANTS: Record<string, (dir: string) => void> = {
   empty: (dir) => { mkdirSync(dir, { recursive: true }); },
   base,
+  // a spec alone: the coherence gate's clean Spanish fixture, with no architecture around it
+  "po-spec-es": (dir) => { mkdirSync(dir, { recursive: true }); cpSync(join(HERE, "../../plugins/sa-requirements/skills/architecture-readiness/tests/fixtures/coherence/clean-es.md"), join(dir, "PRODUCT_OWNER_SPEC.md")); },
+  // a thin request that invites filling in: no budget, no regulation, no figure for "fast"
+  "ticket": (dir) => { mkdirSync(dir, { recursive: true }); writeFileSync(join(dir, "ticket-4471.md"), TICKET); },
   // the state after the second commit; the scaffold commits and tags `base` first (evals/lib/prepare.ts)
   "released-changed": (dir) => {
     base(dir);

@@ -71,12 +71,6 @@ Look for `PRODUCT_OWNER_SPEC.md`, `PO_SPEC_GAP_REPORT.md` and `DISCOVERY_SUMMARY
 - Likely Implementation Suggestions (record only if the Product Owner raises them): {{list}}
 - Phase 4: {{key experience moments, KPIs to probe}}
 
-## Domain defaults (optional)
-<!-- Defaults the facilitator may offer when the Product Owner doesn't know. Each accepted one is
-     marked `[Default — confirm before architecture handoff]`. Delete to use the skill's generic ones. -->
-- {{e.g. Uptime 99.9%}}
-- {{e.g. Customer-facing response < 2 s P95}}
-
 ## Files and boundaries
 - Write only `DISCOVERY_SUMMARY.md` and `PRODUCT_OWNER_SPEC.md`. The summary's H1 is
   `# Discovery Summary — {{PRODUCT}}`.
@@ -91,7 +85,7 @@ Look for `PRODUCT_OWNER_SPEC.md`, `PO_SPEC_GAP_REPORT.md` and `DISCOVERY_SUMMARY
 
 ## Language
 Converse in the Product Owner's language. Documents follow the interview language, stamped
-`<!-- DOC_LANGUAGE: xx -->`. Section anchors, `UC-nn` / `IS-nn` ids, `[Default…]` tags and filenames
+`<!-- DOC_LANGUAGE: xx -->`. Section anchors, `UC-nn` / `IS-nn` ids and filenames
 stay in English.
 
 ## End of every session — "Handoff to Claude Code"

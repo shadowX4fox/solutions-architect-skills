@@ -270,44 +270,30 @@ So that [benefit/value].
 ### Usability Requirements <!-- SECTION: Usability Requirements -->
 
 **Ease of Use:**
-- New users can complete primary task without help in <[X] minutes
-- Task completion rate: >[X]% for primary use cases
-- Maximum [X] clicks to complete common tasks
+- [What a new user completes without help, and in how long]
+- [Completion rate or steps of a common task]
 
 **Learnability:**
-- First-time user success rate: >[X]%
-- Tutorial completion optional but available
-- In-context help for complex features
+- [What a first-time user must manage alone, and the help offered]
 
 **Error Handling:**
-- Clear, actionable error messages (no technical jargon)
-- Inline validation for form fields
-- Recovery path for all error scenarios
+- [What the user sees and can do when something fails]
 
 ### Accessibility Requirements <!-- SECTION: Accessibility Requirements -->
 
 **Standards Compliance:**
-- WCAG 2.1 Level AA compliance (minimum)
-- [ADA compliance | Section 508 compliance if applicable]
+- [Standard and level, or that none applies]
 
 **Specific Requirements:**
-- Screen reader compatible
-- Keyboard navigation for all features
-- Color contrast ratios meet standards
-- Text resize up to 200% without loss of functionality
-- [Captions for video/audio content if applicable]
+- [Need 1 — screen reader, keyboard, contrast, text size, captions]
 
 ### Cross-Platform Consistency <!-- SECTION: Cross-Platform Consistency -->
 
 **Supported Platforms:**
-- iOS: [Versions]
-- Android: [Versions]
-- Web (if applicable): [Browsers]
+- [Platform, with its versions or browsers]
 
 **Consistency Requirements:**
-- Feature parity across platforms
-- Consistent visual design and interaction patterns
-- Data synchronized across devices (real-time or <[X] seconds)
+- [What must be the same on every platform, and what may differ]
 
 ### User Journey Mapping <!-- SECTION: User Journey Mapping -->
 
@@ -345,8 +331,8 @@ So that [benefit/value].
 - Launch date: [Date] - [Reason for deadline]
 
 **Flexibility:**
-- Features that can slip to Phase 2 if needed
-- Features that are non-negotiable for launch
+- [What can slip to a later phase]
+- [What cannot]
 
 ### Regulatory & Compliance Requirements <!-- SECTION: Regulatory and Compliance Requirements -->
 
@@ -359,14 +345,10 @@ So that [benefit/value].
 - [Certification 2]
 
 **Data Governance:**
-- Data residency requirements
-- Data retention policies
-- PII handling requirements
+- [Where data may be kept, for how long, and how personal data is handled]
 
 **Audit Requirements:**
-- Audit trail requirements
-- Retention period for audit logs
-- Access controls and approval workflows
+- [What is audited, how long the record is kept, who may see or approve it]
 
 ### Integration Constraints <!-- SECTION: Integration Constraints -->
 
@@ -433,37 +415,17 @@ So that [benefit/value].
 
 ### User Experience Metrics <!-- SECTION: User Experience Metrics -->
 
-**Metric 1: Task Completion Rate**
-- **Definition**: % of users who successfully complete primary task
-- **Target**: >[X]%
-- **Measurement Method**: [Analytics tracking]
-
-**Metric 2: Time to Complete Task**
-- **Definition**: Average time from start to completion
-- **Target**: <[X] minutes
-- **Measurement Method**: [Session timing]
-
-**Metric 3: Error Rate**
-- **Definition**: % of attempts that result in error
-- **Target**: <[X]% (user-caused), <[X]% (system-caused)
-- **Measurement Method**: [Error logging]
-
-**Metric 4: Customer Satisfaction (CSAT)**
-- **Definition**: Post-interaction satisfaction score
-- **Target**: [X]+ out of 5.0
-- **Measurement Method**: [In-app survey]
+**Metric 1: [Name]**
+- **Definition**: [What is measured — completion, time, errors, satisfaction]
+- **Target**: [Goal value]
+- **Measurement Method**: [How tracked]
 
 ### Adoption Metrics <!-- SECTION: Adoption Metrics -->
 
-**Metric 1: Feature Adoption Rate**
-- **Definition**: % of [target user group] who use feature
-- **Target**: [X]% within [timeframe]
-- **Measurement Method**: [Analytics tracking]
-
-**Metric 2: User Retention (Repeat Usage)**
-- **Definition**: % of first-time users who return
-- **Target**: >[X]%
-- **Measurement Method**: [Cohort analysis]
+**Metric 1: [Name]**
+- **Definition**: [What is measured — how many use it, how many return]
+- **Target**: [Goal value, and by when]
+- **Measurement Method**: [How tracked]
 
 ### Leading & Lagging Indicators <!-- SECTION: Leading and Lagging Indicators -->
 
@@ -482,18 +444,14 @@ So that [benefit/value].
 - [Source 2]: [Where data comes from]
 
 **Reporting Frequency:**
-- Daily: [Metrics tracked daily]
-- Weekly: [Metrics tracked weekly]
-- Monthly: [Metrics tracked monthly]
+- [Frequency]: [Metrics reported]
 
 **Dashboards:**
 - [Dashboard 1]: [For whom, what metrics]
 - [Dashboard 2]: [For whom, what metrics]
 
 **Review Cadence:**
-- Weekly review with product team
-- Monthly review with stakeholders
-- Quarterly review with executives
+- [Frequency]: [Who reviews]
 
 ---
 

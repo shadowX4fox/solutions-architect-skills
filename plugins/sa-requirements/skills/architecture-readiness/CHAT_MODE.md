@@ -34,10 +34,12 @@ never `… - Product Owner Specification`, so no gate mistakes it for the spec.
 
 ## Drafting
 
-`REQUIREMENTS_ELICITATION_GUIDE.md` § 10 steps 1–5 and 8, with these changes:
+`REQUIREMENTS_ELICITATION_GUIDE.md` § 10 steps 1–3 and 7, with these changes:
 
-- Steps 6–7 (the self-score and the gap loop on it) are replaced by the pre-check below.
-- Step 9 (the PDF) is skipped.
+- Step 4 runs by reading: compare the draft with the confirmed Discovery Summary line by line, and remove or ask about
+  anything the Product Owner did not say — above all figures, dates, names and rules.
+- Steps 5–6 (the evaluation and the gap loop on it) are replaced by the pre-check below.
+- Step 8 (the PDF) is skipped.
 - The spec's last line is `<!-- READINESS_CHECK: draft -->`. Never write `verified` — only `readiness-stamp.js` in
   Claude Code writes it, and the architecture's PO Spec gate blocks a `draft` spec until it does.
 

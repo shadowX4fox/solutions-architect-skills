@@ -31,12 +31,13 @@ async function run(outDir, opts = {}) {
   for (const v of variants(opts.fixtures)) {
     const dir = path.join(outDir, v.id); fs.mkdirSync(dir, { recursive: true });
     const spec = path.join(dir, 'PRODUCT_OWNER_SPEC.md'); fs.writeFileSync(spec, v.text);
-    const r = await COH.check(spec, { engine: opts.engine, root: dir });
+    const r = await COH.check(spec, { engine: opts.engine, root: dir, testsDir: path.join(outDir, '.acceptance') });
     const tests = new Set(r.findings.map((f) => f.test));
     pending.push(...r.pending.map((p) => ({ variant: v.id, ...p })));
     rows.push({ id: v.id, clean: v.clean, expect: v.expect, status: r.status, found: [...tests],
       detected: v.clean ? null : tests.has(v.expect), false_alarm: v.clean ? r.blocking > 0 : null, undecided: r.undecided.length });
   }
+  const seen = new Set(), open = pending.filter((x) => !seen.has(x.path) && seen.add(x.path)); pending.length = 0; pending.push(...open);   // variants share the drafts of the use cases they share
   const seeded = rows.filter((r) => !r.clean), clean = rows.filter((r) => r.clean);
   return { engine: opts.engine || 'default', detected: seeded.filter((r) => r.detected).length, seeded: seeded.length,
     false_alarms: clean.filter((r) => r.false_alarm).length, clean: clean.length, complete: !pending.length, rows, pending };

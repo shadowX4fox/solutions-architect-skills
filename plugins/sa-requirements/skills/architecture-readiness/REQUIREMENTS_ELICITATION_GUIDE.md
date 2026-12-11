@@ -241,24 +241,11 @@ It is normal for POs to not have all answers ready. Handle gaps gracefully:
 **Steps when a PO doesn't know an answer:**
 
 1. **Acknowledge**: "That's completely normal at this stage."
-2. **Suggest industry defaults**: Offer reasonable ranges from similar projects (see examples below). Clearly label these as suggestions, not requirements.
-3. **Record as Open Question**: Add to the Appendix: Open Questions section in the PO Spec.
+2. **Offer no value of your own**: no typical figure, range, regulation or practice from other projects — a suggested number comes back as the PO's. Ask what they have today, what would be unacceptable, or who decides it.
+3. **Record as Open Question**: Add to the Appendix: Open Questions section in the PO Spec, with who may know and by when.
 4. **Identify the knowledge owner**: "Who in your organization might know this?"
 5. **Move on**: Don't block the interview — note it and continue.
 6. **Flag scoring impact**: If the gap is in a high-weight section (Use Cases, Constraints, Objectives), warn the PO.
-
-**Industry Default Examples** (offer these when PO is unsure):
-
-| Topic | Typical Default / Range |
-|-------|------------------------|
-| Page load time | "Similar web apps typically target < 3s for initial load, < 1s for subsequent navigations" |
-| Uptime SLA | "Business-critical apps typically target 99.9% (8.7h downtime/year)" |
-| Checkout abandonment | "E-commerce typically targets < 30% cart abandonment" |
-| API response time | "Internal APIs: < 500ms; customer-facing: < 200ms at P95" |
-| Onboarding completion | "B2C apps typically target > 60% onboarding completion within 7 days" |
-| Support ticket reduction | "Self-service initiatives typically target 20–40% reduction in tier-1 tickets" |
-
-> Always say: "A common default for [topic] in similar projects is [default]. Does that match your expectations, or would you adjust it?"
 
 ---
 
@@ -275,7 +262,7 @@ It is normal for POs to not have all answers ready. Handle gaps gracefully:
 
 ## 9. Discovery Summary (Checkpoint)
 
-After completing all 4 phases, produce a structured Discovery Summary **in the conversation** (do not save as a file — except in chat mode, `CHAT_MODE.md`, where it is `DISCOVERY_SUMMARY.md` so an interview can span chats). This is a checkpoint — the PO must confirm before drafting.
+After completing all 4 phases, produce a structured Discovery Summary **in the conversation** — and, once confirmed, save it as `DISCOVERY_SUMMARY.md`: the draft is held to it (§ 10 step 4), and an interview can span sessions. This is a checkpoint — the PO must confirm before drafting.
 
 **Format:**
 
@@ -346,18 +333,17 @@ Does this summary accurately capture what we discussed? Any corrections or addit
 After PO approves the Discovery Summary:
 
 1. **Load template**: Read `templates/PO_SPEC_TEMPLATE.md`
-2. **Load scoring guide**: Read `PO_SPEC_SCORING_GUIDE.md`
-3. **Fill each section**: Populate from the Discovery Summary and elicited data
-4. **Industry defaults**: Insert accepted defaults with a note: `[Default — confirm before architecture handoff]`
-5. **Open Questions**: Compile all open questions into `Appendix: Open Questions`
-6. **Self-assess**: Run `po-spec-checkability.js` on the draft (`SKILL.md` workflow 4, step 3), then score it against `PO_SPEC_SCORING_GUIDE.md` with the multipliers and the cap it returns
-7. **Gap loop**:
-   - If score ≥ 7.5 and no statement fails the checkability rule in a critical section: proceed to Step 11
-   - Otherwise: take the failing statements first — one ladder per statement, each answered requirement rewritten in place, each unanswerable one moved to Aspirations — then the 2–3 lowest-scoring sections; re-run the check and re-score
+2. **Fill each section** with what the PO said, in their words. A field nobody answered is left out, never filled with a default, an example of the template or an inference
+3. **Open Questions**: Compile all open questions into `Appendix: Open Questions`
+4. **Hold the draft to the interview**: `po-spec-grounding.js PRODUCT_OWNER_SPEC.md --source DISCOVERY_SUMMARY.md` — every line it reports is removed, or asked to the PO and the answer added to the summary
+5. **Evaluate**: `SKILL.md` workflow 4, steps 1–5
+6. **Gap loop**:
+   - If score ≥ 7.5 and no statement fails the checkability rule in a critical section: proceed to step 7
+   - Otherwise: take the failing statements first — one ladder per statement, each answered requirement rewritten in place, each unanswerable one moved to Aspirations — then the facts not stated, highest worth first; run the evaluation again
    - Then the coherence gate (`SKILL.md` workflow 4, step 3b): ask the PO about each blocking finding — "the spec says *agentic*; which use case has the system act on its own?", "which use case delivers this objective?", "what number shows it is reached?", "which rules does *the applicable rules* mean?", "who or what puts an order in *Dispatched*?", "which step sends the SMS this use case starts from?", "the constraint says only reception cancels, the use case lets the patient cancel — which wins?", "the objective says 4 minutes, the KPI says 6 — which is it?" — and fix the spec before saving
    - Max 2 gap-loop iterations before accepting current score and flagging gaps explicitly
-8. **Save**: Write the final PO Spec to the project root as `PRODUCT_OWNER_SPEC.md`
-9. **Distribution PDF**: Run `SKILL.md` workflow 5 to render `exports/PO-SPEC-<slug>.pdf` from the
+7. **Save**: Write the final PO Spec to the project root as `PRODUCT_OWNER_SPEC.md`
+8. **Distribution PDF**: Run `SKILL.md` workflow 5 to render `exports/PO-SPEC-<slug>.pdf` from the
    saved Markdown. The PO Spec is circulated for stakeholder review, so the PDF is produced every
    time rather than on request. A failure here warns and continues — it never blocks the save.
 
@@ -389,7 +375,7 @@ Meeting these targets yields ~7.78/10, clearing the 7.5 readiness threshold.
 
 After the PO Spec is saved:
 
-> "Your PO Spec has been saved as `PRODUCT_OWNER_SPEC.md` with a self-assessed score of [X]/10.
+> "Your PO Spec has been saved as `PRODUCT_OWNER_SPEC.md` with a score of [X]/10 (`po-spec-score.js`).
 >
 > 📄 **Distribution PDF**: `exports/PO-SPEC-[slug].pdf`
 >

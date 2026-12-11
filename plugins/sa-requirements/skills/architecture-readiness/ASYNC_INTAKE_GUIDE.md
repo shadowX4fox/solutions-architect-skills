@@ -22,66 +22,37 @@ If multiple files match, list them and ask which one to process.
 
 ---
 
-## Step 2: Content Extraction Rules
+## Step 2: Read what the source states — by code
 
-Read the full file. Map every piece of information to one or more of the 8 PO Spec sections using the keyword indicators below.
+```bash
+bun [plugin_dir]/skills/architecture-readiness/scripts/po-spec-score.js <source file> --source
+```
 
-### Section Keyword Indicators
+The script asks, for every fact of the rubric (`PO_SPEC_SCORING_GUIDE.md` § Evaluation Criteria by Section), whether the source states it, and checks that the words given as proof are in the file. Exit 10: dispatch `sa-skills:reviewers:worksheet-judge` on each worksheet it names, in one message, and run again.
 
-| PO Spec Section | Weight | Keywords / Signal Phrases |
-|----------------|--------|---------------------------|
-| **1. Business Context** | 1.0 | problem, opportunity, market, industry, background, current situation, pain point, why, challenge, driver, motivation, initiative, strategic |
-| **2. Stakeholders & Users** | 0.5 | user, customer, persona, role, team, department, manager, operator, end-user, who will use, audience, actor, beneficiary |
-| **3. Business Objectives** | 1.5 | goal, objective, target, outcome, increase, reduce, improve, achieve, KPI, OKR, business value, ROI, expected result, by [date/quarter] |
-| **4. Use Cases** | 2.5 | use case, scenario, flow, process, when a user, step, workflow, journey, happy path, edge case, exception, user needs to, should be able to |
-| **5. User Stories** | 0.5 | as a [role], I want, so that, story, acceptance criteria, given/when/then, feature request |
-| **6. UX Requirements** | 1.0 | experience, interface, usability, response time, latency, load time, accessibility, mobile, browser, notification, alert, dashboard, report, UX, UI |
-| **7. Business Constraints** | 2.0 | budget, cost, timeline, deadline, launch date, compliance, regulation, GDPR, SOC2, PCI, legal, vendor, integration, must use, cannot change, approved, mandate, restriction |
-| **8. Success Metrics & KPIs** | 1.0 | measure, metric, KPI, baseline, target, benchmark, success, tracking, report, dashboard, SLA, adoption rate, conversion, retention, NPS, % |
-
-**Mapping rules**:
-- A sentence can map to multiple sections
-- When in doubt, err on the side of inclusion (false positives are better than false negatives at this stage)
-- Mark a section as present only if substantive content exists — a single word mention does not count
+Its output is the report's data: the table, the total, the quotes ("What Was Found") and the facts not stated with their worth and question. Never fill a gap with what is usual in the industry, what a similar project had, or what the text seems to imply; when in doubt whether the source says something, it does not.
 
 ---
 
-## Step 3: Scoring per Section
+## Step 3: Gaps
 
-For each section, assign a completeness percentage using the thresholds from `PO_SPEC_SCORING_GUIDE.md`:
+Every section below 75% is a gap. Priority by section weight:
 
-| Completeness | Score |
-|-------------|-------|
-| 0% | 0 |
-| 25% | 25 |
-| 50% | 50 |
-| 75% | 75 |
-| 100% | 100 |
-
-Apply section weights and compute:
-
-```
-Total Score = SUM((Section Completeness % / 100) × Section Weight)
-```
-
-Example: Use Cases at 50% → 0.50 × 2.5 = 1.25 points out of a possible 2.5.
+- **HIGH** (≥ 1.5): Use Cases (2.5), Business Constraints (2.0), Business Objectives (1.5)
+- **MEDIUM** (1.0): Business Context, UX Requirements, Success Metrics
+- **LOW** (0.5): Stakeholders & Users, User Stories
 
 ---
 
-## Step 4: Gap Analysis
+## Step 4: What is stated but not checkable
 
-For each section where completeness < 75%:
-
-1. Identify the specific sub-criteria that are missing (reference `PO_SPEC_SCORING_GUIDE.md` for sub-criteria per section)
-2. Assign priority based on section weight:
-   - **HIGH** (weight ≥ 1.5): Use Cases (2.5), Business Constraints (2.0), Business Objectives (1.5)
-   - **MEDIUM** (weight 1.0): Business Context (1.0), UX Requirements (1.0), Success Metrics (1.0)
-   - **LOW** (weight 0.5): Stakeholders & Users (0.5), User Stories (0.5)
-3. Generate 2-3 ready-to-send questions per gap section (see Question Generation Rules below)
+Hold every requirement the source states to the checkability rule (`PO_SPEC_SCORING_GUIDE.md` § The checkability rule). Each one that fails is quoted verbatim in *Aspirational Statements to Complete*.
 
 ---
 
 ## Step 5: Question Generation Rules
+
+Start from the question the script prints for each fact not stated, and word it for this requester and this initiative. The templates below are wordings, not content: an example value in a question suggests an answer, so a question carries none.
 
 Questions must be:
 - **Specific** — not "tell me more about stakeholders" but "Who are the 3 primary user groups and what daily task does each struggle with today?"
@@ -102,7 +73,7 @@ Questions must be:
 - "Is there a specific user persona or customer segment that is the priority target for launch?"
 
 **Business Objectives (1.5)**
-- "What are the 2-3 most important business outcomes expected from this initiative? (e.g., reduce processing time by X%, increase revenue by $Y)"
+- "What are the 2-3 most important business outcomes expected from this initiative?"
 - "By what date or quarter are these outcomes expected to be measurable?"
 - "How will leadership know this initiative was successful — what does 'done' look like?"
 
@@ -116,14 +87,14 @@ Questions must be:
 - "What acceptance criteria would make each story 'done' from a business perspective?"
 
 **UX Requirements (1.0)**
-- "Are there performance expectations (e.g., pages must load within 2 seconds, reports must generate in under 30 seconds)?"
+- "Are there performance expectations?"
 - "Are there accessibility, mobile, or browser requirements the solution must meet?"
 - "What notifications, alerts, or reports do users expect from the system?"
 
 **Business Constraints (2.0)**
 - "What is the approved budget range for this initiative?"
 - "What is the target launch date or deadline, and are there any milestones before that?"
-- "Are there regulatory, compliance, or legal requirements this solution must meet (e.g., GDPR, SOC2, PCI-DSS)?"
+- "Are there regulatory, compliance, or legal requirements this solution must meet?"
 - "Are there existing systems, vendors, or platforms the solution must integrate with or cannot replace?"
 
 **Success Metrics & KPIs (1.0)**
@@ -167,7 +138,7 @@ Legend: ✅ ≥75% · ⚠️ 50–74% · ❌ <50%
 
 ## What Was Found
 
-> Brief summary of what the source file covered well (1-3 sentences).
+> What the source states, by criterion, each with its quote as the script printed it.
 
 ---
 
@@ -214,7 +185,7 @@ Legend: ✅ ≥75% · ⚠️ 50–74% · ❌ <50%
 ## PO Spec Draft
 
 A draft `PRODUCT_OWNER_SPEC.md` has been saved based on extracted data.
-Fields marked `[Default — confirm before architecture handoff]` were inferred and should be confirmed with the requester.
+It holds only what the source says; what it does not say is under Open Questions.
 ```
 
 ---
@@ -223,7 +194,7 @@ Fields marked `[Default — confirm before architecture handoff]` were inferred 
 
 | Score | Action |
 |-------|--------|
-| ≥ 7.5 | Save `PO_SPEC_GAP_REPORT.md` + draft `PRODUCT_OWNER_SPEC.md` (with `[Default]` flags) + render `exports/PO-SPEC-<slug>.pdf` via `SKILL.md` workflow 5 |
+| ≥ 7.5 | Save `PO_SPEC_GAP_REPORT.md` + draft `PRODUCT_OWNER_SPEC.md` (held to the source by `po-spec-grounding.js`) + render `exports/PO-SPEC-<slug>.pdf` via `SKILL.md` workflow 5 |
 | < 7.5 | Save `PO_SPEC_GAP_REPORT.md` only — do NOT draft a PO Spec, and therefore no PDF |
 
 In both cases: report the score, highlight the top 3 gaps by priority, and present the next steps to the user.
@@ -288,7 +259,7 @@ Architecture Team
 - **Subject line**: Always include the project name
 - **Score**: Show current score and the 7.5 threshold
 - **Question ordering**: HIGH priority first (Use Cases weight 2.5, Business Constraints 2.0, Business Objectives 1.5), then MEDIUM
-- **Questions**: Use the exact gap questions generated in Step 6, not summaries
+- **Questions**: Use the exact gap questions written in Step 5, not summaries
 - **No technical language**: The requester is a business stakeholder — keep questions business-focused
 - **Max 8 questions**: If more gaps exist, prioritize by weight and combine related questions
 - **Aspirational statements are always in the message**: every statement of the source that fails the checkability rule (`PO_SPEC_SCORING_GUIDE.md` § The checkability rule — not named, not closed, not dated, not observable, not measured) is listed, quoted verbatim and numbered `A1`, `A2`…, grouped by section, each with what is missing. A capability the source claims (agentic, AI-powered, real-time, omnichannel, self-service…) that no described use case requires is listed here too, asking for at least one use case that exercises it. Leave the section out only when there is none. It does not count toward the 8 questions
