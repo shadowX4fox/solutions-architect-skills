@@ -15,7 +15,10 @@
  * the project folder's name — kept when at least 10 characters long with a space or a hyphen, and not a technology the
  * project's components declare (a product name is everyone's). No project configured: skipped, exit 0 (CI, a contributor).
  *
- * Scanned: tracked files under scripts/, skills/, agents/, plugins/, hooks/, tools/, commands/ and evals/ — code, instructions,
+ * Institution packs: the base never names one, so the organization word of every pack installed on this machine
+ * (`sa-pack-<organization>`, from the install registry) is a term too, with or without a reference project.
+ *
+ * Scanned: tracked files under scripts/, skills/, agents/, plugins/, hooks/, tools/, commands/, evals/ and .claude/rules/ — code, instructions,
  * templates, tests, examples. Not scanned: changelogs, README, CLAUDE.md and docs/ (history may say where a rule was
  * measured), the vendored standards, and this check's own baseline.
  *
@@ -28,11 +31,12 @@
 import { execSync } from "child_process";
 import { createHash } from "crypto";
 import { existsSync, readFileSync, writeFileSync } from "fs";
+import { homedir } from "os";
 import { basename, join, resolve } from "path";
 
 const ROOT = resolve(import.meta.dir, "..");
 const BASELINE = join(ROOT, "scripts", "generic-baseline.json");
-const SCAN = /^(scripts|skills|agents|plugins|hooks|tools|commands|evals)\//;
+const SCAN = /^(scripts|skills|agents|plugins|hooks|tools|commands|evals|\.claude\/rules)\//;
 const TEXT = /\.(md|js|ts|tsx|json|sh|txt|ya?ml|html)$/;
 const SKIP = /(^|\/)CHANGELOG[^/]*\.md$|\/references\/design-language\/|\/bian-v14\/|node_modules|^scripts\/generic-baseline\.json$/;
 
@@ -54,6 +58,13 @@ export function termsOf(project: string, facts?: any): string[] {
   return [...new Set(raw)].filter((t) => t.length >= 10 && /[ -]/.test(t) && !tech.has(fold(t)));
 }
 
+/** The organization words of the packs installed here: `sa-pack-<organization>`, the pack's own name beside it. */
+export function packTerms(registry = join(process.env.CLAUDE_CONFIG_DIR || join(homedir(), ".claude"), "plugins", "installed_plugins.json")): string[] {
+  let names: string[] = [];
+  try { names = Object.keys(JSON.parse(readFileSync(registry, "utf-8")).plugins ?? {}); } catch { return []; }
+  return [...new Set(names.flatMap((n) => { const m = n.match(/^sa-pack-([a-z0-9][a-z0-9-]{3,})@/i); return m ? [m[1]] : []; }))];
+}
+
 export type Hit = { file: string; term: string; line: number; hash: string };
 export function scan(files: { path: string; text: string }[], terms: string[]): Hit[] {
   const hits: Hit[] = []; const folded = terms.map((t) => [t, fold(t)] as const);
@@ -64,11 +75,12 @@ export function scan(files: { path: string; text: string }[], terms: string[]): 
   return hits;
 }
 
-export function check(opts: { root?: string; projects?: string[]; terms?: string[]; files?: { path: string; text: string }[]; baseline?: string[] } = {}) {
+export function check(opts: { root?: string; projects?: string[]; terms?: string[]; packs?: string[]; files?: { path: string; text: string }[]; baseline?: string[] } = {}) {
   const root = opts.root ?? ROOT;
   const projects = opts.projects ?? referenceProjects(root);
-  if (!projects.length) return { status: "SKIPPED" as const, projects: 0, terms: 0, files: 0, hits: [] as Hit[], fresh: [] as Hit[], gone: [] as string[] };
-  const terms = opts.terms ?? [...new Set(projects.flatMap((p) => termsOf(p)))];
+  const packs = opts.packs ?? packTerms();
+  if (!projects.length && !packs.length) return { status: "SKIPPED" as const, projects: 0, terms: 0, files: 0, hits: [] as Hit[], fresh: [] as Hit[], gone: [] as string[] };
+  const terms = opts.terms ?? [...new Set([...projects.flatMap((p) => termsOf(p)), ...packs])];
   const files = opts.files ?? execSync("git ls-files", { cwd: root, encoding: "utf-8" }).split("\n").filter((p) => SCAN.test(p) && TEXT.test(p) && !SKIP.test(p) && existsSync(join(root, p))).map((p) => ({ path: p, text: readFileSync(join(root, p), "utf-8") }));
   const baseline = new Set(opts.baseline ?? (existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, "utf-8")).hashes : []));
   const hits = scan(files, terms);
@@ -89,8 +101,8 @@ if (import.meta.main) {
   else if (r.status === "SKIPPED") console.log("– generic: skipped — no reference project (.sa-reference-projects or SA_REFERENCE_PROJECTS)");
   else {
     if (args.includes("--list")) r.hits.forEach((h) => console.log(`  ${h.file}:${h.line}  ${h.term}`));
-    r.fresh.forEach((h) => console.error(`✗ ${h.file}:${h.line}: names \`${h.term}\` — a reference project's name. State the general case, or use a synthetic fixture.`));
-    console.log(`${r.fresh.length ? "✗" : "✓"} generic: ${r.terms} name(s) of ${r.projects} reference project(s) over ${r.files} file(s) — ${r.fresh.length} new, ${r.hits.length - r.fresh.length} in the baseline${r.gone.length ? `, ${r.gone.length} baseline entr(ies) gone (--update-baseline)` : ""}`);
+    r.fresh.forEach((h) => console.error(`✗ ${h.file}:${h.line}: names \`${h.term}\` — a reference project's name, or an institution pack's. State the general case, or use a synthetic fixture.`));
+    console.log(`${r.fresh.length ? "✗" : "✓"} generic: ${r.terms} name(s) of ${r.projects} reference project(s) and the packs installed here over ${r.files} file(s) — ${r.fresh.length} new, ${r.hits.length - r.fresh.length} in the baseline${r.gone.length ? `, ${r.gone.length} baseline entr(ies) gone (--update-baseline)` : ""}`);
   }
   process.exit(r.status === "FAIL" ? 1 : 0);
 }

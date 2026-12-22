@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 10.1.0 is the first public release. Earlier versions were developed privately and their history is not published.
 
+## [11.12.2] - 2026-12-21
+
+### Fixed
+- **The analysis workflow never merges a person's pull request**: the label `analysis-automerge`, or the dispatch input, was enough to make one automatic. It now reads who opened it, and only the workflows' own identity counts. A repository that has `architecture-analysis.yml` must replace its copy — moving the pin is not enough.
+- **The Azure Pipelines template runs the current plugin**: its pin had stayed at v10.10.3.
+- **The size budget of a principle holds at any heading level**: principles written at H2 or H4 were passed without being measured, also at a release.
+
+### Added
+- Checks for rules only text held: every CI template pinned to this version, each agent's tools and pins, compliance outputs read by nothing but the command center, npm packages loaded through their pin, retired design-language codes, and an installed institution pack never named in the base. The tests of sa-alia run in `bun run check` and in CI.
+
+### Changed
+- For who maintains the plugin: `CLAUDE.md` carries the rules (147 KB to 36 KB), and the detail of each skill, script and contract is a path-scoped rule in `.claude/rules/`, held by `check:rules`.
+
+### Upgrade
+- In an architecture repository with the analysis workflow, "upgrade the architecture workflows" shows the difference; name `architecture-analysis.yml` to replace it.
+
 ## [11.12.1] - 2026-12-21
 
 ### Fixed

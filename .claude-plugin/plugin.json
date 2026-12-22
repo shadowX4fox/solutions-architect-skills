@@ -1,6 +1,6 @@
 {
   "name": "sa-skills",
-  "version": "11.12.1",
+  "version": "11.12.2",
   "dependencies": [
     "sa-records",
     "sa-requirements",

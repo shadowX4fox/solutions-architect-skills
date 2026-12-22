@@ -364,7 +364,7 @@ residual severity — the ids the command center lights up.
 4. **The merge.**
    - State kept: the `architecture-analysis` status passes, and an automatic pull request (Tier 0) merges.
    - State moved: the pull request waits for the architect's `analysis-accepted`.
-   - A person's pull request is never merged by the workflow.
+   - A person's pull request is never merged by the workflow, even with the label `analysis-automerge`.
 
 Alia's comment opens on a picture of the verdict: each lens before → after, and what rose.
 

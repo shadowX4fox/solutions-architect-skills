@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { mkdtempSync, mkdirSync, writeFileSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
-import { check, referenceProjects, scan, termsOf } from "./check-generic";
+import { check, packTerms, referenceProjects, scan, termsOf } from "./check-generic";
 
 const FACTS = {
   components: [
@@ -35,7 +35,7 @@ describe("check-generic", () => {
     expect(first).toMatchObject({ status: "FAIL", fresh: [{ file: "skills/x/a.js", line: 1 }] });
     expect(run([first.fresh[0]!.hash])).toMatchObject({ status: "PASS", fresh: [] });
     expect(run([first.fresh[0]!.hash, "0000000000000000"]).gone).toEqual(["0000000000000000"]);
-    expect(check({ root: dir, projects: [] }).status).toBe("SKIPPED");
+    expect(check({ root: dir, projects: [], packs: [] }).status).toBe("SKIPPED");
     expect(referenceProjects(dir, `${join(dir, "proj")}:${join(dir, "missing")}`)).toEqual([join(dir, "proj")]);   // only a path holding ARCHITECTURE.md
     writeFileSync(join(dir, ".sa-reference-projects"), `# mine\n${join(dir, "proj")}\n`);
     expect(referenceProjects(dir, undefined)).toEqual([join(dir, "proj")]);
@@ -44,5 +44,14 @@ describe("check-generic", () => {
   test("the repository holds no new name of a configured reference project", () => {
     const r = check();
     expect(r.fresh.map((h) => `${h.file}:${h.line} ${h.term}`)).toEqual([]);   // SKIPPED (no project configured) passes too
+  });
+
+  test("an installed institution pack's organization word is a term, with no reference project configured", () => {
+    const reg = join(mkdtempSync(join(tmpdir(), "generic-packs-")), "installed_plugins.json");
+    writeFileSync(reg, JSON.stringify({ plugins: { "sa-pack-acmebank@market": [], "sa-records@market": [] } }));
+    expect(packTerms(reg)).toEqual(["acmebank"]); expect(packTerms(join(reg, "none"))).toEqual([]);
+    const r = check({ projects: [], packs: packTerms(reg), files: [{ path: "skills/x/a.md", text: "as AcmeBank does" }], baseline: [] });
+    expect(r.status).toBe("FAIL"); expect(r.fresh[0].term).toBe("acmebank");
+    expect(check({ projects: [], packs: [], files: [], baseline: [] }).status).toBe("SKIPPED");
   });
 });

@@ -15,4 +15,8 @@ jobs:
         with:
           bun-version: 1.4.4
       - run: bun install --frozen-lockfile
+      # sa-alia's tests import `claude-code/testing`: they run under Claude Code, which needs no sign-in for them
+      - run: npm install -g @anthropic-ai/claude-code@2.1.348
       - run: bun run check
+        env:
+          SA_REQUIRE_ALIA_TESTS: "1"

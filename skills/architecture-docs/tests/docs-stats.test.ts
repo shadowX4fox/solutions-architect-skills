@@ -65,6 +65,19 @@ describe("docs-stats report", () => {
     expect(rep().findings.some((x: { where: string }) => x.where === "principle 2")).toBe(false);
   });
 
+  test("the principles' heading level is the document's: the same budgets at H2, H3 and H4, anchored or not", () => {
+    const doc = (h: string, anchor: boolean) => [
+      "## 3. Architecture Principles", `${h} 1. Separation of Concerns${anchor ? " <!-- PRINCIPLE: Separation of Concerns -->" : ""}`,
+      "**Description:** <!-- LABEL: Description -->", "One rule. And a second sentence.",
+      "**Implementation:** <!-- LABEL: Implementation -->", ..."abcdef".split("").map((x) => `- ${x}`),
+      `${h} 2. High Availability`, "**Description:** <!-- LABEL: Description -->", "One rule.", ""].join("\n");
+    for (const h of ["##", "###", "####"]) for (const anchor of [true, false]) {
+      const got = stats.principleFindings(doc(h, anchor), "docs/02.md").map((x: { where: string; rule: string }) => `${x.where} ${x.rule}`);
+      expect([h, anchor, got]).toEqual([h, anchor, ["principle 1 principle-description", "principle 1 principle-implementation"]]);
+    }
+    expect(stats.principleFindings("## 3. Architecture Principles\n\nNothing yet.\n", "docs/02.md")).toEqual([]);
+  });
+
   test("a hand-drawn end-to-end sequence is reported (the section is flow-compose.js's), a phase panel is not", () => {
     expect(rules()).not.toContain("phase-diagrams");
     const f = rep().findings.find((x: { rule: string }) => x.rule === "hand-drawn-e2e");

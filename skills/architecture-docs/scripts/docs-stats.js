@@ -81,21 +81,26 @@ const budgetFor = (r) => { for (const [rx, b] of BUDGETS) if (rx.test(r)) return
 // A prose paragraph: not a table row, heading, comment, quote, fence, list item or label line
 const isParagraph = (l) => l.trim() && !/^(\||#|<|>|```|[-*] |\d+[.)] |\*\*[^*]+\*\*:?\s*(<!--)?\s*$)/.test(l.trim());
 
-// ---- principle blocks: one per `### N.` heading; labels resolved by anchor first, then by word
+// ---- principle blocks: one per numbered heading, at the level the document gives its principles; labels resolved by anchor first, then by word
 function principleFindings(text, file) {
   const out = [];
-  const blocks = text.split(/^(?=### \d+\.)/m).filter(b => /^### \d+\./.test(b));
+  // the level is the document's, never pinned: the anchored principles' own, else that of the numbered heading over the first Description
+  const anchored = text.match(/^(#{2,6}) \d+\.[^\n]*<!--\s*PRINCIPLE:/m);
+  const first = text.search(/^.*(?:LABEL:\s*Description\b|^\*\*(?:Description|Descripción)\b)/m);
+  const over = anchored || (first < 0 ? null : [...text.slice(0, first).matchAll(/^(#{2,6}) \d+\./gm)].pop());
+  if (!over) return out;
+  const n0 = over[1].length, head = new RegExp(`^#{${n0}} (\\d+)\\.`), stop = new RegExp(`^#{1,${n0}} `);
+  const blocks = text.split(new RegExp(`^(?=#{${n0}} \\d+\\.)`, 'm')).filter(b => head.test(b));
   const label = (b, anchor, wordsRx) => {
     const lines = b.split('\n');
     let i = lines.findIndex(l => l.includes('LABEL: ' + anchor) || (!/LABEL:/.test(l) && wordsRx.test(l)));
     if (i < 0) return null;
     const body = [];
-    for (i = i + 1; i < lines.length; i++) { if (/^\*\*[^*]+\*\*:?/.test(lines[i]) || /^### /.test(lines[i])) break; body.push(lines[i]); }
+    for (i = i + 1; i < lines.length; i++) { if (/^\*\*[^*]+\*\*:?/.test(lines[i]) || stop.test(lines[i])) break; body.push(lines[i]); }
     return body;
   };
   blocks.forEach(b => {
-    const name = (b.match(/^### (\d+)\.\s*([^<\n]+)/) || [])[2] || '?';
-    const n = (b.match(/^### (\d+)\./) || [])[1];
+    const n = b.match(head)[1];
     const d = label(b, 'Description', /^\*\*(Description|Descripción)\*\*:?/);
     const im = label(b, 'Implementation', /^\*\*(Implementation|Implementación)\*\*:?/);
     const t = label(b, 'Trade-offs', /^\*\*(Trade-offs|Compromisos|Contrapartidas)\*\*:?/);
@@ -107,7 +112,6 @@ function principleFindings(text, file) {
     const long = ib.concat(tb).filter(l => words(l.replace(/^\s*[-*] /, '')) > PRINCIPLE.bulletWords).length;
     if (long) out.push({ file, rule: 'principle-bullet-length', shape: true, where: `principle ${n}`, detail: `${long} bullet(s) over ${PRINCIPLE.bulletWords} words — split, or move the detail to the ADR it cites` });
     if (tb.length > PRINCIPLE.tradeoffBullets) out.push({ file, rule: 'principle-tradeoffs', shape: true, where: `principle ${n}`, detail: `${tb.length} bullets — budget ≤ ${PRINCIPLE.tradeoffBullets}` });
-    void name;
   });
   return out;
 }
@@ -267,4 +271,4 @@ if (require.main === module) {
   process.exit((args.includes('--strict') && rep.findings.length) || rep.blocking ? 1 : 0);
 }
 
-module.exports = { report, render, BUDGETS, PRINCIPLE, CHANGELOG_ENTRY_BUDGET, RISK_CELL_WORDS, RISK_COLUMN_WORDS, INTEGRATION_BLOCK_WORDS, DESCRIPTOR_CAP, ADR_BODY_WORDS, ADR_SECTION_WORDS, TDR_BODY_WORDS, TDR_SECTION_WORDS, LOG_ENTRY_WORDS, recordFindings, recordSections };
+module.exports = { report, principleFindings, render, BUDGETS, PRINCIPLE, CHANGELOG_ENTRY_BUDGET, RISK_CELL_WORDS, RISK_COLUMN_WORDS, INTEGRATION_BLOCK_WORDS, DESCRIPTOR_CAP, ADR_BODY_WORDS, ADR_SECTION_WORDS, TDR_BODY_WORDS, TDR_SECTION_WORDS, LOG_ENTRY_WORDS, recordFindings, recordSections };

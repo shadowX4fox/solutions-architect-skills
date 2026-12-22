@@ -64,6 +64,13 @@ describe("check", () => {
     expect(check(tree(files([]), cat(true))).errors).toEqual([]);
     expect(check(tree(files(["ux"]), cat(true))).errors.join()).toContain("plugins/ux: optional, yet in sa-skills' dependencies");
   });
+  test("a CI template pinned to another version of the plugin fails, in the GitHub form and in Azure's", () => {
+    const files = (azure: string) => ({ ...base, ".claude-plugin/plugin.json": JSON.stringify({ name: "sa-skills", version: "2.0.0" }),
+      "skills/a/ci/gates.yml": "env:\n  SA_PLUGIN_REF: v2.0.0   # the pin\n",
+      "skills/a/ci/service/azure.yml": `variables:\r\n  - name: SA_PLUGIN_REF\r\n    value: ${azure}\r\n` });
+    expect(check(tree(files("v2.0.0"), catalog([]))).errors).toEqual([]);
+    expect(check(tree(files("v1.9.0"), catalog([]))).errors).toEqual(["skills/a/ci/service/azure.yml: SA_PLUGIN_REF is v1.9.0, sa-skills is 2.0.0"]);
+  });
   test("standalone with ARCHITECTURE.md in needs fails", () => {
     const c = catalog([]);
     c.skills.a.needs = ["ARCHITECTURE.md"] as never;

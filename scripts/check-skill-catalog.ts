@@ -141,6 +141,16 @@ export function scan(skillsDirOrRoot: string, agents: Record<string, string> = {
   return edges;
 }
 
+/** Every YAML file under a skill's `ci/` folder. */
+function ciTemplates(root: string): string[] {
+  const walk = (d: string, inCi: boolean): string[] => !existsSync(d) ? [] : readdirSync(d, { withFileTypes: true }).flatMap((e) => {
+    if (e.name === "node_modules" || e.name === "tests") return [];
+    const p = join(d, e.name);
+    return e.isDirectory() ? walk(p, inCi || e.name === "ci") : inCi && /\.ya?ml$/.test(e.name) ? [p] : [];
+  });
+  return [...walk(join(root, "skills"), false), ...walk(join(root, "plugins"), false)].sort();
+}
+
 export function check(root: string): { errors: string[]; catalog: Catalog; edges: Edges } {
   const catalog: Catalog = JSON.parse(readFileSync(join(root, "scripts", "skill-catalog.json"), "utf-8"));
   const errors: string[] = [];
@@ -214,6 +224,14 @@ export function check(root: string): { errors: string[]; catalog: Catalog; edges
       if (catalog.plugins?.[name]?.optional) { if (isDep) errors.push(`plugins/${name}: optional, yet in sa-skills' dependencies — remove it there, or drop \`optional\``); }
       else if (!isDep) errors.push(`plugins/${name}: not in sa-skills' dependencies`);
     }
+  }
+
+  // the CI templates' pin of the plugin: a project copies the file, so one left behind runs an old plugin there
+  const version = (() => { try { return JSON.parse(readFileSync(join(root, ".claude-plugin", "plugin.json"), "utf-8")).version; } catch { return null; } })();
+  if (version) for (const f of ciTemplates(root)) {
+    const text = readFileSync(f, "utf-8").replace(/\r\n?/g, "\n");
+    for (const m of text.matchAll(/SA_PLUGIN_REF(?::[ \t]*|\n\s*value:[ \t]*)["']?(v\d[\w.-]*)/g))
+      if (m[1] !== `v${version}`) errors.push(`${relative(root, f).replace(/\\/g, "/")}: SA_PLUGIN_REF is ${m[1]}, sa-skills is ${version}`);
   }
 
   const readme = join(root, "README.md");
