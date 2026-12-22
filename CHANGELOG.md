@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 10.1.0 is the first public release. Earlier versions were developed privately and their history is not published.
 
+## [11.13.0] - 2026-12-21
+
+### Changed
+- **An institution pack installed for the user applies only to the projects that declare it.** Until now a project that declared nothing took every installed pack: its brand skin, design language, architecture types, frameworks and defaults. Now it takes none, and `packs.js` names the pack as `not applied`. A pack installed at project or local scope still applies to its project without a declaration.
+- `/setup` asks once whether the project uses a pack that is installed and not declared, and records the answer.
+- `packs.js --declare all` writes `"packs": "all"`; it used to remove the key.
+
+### Upgrade
+- A project that uses a pack without declaring it must declare it: `bun <sa_skills_dir>/scripts/shared/packs.js --declare <pack> --project <dir>`, or run `/setup` and answer. An architecture type that only the pack provides is not recognized until then.
+
 ## [11.12.2] - 2026-12-21
 
 ### Fixed

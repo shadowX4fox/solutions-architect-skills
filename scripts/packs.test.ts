@@ -48,13 +48,17 @@ describe('discovery', () => {
     expect(r.from).toBe('sa-pack-a'); expect(r.warnings.join()).toMatch(/provided by sa-pack-a and sa-pack-b/);
     [a, b].forEach((d) => rmSync(d, { recursive: true }));
   });
-  test('the install registry: a user-scope pack, and a project-scope one only inside its project', () => {
+  test('the install registry: a project-scope pack applies inside its project; a user-scope one only where a project declares it', () => {
     const user = makePack('sa-pack-user', { provides: {} }), proj = makePack('sa-pack-proj', { provides: {} });
     const cfg = mkdtempSync(join(tmpdir(), 'sa-cfg-')), project = mkdtempSync(join(tmpdir(), 'sa-proj-'));
     const reg = join(cfg, 'installed_plugins.json');
     writeFileSync(reg, JSON.stringify({ version: 2, plugins: { 'sa-pack-user@m': [{ scope: 'user', installPath: user }], 'sa-pack-proj@m': [{ scope: 'project', projectPath: project, installPath: proj }] } }));
-    expect(P.findPacks({ env: '', registry: reg, project }).packs.map((p: any) => p.name).sort()).toEqual(['sa-pack-proj', 'sa-pack-user']);
-    expect(P.findPacks({ env: '', registry: reg, project: tmpdir() }).packs.map((p: any) => p.name)).toEqual(['sa-pack-user']);
+    expect(P.findPacks({ env: '', registry: reg, project }).packs.map((p: any) => p.name)).toEqual(['sa-pack-proj']);
+    expect(P.findPacks({ env: '', registry: reg, project: tmpdir() })).toMatchObject({ packs: [], undeclared: ['sa-pack-user'], warnings: [] });
+    const o = { env: '', registry: reg, project }, names = () => P.findPacks(o).packs.map((p: any) => p.name).sort();
+    P.declarePacks(project, 'sa-pack-user'); expect(names()).toEqual(['sa-pack-user']);
+    P.declarePacks(project, 'all'); expect(names()).toEqual(['sa-pack-proj', 'sa-pack-user']); expect(P.findPacks(o).undeclared).toEqual([]);
+    P.declarePacks(project, 'none'); expect(names()).toEqual([]);
     [user, proj, cfg, project].forEach((d) => rmSync(d, { recursive: true }));
   });
 });
@@ -77,7 +81,7 @@ describe('the project chooses its packs (.sa-skills/project.json "packs")', () =
     expect(r.warnings.join()).toMatch(/sa-pack-gone: named in .* not installed/);
     [a, b, p].forEach((x) => rmSync(x, { recursive: true }));
   });
-  test('the key absent — every pack; a subfolder of the project reads the same file', () => {
+  test('the key absent — a pack in SA_PACKS, set on purpose, still applies; a subfolder of the project reads the same file', () => {
     const a = makePack('sa-pack-a', {}), p = project(undefined), q = project([]);
     expect(P.findPacks({ env: a, noRegistry: true, project: p }).packs.map((x: any) => x.name)).toEqual(['sa-pack-a']);
     mkdirSync(join(q, 'docs'));
@@ -89,9 +93,18 @@ describe('the project chooses its packs (.sa-skills/project.json "packs")', () =
     expect(P.declarePacks(p, 'none').packs).toEqual([]);
     expect(JSON.parse(readFileSync(join(p, '.sa-skills', 'project.json'), 'utf8'))).toEqual({ support: 'run', packs: [] });
     expect(P.declarePacks(p, 'sa-pack-a, sa-pack-b').packs).toEqual(['sa-pack-a', 'sa-pack-b']);
-    expect(P.declarePacks(p, 'all').packs).toBeNull();
-    expect(JSON.parse(readFileSync(join(p, '.sa-skills', 'project.json'), 'utf8'))).toEqual({ support: 'run' });
+    expect(P.declarePacks(p, 'all').packs).toBe('all');
+    expect(JSON.parse(readFileSync(join(p, '.sa-skills', 'project.json'), 'utf8'))).toEqual({ support: 'run', packs: 'all' });
     rmSync(p, { recursive: true });
+  });
+  test('a user-scope pack gives an undeclared project nothing: no default, skin, type or design language', () => {
+    const d = makePack('sa-pack-acme', { provides: { designLanguage: 'dl', skins: 'skins', architectureTypes: 'types', frameworks: 'fw' }, defaults: { theme: 'acme', docLanguage: 'es' } }, { 'dl/llms-rules.txt': 'x', 'skins/.keep': '', 'types/.keep': '', 'fw/.keep': '' });
+    const p = project(undefined), reg = join(p, 'installed_plugins.json'), o = { env: '', registry: reg, project: p };
+    writeFileSync(reg, JSON.stringify({ plugins: { 'sa-pack-acme@m': [{ scope: 'user', installPath: d }] } }));
+    expect([P.defaults(o), P.skinDirs(o), P.typeDirs(o), P.frameworkDirs(o), P.assetPath('design-language', o).from === 'sa-pack-acme']).toEqual([{}, [], [], [], false]);
+    P.declarePacks(p, 'sa-pack-acme');
+    expect([P.defaults(o).theme, P.skinDirs(o).length, P.typeDirs(o).length, P.frameworkDirs(o).length, P.assetPath('design-language', o).from]).toEqual(['acme', 1, 1, 1, 'sa-pack-acme']);
+    [d, p].forEach((x) => rmSync(x, { recursive: true }));
   });
   test('the command center of a project with "packs": [] carries no pack skin', () => {
     const skin = join(import.meta.dir, '..', 'plugins', 'sa-visualization', 'skills', 'architecture-command-center', 'skins', 'atlas');

@@ -251,11 +251,12 @@ mode**), the pack skins, and why any pack was skipped (a `base` range that exclu
 twice, two packs providing the same thing). When the project's `.sa-skills/project.json` carries `"packs"`, a
 `project packs:` line names the ones it keeps and the ones it leaves out.
 
-A project outside the organization a user-scope pack belongs to (open source, a client's, a demo) opts out with
-`bun "$plugin_dir/scripts/shared/packs.js" --declare none --project "$PWD"` — run it only when the user
-asks for it.
+Display its stdout verbatim. No pack is a normal, fully working setup.
 
-Display its stdout verbatim. **This step is informational** — no pack is a normal, fully working setup. A `⚠` line
+A `not applied:` line names a pack installed for the user that this project has not declared: nothing of it is used here.
+Ask once (`AskUserQuestion`) whether this project uses it — each pack named, and **none** — and record the answer with
+`bun "$plugin_dir/scripts/shared/packs.js" --declare <name,…|none> --project "$PWD"`. Never declare a pack without that answer.
+Without the line, ask nothing. A `⚠` line
 names what to do: update the pack (`claude plugin update <pack>`), or the base, until the ranges meet.
 
 ## Step 12 — Check a RUN-team repository's labels

@@ -75,16 +75,24 @@ A plugin whose root carries `sa-pack.json`:
    marketplace, whose root carries `sa-pack.json`: the user-scope install, and a project- or local-scope install whose
    project is the working directory or an ancestor.
 
-**A project chooses its packs** (10.6.0). A user-scope pack applies to every project on the machine, including one
-outside its organization (an open-source project, a client's, a demo), where its brand skin, design language,
-architecture type and defaults do not belong. `.sa-skills/project.json` — the nearest one at or above the working
-directory — narrows it: `"packs": []`, no pack; `"packs": ["<name>", …]`, only those; the key absent, every pack found.
-The resolver applies it before anything else, so every reader sees the same set, and reports the packs it left out.
+**A project chooses its packs.** A user-scope pack is available to every project on the machine and applies to none by
+itself: an open-source project, a client's or a demo must not take an organization's brand skin, design language,
+architecture type or defaults by accident. `.sa-skills/project.json` — the nearest one at or above the working directory —
+says which apply:
+
+| `"packs"` | What applies |
+|-----------|--------------|
+| absent | A pack installed at project or local scope for this project (installing it there is the choice). A user-scope one is reported as `not applied` |
+| `["<name>", …]` | Only those |
+| `"all"` | Every pack found |
+| `[]` | None, not even one installed in the project |
+
+Every reader sees the same set. `SA_PACKS`, set on purpose for a run, applies where the key is absent.
 
 ```bash
 bun <sa_skills_dir>/scripts/shared/packs.js --declare none         # this project uses no institution pack
 bun <sa_skills_dir>/scripts/shared/packs.js --declare sa-pack-acme # only this one
-bun <sa_skills_dir>/scripts/shared/packs.js --declare all          # the key removed: every pack found
+bun <sa_skills_dir>/scripts/shared/packs.js --declare all          # every pack found
 ```
 
 **Precedence, most specific first**: the project, then a pack, then the base's own copy. For skins it is additive —
@@ -106,4 +114,5 @@ claude plugin marketplace add <the organization's marketplace repository>
 claude plugin install sa-pack-acme@<marketplace> --scope user      # or --scope project, in one architecture repo
 ```
 
-Then `/setup` in a project shows the pack in its last step.
+Then `/setup` in a project shows the pack and, when it was installed at user scope and the project declares nothing, asks
+whether this project uses it.
