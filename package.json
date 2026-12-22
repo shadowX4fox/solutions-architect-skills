@@ -17,8 +17,9 @@
     "check:lazyload": "bun scripts/check-lazyload-sizes.ts",
     "check:encoding": "bun scripts/check-text-encoding.ts",
     "check:catalog": "bun scripts/check-skill-catalog.ts",
+    "check:rules": "bun scripts/check-rules.ts",
     "check:generic": "bun scripts/check-generic.ts",
-    "check": "bun run typecheck && bun run check:frontmatter && bun run check:agents && bun run check:lazyload && bun run check:encoding && bun run check:catalog && bun run check:generic && bun run bundle:check && bun test && bun run test:snapshot",
+    "check": "bun run typecheck && bun run check:frontmatter && bun run check:agents && bun run check:lazyload && bun run check:encoding && bun run check:catalog && bun run check:generic && bun run check:rules && bun run bundle:check && bun test && bun run test:snapshot",
     "bundle:handoff-agent": "bun tools/bundle-handoff-agent.ts",
     "bundle:check": "bun tools/bundle-handoff-agent.ts --check"
   },

@@ -1,0 +1,8 @@
+---
+paths:
+  - "plugins/sa-requirements/skills/architecture-capability-alignment/**"
+---
+
+# architecture-capability-alignment
+
+Maps the PO Spec onto the **capability framework the project declares** (`scripts/shared/frameworks.js`, 10.1.0): **BIAN** (banking) or **CROSS-INDUSTRY** (the Turbo EA cross-industry map — 9 Domains › 41 Capability Groups › 223 Capabilities, CC BY 4.0, `references/cross-industry/` with its NOTICE, rebuilt by `scripts/build-turbo-ea-corpus.js`), or a pack's (`provides.frameworks`); `--framework <id>`, default the declared one; another framework's report is `CAPABILITY_ALIGNMENT.md` (`ALIGNMENT_FRAMEWORK` / `ALIGNMENT_VERSION: 1.0`, its own level names, no Diagram ID Segments and no API Surface) and BIAN's is unchanged. For BIAN: the **BIAN Service Landscape v14.0.0 as published** — 8 Business Areas (Business Management, Resource Management, Finance And Risk Management, Operations, Products, Customers, Channels, Business Development), 43 Business Domains, 341 Service Domains → `BIAN_ALIGNMENT.md` at project root (report v3.0). **Mandatory gate once a framework is declared** before `architecture-docs` Workflow 1 (Step 0.3 — no `SKIP` override; a project may declare `none`; cascades-skip when the PO Spec gate was skipped). BIAN's open corpus is bundled at `references/bian-v14/`; an institution pack's full landscape replaces it. Emits `DOM`/`CAP` **Diagram ID Segments** and an **API Surface** table of published BIAN semantic APIs; the Summary and impacted-capability lists are lifted into Section 1.5 of `docs/01-system-overview.md` during architecture creation. No governance rules, cross-cutting findings or owner counterparts — BIAN publishes none.

@@ -1,0 +1,8 @@
+---
+paths:
+  - "plugins/sa-delivery/**"
+---
+
+# The sa-delivery plugin
+
+- `plugins/sa-delivery/` — **the `sa-delivery` plugin** (marketplace source `./plugins/sa-delivery`; 8.128.0, moves with sa-skills): the delivery category — `architecture-dev-handoff` (the handoff kit, its payload, gate and contract checks), `architecture-docs-export` (the Word exports) and `architecture-index-export` (the MCP index bundle and build packs) — with the six agents they dispatch (`agents/generators/{ekonte,settei,seam,cutsheet,handoff-asset,docs-export}-generator.md`, invoked `sa-delivery:generators:<name>`). Invoked as `sa-delivery:<skill>`; `sa-skills` depends on it. It reads the architecture through sa-skills — the facts ledger, the explorer, the judge, the name resolver, the Mermaid and integration helpers, the Design Language Standard (optional) — and renders documents through sa-skills' `tools/docgen`, all found by `plugins/sa-delivery/scripts/sa-skills.js` (`--sa-skills`, `SA_SKILLS_DIR`, the repo layout, the install registry), which stops with the install command when sa-skills is absent; the skill steps name it `[sa_skills_dir]`. **The contract checks' npm packages stay sa-skills'** (`@redocly/openapi-core`, `graphql`, `avsc`, `libpg-query`, `node-sql-parser`, `protobufjs` in the root `package.json`): `contract-check.js` loads them with `requireFromSaSkills`, because an installed sa-delivery has no `node_modules` of its own, so one `bun install` in sa-skills' directory covers both and `/setup` Step 10 is unchanged. The delivered documents' stamps (`<!-- managed by sa-skills:architecture-dev-handoff -->`, the manifest's `generator`) keep their value — `kit-check.js` gates on the marker, and a kit delivered before the split must still pass.

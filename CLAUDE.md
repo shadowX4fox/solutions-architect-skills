@@ -36,9 +36,9 @@ bash scripts/build-release.sh
 bun scripts/session-cost.ts ~/.claude/projects/<cwd-slug>/ [--top N] [--json]
 ```
 
-**Where the detail is**: this file is loaded in every session of this repository, so it carries the rules and one line per thing. `docs/MAINTAINER_REFERENCE.md` carries the detail — one section per skill, script and contract. **Before changing a skill, a script or a contract, read its section there** (`rg -n '^##' docs/MAINTAINER_REFERENCE.md` for the line, then that range — never the whole file), and its `SKILL.md`. A new behavior is written there, or in the skill; a line is added here only when every session needs it. The measurements and the history are in `docs/DESIGN_NOTES.md`.
+**Where the detail is**: this file is loaded in every session of this repository, so it carries the rules and one line per thing. The detail of each skill, script and contract is a path-scoped rule in `.claude/rules/`, which Claude Code loads when a session reads or edits a file its `paths` name; `bun scripts/check-rules.ts --for <file>` lists the rules a file brings. **A shell command that writes (`sed -i`, a script) loads none: read the file first, with Read or `cat`** (a sub-agent loads them the same way). A new behavior is written in its rule, or in the skill; a line is added here only when every session needs it. `bun run check:rules` fails on a rule whose glob matches nothing, a skill or agent without a rule, and this file over 40 KB. The measurements and the history are in `docs/DESIGN_NOTES.md`.
 
-**Edits confirm first, never plan mode**: a consumer project's architecture edits run without plan mode — every doubt asked (`AskUserQuestion`), the change set shown before → after and approved before any write. RUN teams (Tier 0 requests, escalations, unattended builds) are a policy for the components' repositories, never for the architecture repository: `docs/RUN_TEAMS.md`, and § RUN teams of the reference.
+**Edits confirm first, never plan mode**: a consumer project's architecture edits run without plan mode — every doubt asked (`AskUserQuestion`), the change set shown before → after and approved before any write. RUN teams (Tier 0 requests, escalations, unattended builds) are a policy for the components' repositories, never for the architecture repository: `docs/RUN_TEAMS.md` and the rule `run-teams.md`.
 
 **Edits are surgical** (8.32.2): when it will not affect the end result, edit a file at the lines that change rather than rewrite it — a `Write` of a whole document is for a file that does not exist yet or whose greater part changes. The rule ships to every consumer project through the CLAUDE.md pointer block `/setup` writes (§ *Edits are surgical*), and Workflow 2 step 4 restates it; the editor's "a finding that names a line is an edit, not a dispatch" (8.31.1) is the same rule at the orchestration level.
 
@@ -92,7 +92,7 @@ When the user types any of these phrases, the correct FIRST action is to invoke 
 | `restyle architecture` · `fix documentation prose` · `apply prose style` · `migrate to prose contract` | `sa-skills:architecture-docs` | Workflow 12 — Prose Style Retrofit. `/restyle-architecture` invokes it |
 | `regenerate explorer headers` · `add explorer headers` · `backfill explorer headers` | `sa-skills:architecture-explorer-headers` | Backfill `<!-- EXPLORER_HEADER -->` blocks into legacy `docs/NN-*.md` and `docs/components/**/*.md`. Slash-command alias: `/regenerate-explorer-headers` (with optional `--force`, `--dry-run`, or `<path-glob>`). |
 
-What each skill does beyond that line: `docs/MAINTAINER_REFERENCE.md` § Skills, under the skill's name.
+What each skill does beyond that line: the rule of its name in `.claude/rules/`.
 
 **CRITICAL — release vs export are different skills**: "release my architecture" is the Draft → Released lifecycle (`architecture-lifecycle` — bumps version, writes CHANGELOG, creates `architecture-v{version}` git tag). "export my architecture" is `.docx` generation (`architecture-docs-export`). These MUST NOT be confused. If phrasing is ambiguous, default to `architecture-lifecycle` for release phrasing and `architecture-docs-export` for "word", "docx", "deliverable", "executive summary document" phrasing.
 
@@ -117,7 +117,8 @@ Six plugins move together with one version — sa-skills and the five it depends
 | `scripts/plugin-root.ts` | The one answer to where the plugin is installed — never a Glob over `~/.claude/plugins/cache/` |
 | `scripts/skill-catalog.json` | One category per skill and its `depends_on`; `bun run check:catalog` fails on an undeclared cross-skill coupling |
 | `tools/docgen/` | Word and PDF generation, a workspace member: `bun install` from the repo root |
-| `docs/` | User documentation, plus `MAINTAINER_REFERENCE.md` and `DESIGN_NOTES.md` |
+| `docs/` | User documentation, plus `DESIGN_NOTES.md` |
+| `.claude/rules/` | The detail of each skill, script and contract, loaded by path; not shipped in the release package |
 
 **Between plugins**: a plugin reaches sa-skills through its own `scripts/sa-skills.js` (`--sa-skills`, `SA_SKILLS_DIR`, the repo layout, the install registry); skill steps name it `[sa_skills_dir]`. sa-skills reaches sa-records, sa-requirements and sa-visualization through the copy under `plugins/` in its own root.
 
@@ -133,7 +134,7 @@ Six plugins move together with one version — sa-skills and the five it depends
 - **Analysis pipeline**: `analysis-prepare.js` cuts a payload, the agent writes a fill, `render-analysis.js` renders and checks it. An agent never explores the corpus or types a report.
 - **Payloads**: `section-prepare.js`, `diagram-prepare.js`, `principle-gate-prepare.js`, `handoff-prepare.js` and `adr-prepare.js` cut what a writer reads, instead of the guides whole.
 - **Gates**: `principle-check.js`, `prose-check.js`, `docs-stats.js`, `label-check.js`, `mermaid-check.js`, `flow-check.js`, `integration-check.js`, `tdr-check.js`, `kit-check.js`, `contract-check.js`. Run the script, never the rules by hand; a finding that names a line is an edit at that line, never a re-dispatch.
-- **Judge**: every semantic verdict over candidates code found is one typed question to `scripts/judge.js` — never a private lexicon or substring test. The default engine, `agent`, writes worksheets the `worksheet-judge` agent answers; there is no fallback, so an unanswered item is **undecided**, reported and never guessed. Counts, arithmetic, dates and thresholds are never judged. Read the reference's § Judge before changing a judged site: its rules were settled by measurement.
+- **Judge**: every semantic verdict over candidates code found is one typed question to `scripts/judge.js` — never a private lexicon or substring test. The default engine, `agent`, writes worksheets the `worksheet-judge` agent answers; there is no fallback, so an unanswered item is **undecided**, reported and never guessed. Counts, arithmetic, dates and thresholds are never judged. Read the rule `judge.md` before changing a judged site, wherever the caller lives: it was settled by measurement.
 - **Packages**: every npm `require` goes through `scripts/shared/pinned.js` (`pinnedRequire`), or through sa-delivery's `requireFromSaSkills`. Runtime is **Bun only**; `node` is not an authorized runtime.
 - **Document export**: `bun run tools/docgen/generate-doc.js --type solution-architecture|adr|handoff|po-spec --input <file.md> --output <file> [--format docx|pdf] [--lang en|es] [--mermaid auto|on|off]`. The PDF font drops what it cannot map: extend `GLYPH_MAP` in `render-pdf.js`. Every degraded Mermaid path keeps the diagram's source.
 
@@ -161,7 +162,7 @@ Detailed per-skill documentation lives in each `skills/<skill-name>/SKILL.md` �
 4. **Development Handoff** (Dev Team) → `architecture-dev-handoff` → per-component handoffs + assets
    - **Architecture Index** (CI, after each release) → `architecture-index-export` → the `sa-index/1` bundle an MCP server serves to developers' IDEs: search at the tag, build packs once the regenerated kit is committed
 
-**Workflow 1's gates**, in order: documentation language (Step 0.1, no skip), PO Spec (four routes, `SKIP PO SPEC` among them), capability alignment (Step 0.3; a declared framework requires its report, `none` passes), HLD intake (Step 0.4, no skip override; Mermaid preferred, a picture transcribed to `<name>.hld.mmd`). The last two cascade-skip only when an earlier one was skipped. An inbound HLD is not held to the house diagram conventions. Detail: the reference's § Workflow 1 gates.
+**Workflow 1's gates**, in order: documentation language (Step 0.1, no skip), PO Spec (four routes, `SKIP PO SPEC` among them), capability alignment (Step 0.3; a declared framework requires its report, `none` passes), HLD intake (Step 0.4, no skip override; Mermaid preferred, a picture transcribed to `<name>.hld.mmd`). The last two cascade-skip only when an earlier one was skipped. An inbound HLD is not held to the house diagram conventions. Detail: the rule `create-workflow.md`.
 
 ### Architecture Versioning
 
@@ -186,7 +187,7 @@ Institutional range is hard-capped at 100; overflow blocks until an existing ins
 
 ### Component Naming Fidelity
 
-Every user-visible artifact names a component by its **canonical full name**, exactly as the H1 of its file gives it (`name` from `component-cli.ts list`) — never abbreviated or aliased, even where a source document shortens it. The file wins over the index, and a mismatch is reported as index drift. An `**Internal Name:**` is a second identifier shown beside the canonical name, never instead of it. Every agent that writes about the architecture carries a `## Component Naming Fidelity` block; keep the blocks in step (the two variants: the reference's § Component naming).
+Every user-visible artifact names a component by its **canonical full name**, exactly as the H1 of its file gives it (`name` from `component-cli.ts list`) — never abbreviated or aliased, even where a source document shortens it. The file wins over the index, and a mismatch is reported as index drift. An `**Internal Name:**` is a second identifier shown beside the canonical name, never instead of it. Every agent that writes about the architecture carries a `## Component Naming Fidelity` block; keep the blocks in step (the two variants: the rule `agents.md`).
 
 ### Documentation Language (EN / ES)
 
@@ -245,7 +246,7 @@ An organization's design language standard comes with its institution pack (`scr
 
 - **Load**: `llms-rules.txt` on demand only; `llms-mermaid.txt` for a Mermaid sketch; `bian-registry.json` for a `DOM` or `CAP` code. **Never read `llms-full.txt` whole**, nor all of `bian/`. One edition per agent, by `DOC_LANGUAGE` — never both.
 - **Precedence**: where the standard and a bundled guide disagree, the standard wins.
-- **Updating it, its acceptance test, and what it changes in each skill**: the reference's § Design language standard.
+- **Updating it, its acceptance test, and what it changes in each skill**: the rule `design-language.md`.
 
 **Retired vocabulary — must not appear anywhere in this repo**: the 47-capability registry, the `DOM` codes `EMG` / `FRK` / `BEN`, the `CHN` and `COD` codes, and any three-letter `CAP`. The standard's refusal contract uses exactly these as its content test for a stale copy.
 

@@ -1,0 +1,8 @@
+---
+paths:
+  - "plugins/sa-alia/**"
+---
+
+# The sa-alia plugin
+
+- `plugins/sa-alia/` — **the `sa-alia` plugin** (named `sa-ux` before 1.0.0; marketplace source `./plugins/sa-alia`; **its own version**, optional — never a dependency, `plugins.sa-alia` in `scripts/skill-catalog.json`): Claude Code mods under `hooks/` (next steps, radar, explorer, and Alia — `hooks/alia/`, 0.6.0: her line by code, her codec heading the band and the panes, `/alia`, her words on the spinner; her face — `assets/alia/` — only where a surface draws `Svg`, her ringed sparkle in the terminal; 0.7.0: the suite's script rows redrawn as their verdict, `hooks/rows/`, milestone cards placed in the transcript, `hooks/milestones/`, a container's neighbourhood on the desktop card, the version in the prompt footer; 0.8.0: a notification after a long turn, `notifyAfterMinutes`, `/alia`'s transcript row as her codec, a findings trend per lens on the desktop radar, remembered in `$.store`; 0.9.0: today's confirmations in her look, `hooks/confirm/` — a write to `ARCHITECTURE.md` `docs/` `adr/` `tdr/` the engine would put to the person asked in her dialog with the change previewed, only in default mode on the main loop, Apply / Don't apply the verdict; the skills' questions under her codec; 0.10.0: the next-steps band under her blazon, never her face; 0.11.0: every reply in her codec, `replyCodec`; 1.1.0: a sub-agent's message row under a smaller face of hers per role — judge, reviewer, writer, helper — `hooks/alia/helpers.tsx`) that draw the architecture's state inside Claude Code; it reads what the skills write and never edits an architecture document. No skills, no agents.

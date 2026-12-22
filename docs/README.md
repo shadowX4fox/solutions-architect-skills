@@ -11,7 +11,6 @@ Start with the [project README](../README.md) for what Solutions Architect Skill
 | [RUN teams](RUN_TEAMS.md) | Components maintained without an architect: Tier 0 requests and escalations from the IDE, how the architecture repository answers them, and builds no person attends |
 | [Institution packs](INSTITUTION_PACKS.md) | You are adding an organization's standards, capability frameworks, architecture types, skins or defaults |
 | [Troubleshooting](TROUBLESHOOTING.md) | Something failed — organized by symptom |
-| [Maintainer reference](MAINTAINER_REFERENCE.md) | You are changing the plugin: what each skill, script and contract does, and the rules a change keeps |
 | [Design notes](DESIGN_NOTES.md) | You want to know why a rule is what it is, and what measured it |
 
 Each skill's complete reference is its own `SKILL.md`: `skills/<name>/SKILL.md` for the authoring skills, and
