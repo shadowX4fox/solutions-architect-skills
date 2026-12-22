@@ -361,6 +361,7 @@ run inside other skills. The catalog is `scripts/skill-catalog.json`; `bun run c
 | [RUN teams](docs/RUN_TEAMS.md) | Components maintained by RUN teams: Tier 0 requests, escalations from the IDE, unattended build agents |
 | [Institution packs](docs/INSTITUTION_PACKS.md) | Adding an organization's standards, frameworks, types and skins |
 | [Troubleshooting](docs/TROUBLESHOOTING.md) | Common problems and fixes |
+| [Maintainer reference](docs/MAINTAINER_REFERENCE.md) | What each skill, script and contract does — for whoever changes the plugin |
 | [Design notes](docs/DESIGN_NOTES.md) | Why the rules are what they are — with the measurements |
 | [Changelog](CHANGELOG.md) | What changed, release by release |
 

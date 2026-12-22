@@ -25,7 +25,8 @@ Runtime is [Bun](https://bun.sh) only.
   tests; the skills' Markdown instructs the model only for judgement.
 - **Third-party content** comes with its licence and attribution (`NOTICE`), pinned to the version bundled.
 
-`CLAUDE.md` carries the maintainer's full conventions (commits, versioning, the per-skill contracts).
+`CLAUDE.md` carries the maintainer's conventions (commits, versioning, the rules every change keeps);
+`docs/MAINTAINER_REFERENCE.md` the detail of each skill, script and contract.
 
 ## Commits
 
