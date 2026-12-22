@@ -38,6 +38,9 @@ never `… - Product Owner Specification`, so no gate mistakes it for the spec.
 
 - Step 4 runs by reading: compare the draft with the confirmed Discovery Summary line by line, and remove or ask about
   anything the Product Owner did not say — above all figures, dates, names and rules.
+- A proposal (`PO_SPEC_SCORING_GUIDE.md` § Every question carries a proposal; values in `references/industry-values.json`)
+  is asked with its source and written only once the Product Owner accepts it. Functional questions first; what the
+  architect supplies is listed for the architect, not asked; dates, budget, return and team are not asked.
 - Steps 5–6 (the evaluation and the gap loop on it) are replaced by the pre-check below.
 - Step 8 (the PDF) is skipped.
 - The spec's last line is `<!-- READINESS_CHECK: draft -->`. Never write `verified` — only `readiness-stamp.js` in
@@ -57,8 +60,8 @@ read the spec against the same tests. Never write code of your own to score or c
 
 1. **Checkability** — every statement in Business Objectives, Use Cases (part by part: description, actor, trigger,
    steps, alternative flows, outcome, acceptance criteria), User Stories, UX Requirements, Business Constraints and
-   Success Metrics against the five tests: named · closed · dated · observable · measurable (the table in
-   `PO_SPEC_SCORING_GUIDE.md` § The checkability rule). Out of Scope and Aspirations are not requirements.
+   Success Metrics against the five tests: named · closed · dated (its phase, not a date) · observable · measurable (the table in
+   `PO_SPEC_SCORING_GUIDE.md` § The checkability rule). Out of Scope, Aspirations and Planning are not requirements.
 2. **Coherence you can see by reading** —
    - a solution label the spec claims (`references/solution-labels.json`) that no use case exercises;
    - an objective no use case delivers, or no metric measures;

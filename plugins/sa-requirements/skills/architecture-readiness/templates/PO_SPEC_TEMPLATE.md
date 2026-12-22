@@ -109,17 +109,14 @@
 1. **Goal 1: [Description]**
    - Metric: [How measured]
    - Target: [Specific target value]
-   - Timeframe: [When to achieve]
 
 2. **Goal 2: [Description]**
    - Metric: [How measured]
    - Target: [Specific target value]
-   - Timeframe: [When to achieve]
 
 3. **Goal 3: [Description]**
    - Metric: [How measured]
    - Target: [Specific target value]
-   - Timeframe: [When to achieve]
 
 ### Success Criteria <!-- SECTION: Success Criteria -->
 
@@ -135,40 +132,11 @@
 - [Criteria 1]
 - [Criteria 2]
 
-### ROI Expectations <!-- SECTION: ROI Expectations -->
-
-**Investment:**
-- Development cost estimate: $[Amount]
-- Implementation timeline: [Duration]
-- Ongoing operational costs: $[Amount]/month
-
-**Expected Returns:**
-- Cost savings: $[Amount]/year
-- Revenue impact: $[Amount]/year
-- Payback period: [Months]
-
-**Non-Financial Benefits:**
-- [Customer satisfaction improvement]
-- [Competitive positioning]
-- [Strategic capabilities unlocked]
-
-### Timeline & Milestones <!-- SECTION: Timeline and Milestones -->
-
-**Phase 1: [Name]**
-- Target Date: [Date]
-- Deliverables: [What's delivered]
-- Success Criteria: [How evaluated]
-
-**Phase 2: [Name]**
-- Target Date: [Date]
-- Deliverables: [What's delivered]
-- Success Criteria: [How evaluated]
-
 ---
 
 ## 4. Use Cases <!-- SECTION: Use Cases -->
 
-[Every part of a use case must be checkable by someone who was not in the room: name every system, channel and actor; close every list (no "etc.", "among others"); date anything "later"; say what is observed at each step and at the end; give quality words a number. A wish that cannot meet this goes to Aspirations (Appendix), not here. `po-spec-checkability.js` checks it.]
+[Every part of a use case must be checkable by someone who was not in the room: name every system, channel and actor; close every list (no "etc.", "among others"); name the phase of anything "later"; say what is observed at each step and at the end; give quality words a number. A wish that cannot meet this goes to Aspirations (Appendix), not here. `po-spec-checkability.js` checks it.]
 
 ### Use Case 1: [Use Case Name]
 
@@ -311,29 +279,6 @@ So that [benefit/value].
 
 ## 7. Business Constraints <!-- SECTION: Business Constraints -->
 
-### Budget Constraints <!-- SECTION: Budget Constraints -->
-
-**Total Budget**: $[Amount]
-
-**Budget Breakdown**:
-- Development: $[Amount]
-- Infrastructure: $[Amount]
-- Licensing: $[Amount]
-- Contingency: $[Amount]
-- Ongoing operational costs: $[Amount]/month
-
-**Budget Approval**: [Who approved, date]
-
-### Timeline Constraints <!-- SECTION: Timeline Constraints -->
-
-**Hard Deadlines:**
-- [Milestone 1]: [Date] - [Reason for deadline]
-- Launch date: [Date] - [Reason for deadline]
-
-**Flexibility:**
-- [What can slip to a later phase]
-- [What cannot]
-
 ### Regulatory & Compliance Requirements <!-- SECTION: Regulatory and Compliance Requirements -->
 
 **Applicable Regulations:**
@@ -380,17 +325,6 @@ So that [benefit/value].
 - Acceptable downtime: [e.g., none, scheduled windows]
 - Change freeze periods: [e.g., month-end, quarter-end]
 
-### Resource Constraints <!-- SECTION: Resource Constraints -->
-
-**Team Availability:**
-- Development team: [Size, allocation %]
-- Design team: [Size, allocation %]
-- QA team: [Size, allocation %]
-
-**Skill Gaps:**
-- Training needed for [specific technology/domain]
-- External expertise required for [specific area]
-
 ---
 
 ## 8. Success Metrics & KPIs <!-- SECTION: Success Metrics and KPIs -->
@@ -401,7 +335,6 @@ So that [benefit/value].
 - **Definition**: [What is measured]
 - **Current Baseline**: [Current value]
 - **Target**: [Goal value]
-- **Timeframe**: [When to achieve]
 - **Measurement Method**: [How tracked]
 - **Owner**: [Who is responsible]
 
@@ -409,7 +342,6 @@ So that [benefit/value].
 - **Definition**: [What is measured]
 - **Current Baseline**: [Current value]
 - **Target**: [Goal value]
-- **Timeframe**: [When to achieve]
 - **Measurement Method**: [How tracked]
 - **Owner**: [Who is responsible]
 
@@ -424,7 +356,7 @@ So that [benefit/value].
 
 **Metric 1: [Name]**
 - **Definition**: [What is measured — how many use it, how many return]
-- **Target**: [Goal value, and by when]
+- **Target**: [Goal value]
 - **Measurement Method**: [How tracked]
 
 ### Leading & Lagging Indicators <!-- SECTION: Leading and Lagging Indicators -->
@@ -452,6 +384,75 @@ So that [benefit/value].
 
 **Review Cadence:**
 - [Frequency]: [Who reviews]
+
+---
+
+## Planning <!-- SECTION: Planning -->
+
+[Dates, budget, return and team. Not scored, never asked before there is an architecture to estimate: left out until then, or filled with what someone volunteered. The PO Spec sync asks it once the architecture exists, by delivery increment. What each phase contains is scope and goes in Success Criteria, without dates.]
+
+### ROI Expectations <!-- SECTION: ROI Expectations -->
+
+**Investment:**
+- Development cost estimate: $[Amount]
+- Implementation timeline: [Duration]
+- Ongoing operational costs: $[Amount]/month
+
+**Expected Returns:**
+- Cost savings: $[Amount]/year
+- Revenue impact: $[Amount]/year
+- Payback period: [Months]
+
+**Non-Financial Benefits:**
+- [Customer satisfaction improvement]
+- [Competitive positioning]
+- [Strategic capabilities unlocked]
+
+### Timeline & Milestones <!-- SECTION: Timeline and Milestones -->
+
+**Phase 1: [Name]**
+- Target Date: [Date]
+- Deliverables: [What's delivered]
+- Success Criteria: [How evaluated]
+
+**Phase 2: [Name]**
+- Target Date: [Date]
+- Deliverables: [What's delivered]
+- Success Criteria: [How evaluated]
+
+### Budget Constraints <!-- SECTION: Budget Constraints -->
+
+**Total Budget**: $[Amount]
+
+**Budget Breakdown**:
+- Development: $[Amount]
+- Infrastructure: $[Amount]
+- Licensing: $[Amount]
+- Contingency: $[Amount]
+- Ongoing operational costs: $[Amount]/month
+
+**Budget Approval**: [Who approved, date]
+
+### Timeline Constraints <!-- SECTION: Timeline Constraints -->
+
+**Hard Deadlines:**
+- [Milestone 1]: [Date] - [Reason for deadline]
+- Launch date: [Date] - [Reason for deadline]
+
+**Flexibility:**
+- [What can slip to a later phase]
+- [What cannot]
+
+### Resource Constraints <!-- SECTION: Resource Constraints -->
+
+**Team Availability:**
+- Development team: [Size, allocation %]
+- Design team: [Size, allocation %]
+- QA team: [Size, allocation %]
+
+**Skill Gaps:**
+- Training needed for [specific technology/domain]
+- External expertise required for [specific area]
 
 ---
 

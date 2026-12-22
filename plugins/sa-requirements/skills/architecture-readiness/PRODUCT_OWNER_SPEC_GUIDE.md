@@ -316,12 +316,10 @@ Customers should be able to schedule one-time and recurring transfers instantly 
 1. **Goal 1: [Description]**
    - Metric: [How measured]
    - Target: [Specific target value]
-   - Timeframe: [When to achieve]
 
 2. **Goal 2: [Description]**
    - Metric: [How measured]
    - Target: [Specific target value]
-   - Timeframe: [When to achieve]
 
 ### Success Criteria
 
@@ -336,33 +334,6 @@ Customers should be able to schedule one-time and recurring transfers instantly 
 **Could Achieve (Nice to Have):**
 - Criteria 1
 - Criteria 2
-
-### ROI Expectations
-
-**Investment:**
-- Development cost estimate: $[Amount]
-- Implementation timeline: [Duration]
-- Ongoing operational costs: $[Amount]/month
-
-**Expected Returns:**
-- Cost savings: $[Amount]/year
-- Revenue impact: $[Amount]/year
-- Payback period: [Months]
-
-**Non-Financial Benefits:**
-- Customer satisfaction improvement
-- Competitive positioning
-- Strategic capabilities unlocked
-
-### Timeline & Milestones
-
-**Phase 1: [Name]**
-- Target Date: [Date]
-- Deliverables: [What's delivered]
-- Success Criteria: [How evaluated]
-
-**Phase 2: [Name]**
-[Repeat structure]
 ```
 
 **Example:**
@@ -374,17 +345,14 @@ Customers should be able to schedule one-time and recurring transfers instantly 
 1. **Reduce Operational Costs**
    - Metric: Monthly customer service call volume for transfer scheduling
    - Target: Reduce from 15,000 to 4,500 calls/month (70% reduction)
-   - Timeframe: 6 months post-launch
 
 2. **Improve Customer Retention**
    - Metric: Customer churn rate for digital-first segment
    - Target: Reduce churn from 8% to 5% annually
-   - Timeframe: 12 months post-launch
 
 3. **Increase Digital Engagement**
    - Metric: Mobile app active users
    - Target: Increase from 800,000 to 950,000 monthly active users
-   - Timeframe: 12 months post-launch
 
 ### Success Criteria
 
@@ -403,49 +371,6 @@ Customers should be able to schedule one-time and recurring transfers instantly 
 - Recognition in industry awards for digital banking innovation
 - Feature becomes top 3 most-used in mobile app
 - Cross-sell opportunity: 15% of users also adopt investment products
-
-### ROI Expectations
-
-**Investment:**
-- Development cost estimate: $450,000 (architecture, development, testing)
-- Implementation timeline: 6 months
-- Ongoing operational costs: $15,000/month (infrastructure, support)
-
-**Expected Returns:**
-- Cost savings: $1,512,000/year (70% reduction in 15K calls × $8/call × 12 months)
-- Revenue impact: $240,000/year (reduced churn retains 500 customers × $40/month avg revenue)
-- Payback period: 3 months
-
-**Non-Financial Benefits:**
-- Customer satisfaction: Expected NPS increase of 12 points
-- Competitive positioning: Parity with top 3 competitors
-- Strategic capabilities: Foundation for future automation features (bill pay, investment transfers)
-
-### Timeline & Milestones
-
-**Phase 1: MVP Launch**
-- Target Date: Q3 2025 (July 1)
-- Deliverables:
-  - One-time scheduled transfers
-  - Basic recurring transfers (weekly, monthly)
-  - Mobile app integration
-- Success Criteria: 10,000 users in first month
-
-**Phase 2: Enhanced Features**
-- Target Date: Q4 2025 (October 1)
-- Deliverables:
-  - Advanced recurring patterns (bi-weekly, custom schedules)
-  - Transfer templates for common scenarios
-  - Integration with bill pay
-- Success Criteria: 35,000 active users, 4.5+ star rating
-
-**Phase 3: Optimization**
-- Target Date: Q1 2026 (January 1)
-- Deliverables:
-  - AI-powered transfer suggestions
-  - Bulk transfer scheduling
-  - Cross-border transfer scheduling
-- Success Criteria: 50,000+ active users, top 3 most-used feature
 ```
 
 ---
@@ -1137,27 +1062,6 @@ So that I feel confident using the feature without fear of making mistakes.
 ```markdown
 ## 7. Business Constraints
 
-### Budget Constraints
-
-**Total Budget**: $[Amount]
-**Budget Breakdown**:
-- Development: $[Amount]
-- Infrastructure: $[Amount]
-- Licensing: $[Amount]
-- Ongoing operational costs: $[Amount]/month
-
-**Budget Approval**: [Who approved, date]
-
-### Timeline Constraints
-
-**Hard Deadlines:**
-- Milestone 1: [Date] - [Reason for deadline]
-- Launch date: [Date] - [Reason for deadline]
-
-**Flexibility:**
-- Features that can slip to Phase 2 if needed
-- Features that are non-negotiable for launch
-
 ### Regulatory & Compliance Requirements
 
 **Applicable Regulations:**
@@ -1203,63 +1107,11 @@ So that I feel confident using the feature without fear of making mistakes.
 **Maintenance Windows:**
 - Acceptable downtime: [e.g., none, scheduled maintenance windows]
 - Change freeze periods: [e.g., month-end, quarter-end]
-
-### Resource Constraints
-
-**Team Availability:**
-- Development team: [Size, availability]
-- Design team: [Size, availability]
-- QA team: [Size, availability]
-
-**Skill Gaps:**
-- Training needed for [specific technology/domain]
-- External expertise required for [specific area]
 ```
 
 **Example:**
 ```markdown
 ## 7. Business Constraints
-
-### Budget Constraints
-
-**Total Budget**: $450,000 (approved)
-
-**Budget Breakdown**:
-- Development: $320,000 (mobile app, backend services, testing)
-- Infrastructure: $80,000 (first year cloud costs, scaling capacity)
-- Licensing: $20,000 (third-party services, analytics)
-- Contingency: $30,000 (10% buffer for unknowns)
-- Ongoing operational costs: $15,000/month (infrastructure, support, monitoring)
-
-**Budget Approval**: CFO approved on Jan 15, 2025
-
-**Budget Constraints:**
-- Cannot exceed $450K total without executive re-approval
-- Must justify any infrastructure costs >$10K/month
-- Preference for open-source solutions where possible to minimize licensing costs
-
-### Timeline Constraints
-
-**Hard Deadlines:**
-- Q3 2025 Launch (July 1, 2025): Aligned with major marketing campaign (already committed $200K marketing spend)
-- Beta Testing Complete (June 1, 2025): Needed for final QA and compliance review
-- Compliance Review Submission (May 1, 2025): Regulatory approval takes 4-6 weeks
-
-**Flexibility:**
-- **Phase 1 (Must Launch by July 1)**:
-  - One-time scheduled transfers
-  - Basic recurring transfers (monthly)
-  - Mobile app only (iOS + Android)
-- **Phase 2 (Can Slip to Q4 2025)**:
-  - Advanced recurring patterns (bi-weekly, custom)
-  - Web app version
-  - Transfer templates
-  - AI-powered suggestions
-
-**Non-Negotiable for Launch:**
-- Scheduled transfers between own accounts
-- Compliance with banking regulations (cannot launch without)
-- Basic security (MFA, encryption)
 
 ### Regulatory & Compliance Requirements
 
@@ -1357,28 +1209,6 @@ So that I feel confident using the feature without fear of making mistakes.
   - Last 3 business days of month (high transaction volume, accounting close)
   - Last 2 weeks of quarter (compliance reporting)
   - Holiday blackout dates (Thanksgiving week, Dec 20-Jan 2)
-
-### Resource Constraints
-
-**Team Availability:**
-- **Development Team**:
-  - Mobile (iOS): 2 engineers (80% allocated to this project)
-  - Mobile (Android): 2 engineers (80% allocated)
-  - Backend: 3 engineers (100% allocated)
-  - Total capacity: ~7 FTE for 6 months
-- **Design Team**: 1 UX designer (50% allocated), 1 UI designer (30% allocated)
-- **QA Team**: 2 QA engineers (100% allocated for last 2 months)
-- **Product Management**: 1 Product Owner (this role, 60% allocated)
-
-**Skill Gaps:**
-- **Banking Regulations**: Team needs training on Regulation E requirements (2-day workshop planned)
-- **Accessibility Testing**: Team needs training on WCAG 2.1 and screen reader testing (1-week training for QA team)
-- **Performance Testing**: External consultant needed for load testing (no in-house expertise)
-
-**External Dependencies:**
-- Legal review of all customer-facing content (2-week review cycle)
-- Compliance team approval before launch (4-week process)
-- Security team penetration testing (2-week engagement)
 ```
 
 ---
@@ -1397,7 +1227,6 @@ So that I feel confident using the feature without fear of making mistakes.
 - **Definition**: [What is measured]
 - **Current Baseline**: [Current value]
 - **Target**: [Goal value]
-- **Timeframe**: [When to achieve]
 - **Measurement Method**: [How tracked]
 - **Owner**: [Who is responsible]
 
@@ -1466,7 +1295,6 @@ So that I feel confident using the feature without fear of making mistakes.
 - **Definition**: Monthly cost savings from reduction in customer service calls for transfer scheduling
 - **Current Baseline**: $180,000/month (15,000 calls × $12/call)
 - **Target**: $126,000/month savings (70% reduction → 4,500 calls/month × $12/call = $54,000 cost)
-- **Timeframe**: 6 months post-launch
 - **Measurement Method**: Customer service call tracking system (Salesforce), categorized by call reason
 - **Owner**: VP Operations (Marcus Johnson)
 
@@ -1474,7 +1302,6 @@ So that I feel confident using the feature without fear of making mistakes.
 - **Definition**: Annual churn rate for digital-first customer segment
 - **Current Baseline**: 8% annual churn for digital-first segment (120K customers)
 - **Target**: 5% annual churn (3 percentage point reduction = ~3,600 customers retained)
-- **Timeframe**: 12 months post-launch
 - **Measurement Method**: Customer lifecycle analysis (closed accounts vs. active accounts)
 - **Revenue Impact**: ~3,600 customers × $40/month avg revenue = $144,000/month = $1.73M/year
 - **Owner**: VP Digital Banking (Sarah Chen)
@@ -1483,7 +1310,6 @@ So that I feel confident using the feature without fear of making mistakes.
 - **Definition**: Monthly active users (MAU) on mobile app
 - **Current Baseline**: 800,000 MAU
 - **Target**: 950,000 MAU (19% growth)
-- **Timeframe**: 12 months post-launch
 - **Measurement Method**: Mobile app analytics (Firebase, Google Analytics)
 - **Owner**: VP Digital Banking (Sarah Chen)
 
@@ -1644,6 +1470,187 @@ So that I feel confident using the feature without fear of making mistakes.
 
 ---
 
+## Planning — once there is an architecture
+
+**Purpose**: Dates, budget, return and team. They are known when there is an architecture to estimate: not scored, not asked before, and left out of the spec until then unless someone volunteers them. The PO Spec sync asks them by delivery increment. What each phase contains is scope: *Success Criteria*, without dates.
+
+**Template:**
+```markdown
+## Planning
+
+### ROI Expectations
+
+**Investment:**
+- Development cost estimate: $[Amount]
+- Implementation timeline: [Duration]
+- Ongoing operational costs: $[Amount]/month
+
+**Expected Returns:**
+- Cost savings: $[Amount]/year
+- Revenue impact: $[Amount]/year
+- Payback period: [Months]
+
+**Non-Financial Benefits:**
+- Customer satisfaction improvement
+- Competitive positioning
+- Strategic capabilities unlocked
+
+### Timeline & Milestones
+
+**Phase 1: [Name]**
+- Target Date: [Date]
+- Deliverables: [What's delivered]
+- Success Criteria: [How evaluated]
+
+**Phase 2: [Name]**
+[Repeat structure]
+
+### Budget Constraints
+
+**Total Budget**: $[Amount]
+**Budget Breakdown**:
+- Development: $[Amount]
+- Infrastructure: $[Amount]
+- Licensing: $[Amount]
+- Ongoing operational costs: $[Amount]/month
+
+**Budget Approval**: [Who approved, date]
+
+### Timeline Constraints
+
+**Hard Deadlines:**
+- Milestone 1: [Date] - [Reason for deadline]
+- Launch date: [Date] - [Reason for deadline]
+
+**Flexibility:**
+- Features that can slip to Phase 2 if needed
+- Features that are non-negotiable for launch
+
+### Resource Constraints
+
+**Team Availability:**
+- Development team: [Size, availability]
+- Design team: [Size, availability]
+- QA team: [Size, availability]
+
+**Skill Gaps:**
+- Training needed for [specific technology/domain]
+- External expertise required for [specific area]
+```
+
+**Example:**
+```markdown
+## Planning
+
+### ROI Expectations
+
+**Investment:**
+- Development cost estimate: $450,000 (architecture, development, testing)
+- Implementation timeline: 6 months
+- Ongoing operational costs: $15,000/month (infrastructure, support)
+
+**Expected Returns:**
+- Cost savings: $1,512,000/year (70% reduction in 15K calls × $8/call × 12 months)
+- Revenue impact: $240,000/year (reduced churn retains 500 customers × $40/month avg revenue)
+- Payback period: 3 months
+
+**Non-Financial Benefits:**
+- Customer satisfaction: Expected NPS increase of 12 points
+- Competitive positioning: Parity with top 3 competitors
+- Strategic capabilities: Foundation for future automation features (bill pay, investment transfers)
+
+### Timeline & Milestones
+
+**Phase 1: MVP Launch**
+- Target Date: Q3 2025 (July 1)
+- Deliverables:
+  - One-time scheduled transfers
+  - Basic recurring transfers (weekly, monthly)
+  - Mobile app integration
+- Success Criteria: 10,000 users in first month
+
+**Phase 2: Enhanced Features**
+- Target Date: Q4 2025 (October 1)
+- Deliverables:
+  - Advanced recurring patterns (bi-weekly, custom schedules)
+  - Transfer templates for common scenarios
+  - Integration with bill pay
+- Success Criteria: 35,000 active users, 4.5+ star rating
+
+**Phase 3: Optimization**
+- Target Date: Q1 2026 (January 1)
+- Deliverables:
+  - AI-powered transfer suggestions
+  - Bulk transfer scheduling
+  - Cross-border transfer scheduling
+- Success Criteria: 50,000+ active users, top 3 most-used feature
+
+### Budget Constraints
+
+**Total Budget**: $450,000 (approved)
+
+**Budget Breakdown**:
+- Development: $320,000 (mobile app, backend services, testing)
+- Infrastructure: $80,000 (first year cloud costs, scaling capacity)
+- Licensing: $20,000 (third-party services, analytics)
+- Contingency: $30,000 (10% buffer for unknowns)
+- Ongoing operational costs: $15,000/month (infrastructure, support, monitoring)
+
+**Budget Approval**: CFO approved on Jan 15, 2025
+
+**Budget Constraints:**
+- Cannot exceed $450K total without executive re-approval
+- Must justify any infrastructure costs >$10K/month
+- Preference for open-source solutions where possible to minimize licensing costs
+
+### Timeline Constraints
+
+**Hard Deadlines:**
+- Q3 2025 Launch (July 1, 2025): Aligned with major marketing campaign (already committed $200K marketing spend)
+- Beta Testing Complete (June 1, 2025): Needed for final QA and compliance review
+- Compliance Review Submission (May 1, 2025): Regulatory approval takes 4-6 weeks
+
+**Flexibility:**
+- **Phase 1 (Must Launch by July 1)**:
+  - One-time scheduled transfers
+  - Basic recurring transfers (monthly)
+  - Mobile app only (iOS + Android)
+- **Phase 2 (Can Slip to Q4 2025)**:
+  - Advanced recurring patterns (bi-weekly, custom)
+  - Web app version
+  - Transfer templates
+  - AI-powered suggestions
+
+**Non-Negotiable for Launch:**
+- Scheduled transfers between own accounts
+- Compliance with banking regulations (cannot launch without)
+- Basic security (MFA, encryption)
+
+### Resource Constraints
+
+**Team Availability:**
+- **Development Team**:
+  - Mobile (iOS): 2 engineers (80% allocated to this project)
+  - Mobile (Android): 2 engineers (80% allocated)
+  - Backend: 3 engineers (100% allocated)
+  - Total capacity: ~7 FTE for 6 months
+- **Design Team**: 1 UX designer (50% allocated), 1 UI designer (30% allocated)
+- **QA Team**: 2 QA engineers (100% allocated for last 2 months)
+- **Product Management**: 1 Product Owner (this role, 60% allocated)
+
+**Skill Gaps:**
+- **Banking Regulations**: Team needs training on Regulation E requirements (2-day workshop planned)
+- **Accessibility Testing**: Team needs training on WCAG 2.1 and screen reader testing (1-week training for QA team)
+- **Performance Testing**: External consultant needed for load testing (no in-house expertise)
+
+**External Dependencies:**
+- Legal review of all customer-facing content (2-week review cycle)
+- Compliance team approval before launch (4-week process)
+- Security team penetration testing (2-week engagement)
+```
+
+---
+
 ## Mapping to ARCHITECTURE.md
 
 This section explains how the Product Owner Specification feeds into the technical ARCHITECTURE.md document created by the architecture team.
@@ -1658,7 +1665,8 @@ This section explains how the Product Owner Specification feeds into the technic
 | **4. Use Cases** | **Section 2: System Overview (Primary Use Cases)** | Business use cases → Technical use case flows<br>Success metrics → Technical performance targets |
 | **5. User Stories** | Implementation Backlog (not in ARCHITECTURE.md) | Stories guide feature implementation, not architecture doc |
 | **6. User Experience Requirements** | **Section 10: Scalability & Performance (Performance Targets)** | User-facing performance → Technical SLAs<br>"<2 second load" → "p95 latency <2000ms" |
-| **7. Business Constraints** | **Section 3: Architecture Principles (Trade-offs)**<br>**Section 9: Security Architecture (Compliance)** | Budget → Technology choices (cost optimization)<br>Regulatory → Security controls<br>Timeline → Deployment strategy |
+| **7. Business Constraints** | **Section 3: Architecture Principles (Trade-offs)**<br>**Section 9: Security Architecture (Compliance)** | Regulatory → Security controls<br>Systems and limits → Integrations<br>Support hours → Operations |
+| **Planning** (when given) | **Section 2: Delivery Increments** | Budget → Technology choices (cost optimization)<br>Dates → Target of each increment |
 | **8. Success Metrics & KPIs** | **Section 1: Executive Summary (Business Value)**<br>**Section 2: System Overview (Success Metrics)** | Business KPIs → Business value statements<br>Adoption metrics → Capacity planning (Section 10) |
 
 ### Translation Examples
@@ -1680,7 +1688,7 @@ This section explains how the Product Owner Specification feeds into the technic
 
 **Example 2: Business Objective → Architecture Principle Trade-off**
 
-**PO Spec (Section 3):**
+**PO Spec (Planning, when given):**
 > "Budget: $450,000 total (cannot exceed without re-approval)"
 
 **ARCHITECTURE.md (Section 3 - Principle: Simplicity):**
@@ -1903,14 +1911,14 @@ Your PO Spec will be evaluated on a **0-10 scale** using a weighted scoring meth
 
 | Section | Weight | Why This Matters for Architecture |
 |---------|--------|-----------------------------------|
-| **4. Use Cases** | 2.5 | Defines system behavior and flows architecture must support |
-| **7. Business Constraints** | 2.0 | Budget, compliance, and timeline directly constrain architecture decisions |
-| **3. Business Objectives** | 1.5 | Business value and success criteria justify architecture choices |
-| **1. Business Context** | 1.0 | Problem statement frames the architecture solution |
-| **6. UX Requirements** | 1.0 | Performance and usability translate to technical SLAs |
-| **8. Success Metrics & KPIs** | 1.0 | Measurable targets inform capacity planning |
-| **2. Stakeholders & Users** | 0.5 | Provides context but doesn't directly constrain architecture |
-| **5. User Stories** | 0.5 | Implementation detail, less architectural significance |
+| **4. Use Cases** | 3.15 | Defines system behavior and flows architecture must support |
+| **1. Business Context** | 1.25 | Problem statement frames the architecture solution |
+| **6. UX Requirements** | 1.25 | Performance and usability translate to technical SLAs |
+| **7. Business Constraints** | 1.2 | Rules and existing systems directly constrain architecture decisions |
+| **8. Success Metrics & KPIs** | 1.2 | Measurable targets inform capacity planning |
+| **3. Business Objectives** | 0.75 | Business value and success criteria justify architecture choices |
+| **2. Stakeholders & Users** | 0.6 | Provides context but doesn't directly constrain architecture |
+| **5. User Stories** | 0.6 | Implementation detail, less architectural significance |
 | **Total** | **10.0** | |
 
 ### Readiness Threshold
@@ -1928,9 +1936,11 @@ Your PO Spec will be evaluated on a **0-10 scale** using a weighted scoring meth
 
 **Focus on high-weight sections first:**
 
-1. **Use Cases (2.5 points)**: Ensure your use cases capture the full scope and complexity of the desired architecture, with primary flows, alternative flows, edge cases, and success metrics
-2. **Business Constraints (2.0 points)**: Document all constraints - budget breakdown, hard deadlines, compliance requirements, integration constraints, operational constraints
-3. **Business Objectives (1.5 points)**: Define measurable business goals with specific targets, timeframes, and ROI expectations (goal count signals scope)
+1. **Use Cases (3.15 points)**: Ensure your use cases capture the full scope and complexity of the desired architecture, with primary flows, alternative flows, edge cases, and success metrics
+2. **Business Context (1.25 points)**: The problem, whom it affects, why now, and the goal it serves
+3. **Business Objectives (0.75 points)**: Measurable goals, and which are indispensable (goal count signals scope)
+
+The architect supplies most of UX Requirements and Business Constraints: response times, accessibility, devices, regulation, systems and support.
 
 **For detailed evaluation criteria**, see: [PO_SPEC_SCORING_GUIDE.md](PO_SPEC_SCORING_GUIDE.md)
 
@@ -1940,16 +1950,14 @@ Before submitting to architecture team, verify:
 
 **Critical Sections (High Weight):**
 - [ ] Use cases cover the full business scope with flows and success metrics (count reflects architecture complexity)
-- [ ] Budget constraints specified with breakdown
-- [ ] Timeline constraints with hard deadlines and reasoning
-- [ ] Regulatory/compliance requirements documented
+- [ ] No two statements contradict each other
 - [ ] Measurable business objectives with quantified targets
-- [ ] ROI expectations calculated
+- [ ] Indispensable outcomes told apart from the desirable ones
 
 **Important Sections (Medium Weight):**
 - [ ] Problem statement clearly articulated
-- [ ] Performance expectations specified (user-facing metrics)
-- [ ] Business KPIs defined with targets and timeframes
+- [ ] With the architect: performance, accessibility, regulatory requirements and integrations
+- [ ] Business KPIs defined with today's value and target
 
 **Supporting Sections (Lower Weight):**
 - [ ] At least 2 user personas defined
@@ -1979,7 +1987,7 @@ If you've checked all items in "Critical Sections" and most of "Important Sectio
 
 ❌ **Pitfall 3: Ignoring Constraints**
 
-**Problem:** Not documenting budget, timeline, or regulatory constraints upfront.
+**Problem:** Not documenting the regulatory, data or integration constraints upfront.
 
 **Fix:** Section 7 (Business Constraints) is mandatory and must be reviewed with legal/compliance.
 

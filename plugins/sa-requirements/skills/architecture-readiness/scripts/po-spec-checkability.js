@@ -8,11 +8,12 @@
 // Five tests decide it, the same in every section:
 //   named       every system, channel, actor or data item is named ("other systems" is not)
 //   closed      a list is finished — no "etc.", "among others", "such as", "y otros", "and future channels"
-//   dated       anything "later" carries a release or a date
+//   dated       anything "later" names its release or phase (a date is planning, and nobody is asked for one)
 //   observable  it says what can be seen when it is met — a value, a state, a message, a record
 //   measurable  a quality word (scalable, extensible, fast, secure, easy …) comes with its trigger, cases and number
 // A statement that fails is an aspiration, not a requirement: it moves to `Aspirations` (no penalty, no commitment) or
-// is made concrete. Statements under `Aspirations`, `Out of Scope`, the context and the appendix are not requirements.
+// is made concrete. Statements under `Aspirations`, `Out of Scope`, the planning
+// (dates, budget, return, team), the context and the appendix are not requirements.
 //
 // Three stages, as every judgement in the plugin (scripts/judge.js):
 //   1. code splits the requirement sections into statements — a use case into its parts: description, actor, trigger,
@@ -67,7 +68,7 @@ const SPEC = {
 const LADDER = {
   named: 'Which one(s), by name? Name the first one or two.',
   closed: 'Close the list: which ones, exactly? Anything else goes to Aspirations.',
-  dated: 'When? Give a release or a date — or move it to Aspirations.',
+  dated: 'Is it part of this delivery? If not, name the phase it belongs to — no date needed — or move it to Aspirations.',
   observable: 'What will someone see when it works: a value, a state, a message, a record?',
   measurable: 'What number makes it true? State the trigger, the cases it covers and the measure.',
   'missing-part': 'Add the missing part.',
@@ -128,13 +129,18 @@ function sectionLines(lines, sec) {
 }
 // sub-sections inside a requirement section that hold no requirement
 const NOT_REQUIREMENTS = /<!--\s*SECTION:\s*(?:Out of Scope|Aspirations)\s*-->|^#{3,4}\s+(?:Out of Scope|Fuera de Alcance|Aspirations|Aspiraciones)\b/i;
+// Planning — dates, budget, return, team (11.12.0): known once there is an architecture to estimate, so never a requirement of the
+// spec. The template keeps it under `## Planning`; an older spec carries it inside Business Objectives and Business Constraints
+const PLANNING_SECTION = { anchor: 'Planning', en: 'Planning', es: 'Planeación' };
+const PLANNING = /<!--\s*SECTION:\s*(?:Planning|ROI Expectations|Timeline and Milestones|Budget Constraints|Timeline Constraints|Resource Constraints)\s*-->|^#{2,6}\s+(?:\d+(?:\.\d+)*\.?\s+)?(?:Planning|Planeaci[óo]n|ROI Expectations|Expectativas de (?:Retorno|ROI)|Timeline (?:&|and) Milestones|Cronograma e Hitos|Budget Constraints|Restricciones Presupuestarias|Timeline Constraints|Restricciones de Cronograma|Resource Constraints|Restricciones de Recursos)(?=\s|$)/i;
 const PLACEHOLDER = /^\[[^\]]*\]$|^\[[^\]]*\]\s*[:—-]/;
 /** One statement per bullet, numbered item, table row (cells joined) or paragraph line; labels, headings and placeholders are not statements. */
-function statementsOf(body, startLine) {
-  const out = []; let skip = false;
+function statementsOf(body, startLine, not = [NOT_REQUIREMENTS, PLANNING]) {
+  const out = []; let skip = 0;   // the level of the heading being skipped: its subheadings go with it
   body.forEach((raw, k) => {
     const l = raw.replace(/<!--[\s\S]*?-->/g, '').trim();
-    if (/^#{3,6}\s/.test(raw)) { skip = NOT_REQUIREMENTS.test(raw); return; }
+    const h = raw.match(/^(#{1,6})\s/);
+    if (h) { if (!skip || h[1].length <= skip) skip = (not || []).some((re) => re.test(raw)) ? h[1].length : 0; return; }
     if (skip || !l || /^---+$/.test(l) || /^\|?\s*:?-{3,}/.test(l)) return;
     let text = l;
     if (l.startsWith('|')) {   // a row; the header is the row a separator follows
@@ -267,7 +273,7 @@ async function verify(fixturesPath, opts = {}) {
   return { engine: res.engine, total: rows.length, verdict_correct: rows.filter((r) => r.verdict_ok).length, test_exact: rows.filter((r) => r.exact).length, applied_wrong: rows.filter((r) => r.applied_wrong).length, rows };
 }
 
-module.exports = { check, verify, extract, score, cues, implCue, render, sectionLines, statementsOf, saSkillsDir, SPEC, IMPL, TESTS, LADDER, SECTIONS, READY_CAP };
+module.exports = { check, verify, extract, score, cues, implCue, render, sectionLines, statementsOf, saSkillsDir, SPEC, IMPL, TESTS, LADDER, SECTIONS, READY_CAP, NOT_REQUIREMENTS, PLANNING, PLANNING_SECTION };
 
 if (require.main === module) {
   const args = process.argv.slice(2), opt = (f) => { const i = args.indexOf(f); return i >= 0 ? args[i + 1] : undefined; };

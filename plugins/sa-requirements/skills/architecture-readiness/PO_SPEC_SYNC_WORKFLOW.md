@@ -37,6 +37,7 @@ dispatch that used to happen here:
 | Containers updated since the sync | From `**Last Updated:**` — the scope that moved |
 | Use cases | The `UC-nn` ids the spec defines vs the ids the architecture's flows serve — **architecture-only** (a flow with no business use case behind it) and **spec-only** (a use case no flow serves) |
 | Retired integrations | The struck-through `I-nn` rows |
+| Planning | The delivery increments and the planning questions: dates, budget, return, team. Asked here because there is now an architecture to estimate |
 
 `never synced` on a spec that has lived through several releases means the first sync is a
 **baseline**: read every release entry, not only the latest, and expect a longer proposal list.
@@ -81,6 +82,10 @@ Rules for the proposed text:
   Status `Adopted` or `Not adopted`, and an Answer in business words — what the business gets, how the need is met,
   the architecture version (*"Not adopted (architecture v1.3.0): a managed queue keeps every order through an outage"*).
   The ADR id goes in the Source column, never in the Answer. A suggestion the architecture has not reached stays `Open`.
+
+**Planning**: when the spec's *Planning* section does not answer the questions the delta prints, ask them once, by increment,
+after the proposals. What the user answers becomes a proposal for *Planning*; "not yet" is a valid answer and lowers
+nothing. Never estimate an amount or a date.
 
 ## Step 3 — Present, and let the Product Owner decide
 

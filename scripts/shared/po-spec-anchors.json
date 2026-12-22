@@ -39,6 +39,7 @@
     "Adoption Metrics":                       { "level": 3, "en": "Adoption Metrics",                       "es": "Métricas de Adopción" },
     "Leading and Lagging Indicators":         { "level": 3, "en": "Leading & Lagging Indicators",           "es": "Indicadores Adelantados y Rezagados" },
     "Measurement Approach":                   { "level": 3, "en": "Measurement Approach",                   "es": "Enfoque de Medición" },
+    "Planning":                               { "level": 2, "en": "Planning",                               "es": "Planeación" },
     "Appendix":                               { "level": 2, "en": "Appendix",                               "es": "Apéndice" },
     "Assumptions":                            { "level": 3, "en": "Assumptions",                            "es": "Supuestos" },
     "Risks":                                  { "level": 3, "en": "Risks",                                  "es": "Riesgos" },

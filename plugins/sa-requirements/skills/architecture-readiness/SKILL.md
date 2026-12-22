@@ -104,6 +104,8 @@ Invoke this skill when:
 - **CHAT_MODE.md**: what runs in a Claude chat (the package without `scripts/`) — elicitation, drafting, the Discovery Summary as a file, the pre-check; load only in chat mode
 - **PO_SPEC_SYNC_WORKFLOW.md**: Workflow 6 — PO Spec Sync (architecture → PO Spec): the delta by code, the section mapping, proposals the Product Owner approves, the sync marker, the sync log. Load only for a sync
 - **scripts/po-spec-score.js**: the score of a spec or a source file, by code, each point with the quote that earns it (workflow 4, step 4)
+- **scripts/po-spec-contradictions.js**: the pairs of statements of a source that cannot both hold, run by the score
+- **references/industry-values.json**: the industry values a question may propose, each read at its source
 - **scripts/po-spec-grounding.js**: `<spec> --source <file>…` — what the draft says that no source does (workflow 1 step 8, workflow 2 step 6)
 - **scripts/po-spec-proposals.js**: `show` · `apply` — every change to an existing spec, before and after, then only what was shown
 - **scripts/po-spec-checkability.js**: `bun scripts/po-spec-checkability.js <PRODUCT_OWNER_SPEC.md> [--judge …] [--answers] [--json] | --verify <fixtures.json>` — the checkability rule over every requirement (workflow 4, step 3): statements and use-case parts by code, one judge question per candidate, per-section multipliers and the 7.4 Ready cap by code; exit 0 PASS · 1 FAIL · 10 a worksheet waits
@@ -129,16 +131,16 @@ When business context arrives via ticket, email, or document (not a live convers
    bun [plugin_dir]/skills/architecture-readiness/scripts/po-spec-score.js <source file> --source
    ```
    Exit 10: dispatch `sa-skills:reviewers:worksheet-judge` once per worksheet it names, all in one message, then run the same command again. The percentages, the total, the quotes and the gaps of the report are this output's — none is yours
-5. **List what is not yet checkable**: hold every requirement the source states to the checkability rule (`PO_SPEC_SCORING_GUIDE.md` § The checkability rule): one that names no system, leaves a list open, says "later" without a date, states no observable result or uses a quality word without a number is an **aspiration**, quoted and listed apart
-6. **Generate the gap report** from the template in `ASYNC_INTAKE_GUIDE.md`: the score table as printed, what was found by its quotes, each gap with the question the script prints for it (reworded for the requester, 2-3 per section below 75%), the not-yet-checkable statements with their ladder question, the **Ready-to-Send Message** in the source's language, and the next steps
+5. **List what is not yet checkable**: hold every requirement the source states to the checkability rule (`PO_SPEC_SCORING_GUIDE.md` § The checkability rule): one that names no system, leaves a list open, says "later" without naming the phase, states no observable result or uses a quality word without a number is an **aspiration**, quoted and listed apart
+6. **Generate the gap report** from the template in `ASYNC_INTAKE_GUIDE.md`: the score table as printed, what was found by its quotes, the Product Owner's items in the script's order (at most 8 a round, each with its proposal and source, or open), the architect's apart, what the source says of planning, the not-yet-checkable statements with their ladder question, the **Ready-to-Send Message** in the source's language, and the next steps
 7. **Save it** as `PO_SPEC_GAP_REPORT.md` in the project root
-8. **If score ≥ 7.5**: Also draft `PRODUCT_OWNER_SPEC.md` from the source using `templates/PO_SPEC_TEMPLATE.md` — its words, nothing added: a field the source does not answer is left out and becomes an Open Question; aspirations go under Appendix → Aspirations. Then hold it to the source and to the rule, and correct what each reports:
+8. **If score ≥ 7.5 and no contradiction blocks**: Also draft `PRODUCT_OWNER_SPEC.md` from the source using `templates/PO_SPEC_TEMPLATE.md` — its words, nothing added: a field the source does not answer is left out and becomes an Open Question; aspirations go under Appendix → Aspirations. Then hold it to the source and to the rule, and correct what each reports:
    ```bash
    bun [plugin_dir]/skills/architecture-readiness/scripts/po-spec-grounding.js PRODUCT_OWNER_SPEC.md --source <source file>
    bun [plugin_dir]/skills/architecture-readiness/scripts/po-spec-checkability.js PRODUCT_OWNER_SPEC.md
    ```
    Then run workflow 5 (Distribution PDF)
-9. **If score < 7.5**: Save gap report only — do NOT draft a PO Spec, do NOT start elicitation. The gap report with its Ready-to-Send Message is the final output.
+9. **If score < 7.5 or a contradiction blocks**: Save gap report only — do NOT draft a PO Spec, do NOT start elicitation. The gap report with its Ready-to-Send Message is the final output.
 
 ### 2. Requirements Elicitation (Interactive)
 
@@ -151,12 +153,12 @@ When this skill is activated and no existing PO Spec is found (or the user reque
 3. **Detect language**: Infer from user's first message; ask if ambiguous
 4. **Conduct the 4-phase interview**:
    - Phase 1 — Foundation (Business Context, Stakeholders)
-   - Phase 2 — Value & Boundaries (Objectives, Constraints) ← highest weight, invest depth here
-   - Phase 3 — Behavior (Use Cases, User Stories) ← deepest phase, use case count reflects architecture complexity
+   - Phase 2 — Value & Boundaries (Objectives; Constraints with the architect) ← no dates, budget or team
+   - Phase 3 — Behavior (Use Cases, User Stories) ← highest weight, deepest phase, use case count reflects architecture complexity
    - Phase 4 — Experience & Measurement (UX Requirements, Success Metrics)
 5. **Produce Discovery Summary**: Structured by all 8 sections with confidence levels and open questions; present for PO confirmation before drafting
 6. **Draft PO Spec**: save the confirmed summary as `DISCOVERY_SUMMARY.md`, load `templates/PO_SPEC_TEMPLATE.md`, and fill it with what the PO said — an unanswered field is left out and becomes an Open Question. Hold the draft to the summary (`po-spec-grounding.js PRODUCT_OWNER_SPEC.md --source DISCOVERY_SUMMARY.md`), removing or asking about every line it reports, then evaluate it (workflow 4)
-7. **Gap loop if needed**: If score < 7.5 or a critical section has a failing statement, take the failing statements first with the checkability ladder (`REQUIREMENTS_ELICITATION_GUIDE.md` § 6), then the facts not stated, highest worth first. Add the PO's answers, in their words, to `DISCOVERY_SUMMARY.md`, update the spec and run the same commands again; save final as `PRODUCT_OWNER_SPEC.md`
+7. **Gap loop if needed**: If score < 7.5 or a critical section has a failing statement, take the failing statements first with the checkability ladder (`REQUIREMENTS_ELICITATION_GUIDE.md` § 6), then the facts not stated in the script's order: the PO's list with the PO, the architect's with the architect, each with a proposal where one can be determined (`PO_SPEC_SCORING_GUIDE.md`). Add the PO's answers, in their words, to `DISCOVERY_SUMMARY.md`, update the spec and run the same commands again; save final as `PRODUCT_OWNER_SPEC.md`
 8. **Distribution PDF**: Run workflow 5 to write `exports/PO-SPEC-<slug>.pdf` alongside the Markdown
 
 ### 3. PO Spec Creation (Template-Guided)
@@ -191,8 +193,8 @@ When this skill is activated to evaluate a PO Spec. **An evaluation reads; it ne
    ```bash
    bun [plugin_dir]/skills/architecture-readiness/scripts/po-spec-score.js <PRODUCT_OWNER_SPEC.md>
    ```
-   Exit 10: worksheets wait, and there is no score until they are answered. Exit 0: the section table, the quote behind each point, and the facts not stated with what each would add
-5. **Report** the three blocks as printed, then what blocks Ready with its fix, the facts not stated by worth with their question, and what the spec states well by its quotes (`PO_SPEC_SCORING_GUIDE.md` § Feedback). No percentage, strength, gap, fact or example that no block shows. Offer to move the requirements the PO cannot make concrete to Appendix → Aspirations
+   Exit 10: worksheets wait, and there is no score until they are answered. Exit 0: the section table, the quote behind each point, and what is missing in two lists, the Product Owner's in the order to ask it and the architect's, each with where its proposal may come from
+5. **Report** the three blocks as printed, then what blocks Ready with its fix, the Product Owner's list, the architect's list, and what the spec states well by its quotes (`PO_SPEC_SCORING_GUIDE.md` § Feedback). No percentage, strength, gap, fact or example that no block shows, but a proposal marked with its source. Offer to move the requirements the PO cannot make concrete to Appendix → Aspirations
 6. **Determine readiness**: Score ≥7.5/10, no checkability cap and no blocking coherence finding indicates ready for architecture team handoff
 7. **Stamp it**: on every evaluation, whatever the score —
    ```bash
@@ -312,9 +314,10 @@ before the stamp.
 - **User-centric**: Emphasize user needs, personas, and pain points
 - **Measurable**: All goals and success criteria must be quantifiable
 - **Means are the architecture's**: a product, technology or design the PO proposes is kept verbatim under Appendix → Implementation Suggestions — not a requirement, not scored; the need behind it is the requirement. `po-spec-checkability.js` reports a requirement that prescribes one; `lifecycle.js status` lists the open ones; the PO Spec sync (workflow 6) writes the architecture's answer
-- **Checkable**: every requirement — use cases above all — must be checkable by someone who was not in the room: named, closed, dated, observable, measured. A wish that is not yet checkable goes to Appendix → Aspirations; `scripts/po-spec-checkability.js` holds the rule and the penalty
-- **Only what someone said**: no default, typical value, example or inference enters a spec; what nobody answered is an Open Question. `scripts/po-spec-grounding.js` holds a draft to its sources
-- **Constraint-aware**: Document all business constraints (budget, timeline, compliance)
+- **Checkable**: every requirement — use cases above all — must be checkable by someone who was not in the room: named, closed, phased, observable, measured. A wish that is not yet checkable goes to Appendix → Aspirations; `scripts/po-spec-checkability.js` holds the rule and the penalty
+- **Only what someone said**: no default, typical value, example or inference enters a spec; a proposal with its source speeds the answer up, and enters only once its owner accepts it; what nobody answered is an Open Question. `scripts/po-spec-grounding.js` holds a draft to its sources
+- **The right person first**: functional questions go to the Product Owner, in the script's order; the architect supplies the architecture facts; dates, budget, return and team wait for the architecture (`PO_SPEC_SCORING_GUIDE.md` § Who answers)
+- **Constraint-aware**: Document the regulatory, data and integration constraints
 
 ## Integration with Other Skills
 
@@ -408,7 +411,7 @@ A well-formed Product Owner Specification should:
 - ✅ Have all 8 sections completed
 - ✅ Include specific, measurable success criteria
 - ✅ Define user personas with real pain points
-- ✅ Document all business constraints (budget, timeline, compliance)
+- ✅ Document the regulatory, data and integration constraints, with the architect
 - ✅ Use business language (avoid technical jargon)
 - ✅ Carry no architecture references — no ADR / TDR / integration id, no link into `adr/`, `tdr/` or `docs/` (`scripts/po-spec-delta.js <root> --check`)
 - ✅ Map clearly to ARCHITECTURE.md inputs
@@ -428,7 +431,7 @@ A quality async intake should:
 - ✅ Read the provided context file completely before any analysis
 - ✅ Take the score, the quotes and the gaps from `po-spec-score.js`
 - ✅ Generate a gap report with 2-3 ready-to-send questions per gap section
-- ✅ Prioritize gaps by section weight (HIGH: Use Cases, Constraints, Objectives)
+- ✅ Ask in the script's order: contradictions, use cases, objectives; the architect's items apart
 - ✅ Save gap report as `PO_SPEC_GAP_REPORT.md` in the project root
 - ✅ If score ≥ 7.5, also produce a draft `PRODUCT_OWNER_SPEC.md` that `po-spec-grounding.js` passes against the source, plus its distribution PDF at `exports/PO-SPEC-<slug>.pdf`
 - ✅ NOT start an interactive interview — this mode is fully async

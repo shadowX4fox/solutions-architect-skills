@@ -4,7 +4,7 @@
 //   bun po-spec-grounding.js <PRODUCT_OWNER_SPEC.md> --source <file> [--source <file> …] [--judge …] [--sa-skills <dir>] [--json]
 //
 // The draft is held to what it was written from: the ticket or email of an intake, the confirmed Discovery Summary and the
-// Product Owner's answers, or the spec before a change. Every statement of the draft's eight sections is read:
+// Product Owner's answers, or the spec before a change. Every statement of the draft's eight sections and its Planning is read:
 //   by code   a statement whose words are in a source passes. A figure, a date or a name (an acronym, a product, a
 //             standard) that no source carries is a finding — whatever else the statement says.
 //   judged    the rest, one question each: does a source say this, adding nothing? A yes quotes the source, and code
@@ -40,8 +40,8 @@ const namesOf = (text) => [...new Set((String(text).match(NAME) || []).filter((n
 
 function statements(text) {
   const lines = text.replace(/\r\n?/g, '\n').split('\n'), out = [];
-  for (const s of RUBRIC) { const r = CK.sectionLines(lines, s); if (!r) continue;
-    for (const x of CK.statementsOf(lines.slice(r.start + 1, r.end), r.start + 1)) { const t = clean(x.text).replace(/\s+/g, ' ').trim(); if (norm(t).split(' ').length >= 2 && !/^[^:]{2,40}:\s*$/.test(t)) out.push({ section: s.anchor, line: x.line, text: t }); } }
+  for (const s of [...RUBRIC, CK.PLANNING_SECTION]) { const r = CK.sectionLines(lines, s); if (!r) continue;
+    for (const x of CK.statementsOf(lines.slice(r.start + 1, r.end), r.start + 1, [CK.NOT_REQUIREMENTS])) { const t = clean(x.text).replace(/\s+/g, ' ').trim(); if (norm(t).split(' ').length >= 2 && !/^[^:]{2,40}:\s*$/.test(t)) out.push({ section: s.anchor, line: x.line, text: t }); } }
   return out.map((x, i) => ({ id: `g${i + 1}`, ...x }));
 }
 async function check(specPath, sources, opts = {}) {

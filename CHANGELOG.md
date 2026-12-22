@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 10.1.0 is the first public release. Earlier versions were developed privately and their history is not published.
 
+## [11.12.0] - 2026-12-21
+
+### Changed
+- **Planning no longer weighs on the PO Spec.** Dates, budget, return, milestones and team are known once there is an architecture to estimate: they are not scored, not asked and cap nothing. What someone volunteers is kept in the spec's *Planning* section; the PO Spec sync asks the rest, by delivery increment, once the architecture exists. An older spec needs no change: its planning subsections are skipped where they are.
+- **Questions come in the order to ask them, and to the person who can answer.** First the functional Product Owner's: contradictions, use cases, objectives, then the rest, at most eight a round. Response times, accessibility, devices, regulation, systems, support and measurement go in a separate list for the architect and are never sent to the Product Owner.
+- **A question proposes its answer when one can be determined**, with where it comes from: the project's own sources, its ADRs or platform, then an industry practice from `references/industry-values.json`, each read at its source. The Product Owner agrees or corrects; nothing is written until then. A measure's value today, an amount, a legal basis and a name are always asked openly.
+- **Section weights**: Use Cases 3.15, Business Context and UX Requirements 1.25, Business Constraints and Success Metrics 1.2, Business Objectives 0.75, Stakeholders and User Stories 0.6.
+
+### Added
+- **A ticket that contradicts itself is held**: two statements that cannot both hold ("kept 24 hours", "deleted after 72") keep a source from Ready, whatever its score, until an answer says which one does. A third statement that repeats one side does not settle it.
+- **Use cases numbered in a ticket are read one by one**: the gap names the ones without steps, a check or a failure path.
+
+### Fixed
+- **Adding answers never takes a point away**: a fact once found stays found while the words that state it are in the text.
+
+### Upgrade notes
+- A score given before this version is not comparable with a new one: the weights changed. Re-evaluate a spec before relying on its number.
+
 ## [11.11.0] - 2026-12-10
 
 ### Fixed

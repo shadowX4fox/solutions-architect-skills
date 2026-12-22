@@ -465,7 +465,8 @@ An architecture delivered in pieces keeps **one target design**; the pieces are 
   from the catalog is a gap that blocks that increment's release (`lifecycle.js plan --increment <id>`).
 - No `Status` column: the release that carried an increment is in `docs/CHANGELOG.md` (`<!-- DELIVERY_INCREMENT: <id> -->`),
   and `lifecycle.js status` reads it there.
-- Business phasing comes from the PO Spec's Timeline & Milestones; this table is its architectural form. Without the
+- Business phasing comes from the PO Spec's Success Criteria (what is indispensable) and, when given, its Planning; a
+  target date is optional and is asked once this table exists, never before. This table is its architectural form. Without the
   table the architecture is delivered whole.
 
 **Temporary elements** — a piece of a transition state that a later increment replaces (a stopgap batch integration, a

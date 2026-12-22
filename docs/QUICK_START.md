@@ -43,7 +43,12 @@ ready-to-send message of follow-up questions, and a draft spec only when the mat
 
 Two checks decide whether the spec is ready. The **score** (0–10, weighted) asks whether each section is complete —
 **7.5** or more is ready. **Checkability** asks whether someone who was not in the room could test each requirement: it
-must be named, closed, dated, observable and measured.
+must be named, closed, dated (the phase it belongs to), observable and measured.
+
+The questions come in two lists: the functional Product Owner's first — contradictions, use cases, goals — and the
+architect's apart (response times, accessibility, regulation, systems). Where the project, an ADR or an industry
+practice points to an answer, the question proposes it with its source, to accept or correct. Dates, budget and team are
+not asked or scored yet: the PO Spec sync asks them once there is an architecture to estimate.
 
 "Customers see where their parcel is, fast" fails checkability; "a recipient sees the latest scan within 60 seconds of
 the depot scanning it" passes. A failing requirement costs its section points; one in Use Cases, Objectives,

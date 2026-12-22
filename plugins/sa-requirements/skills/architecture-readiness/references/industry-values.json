@@ -1,0 +1,27 @@
+{
+  "schema": "po-industry-values/1",
+  "note": "The values a question may propose when neither the project's sources nor its ADRs determine the answer. Every entry was read at its url on `checked`; one that cannot be read at its source is not added. A proposal is a question, never a fact: it enters a source or a spec only once its owner accepts it. No entry gives a baseline, an amount, a legal basis or a person.",
+  "values": {
+    "response-time": {
+      "en": "the first result in 1 second or less, and never over 10 seconds without a progress indicator; on the web, main content in 2.5 seconds or less for 75% of visits",
+      "es": "el primer resultado en 1 segundo o menos, y nunca más de 10 segundos sin un indicador de avance; en web, el contenido principal en 2,5 segundos o menos en el 75% de las visitas",
+      "source": "Nielsen Norman Group, response time limits; web.dev, Web Vitals (LCP)",
+      "url": ["https://www.nngroup.com/articles/response-times-3-important-limits/", "https://web.dev/articles/vitals"],
+      "checked": "2026-12-21"
+    },
+    "accessibility": {
+      "en": "WCAG 2.2, level AA",
+      "es": "WCAG 2.2, nivel AA",
+      "source": "W3C Recommendation, 12 December 2024",
+      "url": ["https://www.w3.org/TR/WCAG22/"],
+      "checked": "2026-12-21"
+    },
+    "error-message": {
+      "en": "a text that says what failed and, when it is known, how to correct it",
+      "es": "un texto que dice qué falló y, cuando se sabe, cómo corregirlo",
+      "source": "WCAG 2.2, criteria 3.3.1 (A) and 3.3.3 (AA)",
+      "url": ["https://www.w3.org/WAI/WCAG22/Understanding/error-identification.html", "https://www.w3.org/WAI/WCAG22/Understanding/error-suggestion.html"],
+      "checked": "2026-12-21"
+    }
+  }
+}

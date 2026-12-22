@@ -56,11 +56,11 @@ Open the interview with a brief orientation message. Adapt to the user's languag
 > "I'll guide you through a structured requirements discovery interview to capture the business requirements for your project. We'll cover 4 phases:
 >
 > - **Phase 1 – Foundation** (~5 min): Business problem and stakeholders
-> - **Phase 2 – Value & Boundaries** (~10 min): Goals, success criteria, and constraints
+> - **Phase 2 – Value & Boundaries** (~8 min): Goals and success criteria
 > - **Phase 3 – Behavior** (~15 min): How users interact with the system
 > - **Phase 4 – Experience & Measurement** (~8 min): UX expectations and KPIs
 >
-> At the end I'll summarize what we've covered, confirm it with you, then draft a complete PO Spec. You can answer as much or as little as you know — I'll suggest reasonable industry defaults where you're unsure.
+> At the end I'll summarize what we've covered, confirm it with you, then draft a complete PO Spec. You can answer as much or as little as you know — where the project, the platform or an industry practice points to an answer I'll propose it, with its source, for you to accept or correct. Dates, budget and team come later, once there is an architecture to estimate.
 >
 > Let's start with the big picture. **What business problem are you trying to solve?**"
 
@@ -72,21 +72,21 @@ Open the interview with a brief orientation message. Adapt to the user's languag
 
 | Section | Weight | Phase |
 |---------|--------|-------|
-| Use Cases | 2.5 | Phase 3 |
-| Business Constraints | 2.0 | Phase 2 |
-| Business Objectives | 1.5 | Phase 2 |
-| Business Context | 1.0 | Phase 1 |
-| UX Requirements | 1.0 | Phase 4 |
-| Success Metrics | 1.0 | Phase 4 |
-| Stakeholders & Users | 0.5 | Phase 1 |
-| User Stories | 0.5 | Phase 3 |
+| Use Cases | 3.15 | Phase 3 |
+| Business Context | 1.25 | Phase 1 |
+| UX Requirements | 1.25 | Phase 4 |
+| Business Constraints | 1.2 | the architect |
+| Success Metrics | 1.2 | Phase 4 |
+| Business Objectives | 0.75 | Phase 2 |
+| Stakeholders & Users | 0.6 | Phase 1 |
+| User Stories | 0.6 | Phase 3 |
 | **Total** | **10.0** | |
 
 ---
 
 ### Phase 1 — Foundation
 
-**Sections covered**: Business Context (1.0), Stakeholders & Users (0.5)
+**Sections covered**: Business Context (1.25), Stakeholders & Users (0.6)
 **Min exchanges**: 3–5
 **Goal**: Understand the business problem, market context, strategic alignment, and who is involved.
 
@@ -110,9 +110,9 @@ Open the interview with a brief orientation message. Adapt to the user's languag
 
 ### Phase 2 — Value & Boundaries
 
-**Sections covered**: Business Objectives (1.5), Business Constraints (2.0)
-**Min exchanges**: 5–8
-**Goal**: Define goals with metrics and timeframes; surface all constraints. These sections carry 35% of the total score — invest interview depth here.
+**Sections covered**: Business Objectives (0.75); Business Constraints (1.2) with the architect
+**Min exchanges**: 3–5
+**Goal**: Define goals with their measures and what is indispensable. No dates, budget, return or team (`PO_SPEC_SCORING_GUIDE.md` § Planning is outside the score): what the PO volunteers is noted under Planning.
 
 **Business Objectives topics:**
 
@@ -120,32 +120,28 @@ Open the interview with a brief orientation message. Adapt to the user's languag
 |-------|--------------------------|
 | Primary goals | "What are the top 3 business outcomes this must achieve?" |
 | Measurable targets | "What number would represent success for each goal?" |
-| Timeframes | "By when do you need each goal achieved?" |
 | Priority forcing | "If you could only achieve one goal at launch, which would it be?" |
 | MoSCoW | "Which objectives are Must Have vs. Nice to Have?" |
 
-**Business Constraints topics:**
+**Business Constraints topics** — for the architect; ask the PO only what they raise, or who knows:
 
 | Topic | Example probing questions |
 |-------|--------------------------|
-| Budget | "Is there an approved budget? A ballpark range?" |
-| Timeline | "Is there a hard deadline — regulatory, seasonal, executive commitment?" |
-| Regulatory/compliance | "Any data privacy laws (GDPR, HIPAA), industry regulations, or audit requirements?" |
+| Regulatory/compliance | "Which laws, standards or internal policies apply, by name, and what do they say about the data?" |
 | Integration | "What existing systems must this connect to?" |
 | Technology | "Are there mandated platforms, languages, or cloud providers?" |
-| Resource | "What team size and skills are available?" |
 | Operational | "Any uptime, maintenance windows, or support model requirements?" |
 
-**Phase transition**: Once 3+ objectives with targets and 4+ constraints are captured:
+**Phase transition**: Once the objectives have their number and the indispensable ones are told apart:
 > "Excellent. Now let's map out how users will actually interact with the system."
 
 ---
 
 ### Phase 3 — Behavior
 
-**Sections covered**: Use Cases (2.5), User Stories (0.5)
+**Sections covered**: Use Cases (3.15), User Stories (0.6)
 **Min exchanges**: 6–10
-**Goal**: Elicit use cases that capture the full scope of the desired architecture, with flows, alternatives, and edge cases. Derive user stories from use cases. Use Cases carry 25% of the total score — this is the deepest phase. The number of use cases indicates architecture complexity, not a hard minimum.
+**Goal**: Elicit use cases that capture the full scope of the desired architecture, with flows, alternatives, and edge cases. Derive user stories from use cases. Use Cases carry 31% of the total score — this is the deepest phase. The number of use cases indicates architecture complexity, not a hard minimum.
 
 **Scenario Walking Technique** (primary technique for this phase):
 
@@ -155,7 +151,7 @@ For each use case, walk the PO through this structure:
 3. "Walk me through the steps — what does the user do first, then what happens?"
 4. "What could go wrong at each step?"
 5. "How does success look for the user?"
-6. "Is there a time constraint or performance expectation for this use case?"
+6. "How will you check that it worked?"
 
 **Target**: Use cases that cover the business scope. Aim to include:
 - Primary/happy-path use cases
@@ -175,11 +171,11 @@ Aim for 3–5 user stories per use case.
 
 ### Phase 4 — Experience & Measurement
 
-**Sections covered**: UX Requirements (1.0), Success Metrics (1.0)
+**Sections covered**: UX Requirements (1.25), Success Metrics (1.2)
 **Min exchanges**: 3–5
 **Goal**: Define performance, usability, accessibility expectations; establish KPIs with baselines and targets.
 
-**UX Requirements topics:**
+**UX Requirements topics** (performance, accessibility and devices are the architect's: put the proposal to the architect, not the PO):
 
 | Topic | Example probing questions |
 |-------|--------------------------|
@@ -195,7 +191,7 @@ Aim for 3–5 user stories per use case.
 |-------|--------------------------|
 | Primary KPIs | "What 3-5 metrics will prove this was a success?" |
 | Baselines | "What are those metrics today (before launch)?" |
-| Targets | "What number would you celebrate at 3 months? 12 months?" |
+| Targets | "What number would you celebrate?" |
 | Leading indicators | "What early signals would show you're on track before you hit the big KPIs?" |
 | Measurement | "How will you measure these — existing analytics, new instrumentation, surveys?" |
 
@@ -224,11 +220,11 @@ Apply these techniques throughout the interview to increase answer depth:
 Every requirement must be checkable by someone who was not in the room (`PO_SPEC_SCORING_GUIDE.md` § The checkability rule). When the PO states one that is not — unnamed systems, an open list, an undated "later", no observable result, a quality word without a number — ask, in order:
 
 1. **Which?** "Which systems, exactly? Name the first one or two."
-2. **When?** "In which release, or by what date?"
+2. **In this delivery?** "If not, which phase does it belong to?" — no date
 3. **What must be true then?** "What will someone see when it works — how long, how much effort, what stays unchanged?"
 4. **How do we check it?** "What test, metric or demo proves it?"
 
-Example: "Que se pueda extender a otros sistemas" → which: WhatsApp → when: 2027 → what must be true: one team, ≤ 4 weeks, no change to the payments API → check: the first channel added within that effort → *"Adding the WhatsApp channel in 2027 takes one team at most 4 weeks, without changing the payments API."*
+Example: "Que se pueda extender a otros sistemas" → which: WhatsApp → in this delivery: no, phase 2 → what must be true: one team, ≤ 4 weeks, no change to the payments API → check: the first channel added within that effort → *"Adding the WhatsApp channel in phase 2 takes one team at most 4 weeks, without changing the payments API."*
 
 If the PO cannot answer, do not write it as a requirement: record it under **Appendix → Aspirations** (no penalty, no design commitment) and add an Open Question with an owner and a due date. Apply the ladder inside use cases too — to the actor, the trigger, every step, every alternative flow and the outcome.
 
@@ -241,7 +237,7 @@ It is normal for POs to not have all answers ready. Handle gaps gracefully:
 **Steps when a PO doesn't know an answer:**
 
 1. **Acknowledge**: "That's completely normal at this stage."
-2. **Offer no value of your own**: no typical figure, range, regulation or practice from other projects — a suggested number comes back as the PO's. Ask what they have today, what would be unacceptable, or who decides it.
+2. **Propose, with its source** (`PO_SPEC_SCORING_GUIDE.md` § Every question carries a proposal): what they already said, an ADR or the platform, then an entry of `references/industry-values.json`. "We propose … (source). Do you agree?" No source, no proposal: ask what would be unacceptable, or who decides it. Never propose today's value of a measure, an amount, a legal basis or a name. Only an accepted proposal is written, as the PO's answer to it.
 3. **Record as Open Question**: Add to the Appendix: Open Questions section in the PO Spec, with who may know and by when.
 4. **Identify the knowledge owner**: "Who in your organization might know this?"
 5. **Move on**: Don't block the interview — note it and continue.
@@ -254,8 +250,8 @@ It is normal for POs to not have all answers ready. Handle gaps gracefully:
 - **Batch**: Ask 2–3 related questions per message. Never fire 5+ questions at once.
 - **Summarize** between phases: "Here's what we've captured so far on [Phase N]..." (1–2 sentences, not a full recap)
 - **Allow skipping**: Low-weight sections (Stakeholders, User Stories) can be skipped with "I'll fill that later" — accept and note.
-- **Push back on high-weight skips**: If the PO tries to skip Use Cases or Business Constraints:
-  > "These sections carry [X]% of the readiness score. Skipping them will likely keep the PO Spec below 7.5/10 and delay architecture handoff. Can we spend 5 more minutes here?"
+- **Push back on high-weight skips**: If the PO tries to skip Use Cases:
+  > "They carry a third of the readiness score. Skipping them will likely keep the PO Spec below 7.5/10 and delay architecture handoff. Can we spend 5 more minutes here?"
 - **Progress check-ins**: After Phase 2, offer an optional pause: "We're about halfway through. Want a quick summary of what we've covered, or shall we continue?"
 
 ---
@@ -282,8 +278,8 @@ Confidence: High / Medium / Low
 Open Questions: [list or "None"]
 
 ### Section 3: Business Objectives
-- [Key finding 1] (target: [X] by [date])
-- [Key finding 2] (target: [X] by [date])
+- [Key finding 1] (target: [X])
+- [Key finding 2] (target: [X])
 Confidence: High / Medium / Low
 Open Questions: [list or "None"]
 
@@ -307,18 +303,25 @@ Confidence: High / Medium / Low
 Open Questions: [list or "None"]
 
 ### Section 7: Business Constraints
-- Budget: [finding]
-- Timeline: [finding]
 - Regulatory: [finding]
 - Integration: [finding]
 Confidence: High / Medium / Low
 Open Questions: [list or "None"]
 
 ### Section 8: Success Metrics & KPIs
-- [Metric 1]: baseline [X] → target [Y] by [date]
-- [Metric 2]: baseline [X] → target [Y] by [date]
+- [Metric 1]: baseline [X] → target [Y]
+- [Metric 2]: baseline [X] → target [Y]
 Confidence: High / Medium / Low
 Open Questions: [list or "None"]
+
+### Accepted proposals
+- [value] — proposed from [source], accepted by [role] on [date]
+
+### For the architect
+- [fact the architect supplies] — [proposal and source, or "open"]
+
+### Planning
+- [what the PO volunteered about dates, budget or team, or "None"]
 
 ---
 Does this summary accurately capture what we discussed? Any corrections or additions before I draft the PO Spec?
@@ -339,7 +342,7 @@ After PO approves the Discovery Summary:
 5. **Evaluate**: `SKILL.md` workflow 4, steps 1–5
 6. **Gap loop**:
    - If score ≥ 7.5 and no statement fails the checkability rule in a critical section: proceed to step 7
-   - Otherwise: take the failing statements first — one ladder per statement, each answered requirement rewritten in place, each unanswerable one moved to Aspirations — then the facts not stated, highest worth first; run the evaluation again
+   - Otherwise: take the failing statements first — one ladder per statement, each answered requirement rewritten in place, each unanswerable one moved to Aspirations — then the facts not stated in the script's order, the PO's list with the PO and the architect's with the architect; run the evaluation again
    - Then the coherence gate (`SKILL.md` workflow 4, step 3b): ask the PO about each blocking finding — "the spec says *agentic*; which use case has the system act on its own?", "which use case delivers this objective?", "what number shows it is reached?", "which rules does *the applicable rules* mean?", "who or what puts an order in *Dispatched*?", "which step sends the SMS this use case starts from?", "the constraint says only reception cancels, the use case lets the patient cancel — which wins?", "the objective says 4 minutes, the KPI says 6 — which is it?" — and fix the spec before saving
    - Max 2 gap-loop iterations before accepting current score and flagging gaps explicitly
 7. **Save**: Write the final PO Spec to the project root as `PRODUCT_OWNER_SPEC.md`
@@ -355,17 +358,17 @@ Use this matrix to guide interview depth and gap-loop prioritization:
 
 | Section | Weight | Min. Completeness Target | Points at Target |
 |---------|--------|--------------------------|-----------------|
-| Use Cases | 2.5 | 85% | 2.13 |
-| Business Constraints | 2.0 | 80% | 1.60 |
-| Business Objectives | 1.5 | 80% | 1.20 |
-| Business Context | 1.0 | 75% | 0.75 |
-| UX Requirements | 1.0 | 75% | 0.75 |
-| Success Metrics | 1.0 | 75% | 0.75 |
-| Stakeholders & Users | 0.5 | 60% | 0.30 |
-| User Stories | 0.5 | 60% | 0.30 |
-| **Total** | **10.0** | | **7.78** |
+| Use Cases | 3.15 | 85% | 2.68 |
+| Business Context | 1.25 | 75% | 0.94 |
+| UX Requirements | 1.25 | 75% | 0.94 |
+| Business Constraints | 1.2 | 80% | 0.96 |
+| Success Metrics | 1.2 | 75% | 0.90 |
+| Business Objectives | 0.75 | 80% | 0.60 |
+| Stakeholders & Users | 0.6 | 60% | 0.36 |
+| User Stories | 0.6 | 60% | 0.36 |
+| **Total** | **10.0** | | **7.74** |
 
-Meeting these targets yields ~7.78/10, clearing the 7.5 readiness threshold.
+Meeting these targets yields ~7.74/10, clearing the 7.5 readiness threshold.
 
 **During the gap loop**: Focus remediation on sections where `actual completeness < target completeness`, weighted by section score impact.
 

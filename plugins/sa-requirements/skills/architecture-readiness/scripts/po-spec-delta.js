@@ -39,12 +39,12 @@ function registryArchFacts() {
   const dir = (r.stdout || '').trim();
   return r.status === 0 && dir ? path.join(dir, 'scripts', 'shared', 'arch-facts.js') : null;
 }
-let archFacts = null;
+let archFacts = null, archFactsPath = null;
 const collect = (root) => {
   if (!archFacts) {
     const p = archFactsCandidates().find((f) => fs.existsSync(f)) || [registryArchFacts()].find((f) => f && fs.existsSync(f));
     if (!p) throw new Error('po-spec-delta reads the architecture through sa-skills (scripts/shared/arch-facts.js) — pass --sa-skills <its plugin dir>');
-    archFacts = require(p);
+    archFacts = require(p); archFactsPath = p;
   }
   return archFacts.collect(root);
 };
@@ -53,6 +53,7 @@ const exists = (p) => fs.existsSync(p);
 const read = (p) => fs.readFileSync(p, "utf8").replace(/\r\n?/g, "\n");
 const semver = (v) => String(v || '0').replace(/^v/, '').split('.').map((x) => parseInt(x, 10) || 0);
 const cmp = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); } return 0; };
+const { PLANNING } = require('./po-spec-score.js');
 const { suggestionsOf } = require(path.join(__dirname, '..', '..', '..', 'scripts', 'shared', 'po-spec.js'));
 const field = (src, labels) => { for (const l of labels) { const m = src.match(new RegExp('^\\*\\*' + l + '\\*\\*\\s*:?\\s*(.+)$', 'mi')); if (m) return m[1].replace(/\*/g, '').trim(); } return null; };
 
@@ -106,7 +107,9 @@ function delta(root, opts = {}) {
   const retired = facts.integrations.filter((i) => i.retired);
   const releases = releasesSince.map((e) => ({ ...e, full: e.body, body: opts.full ? e.body : headlines(e.body) }));
   const suggestions = suggestionsOf(spec);
-  return { state, full: !!opts.full, releases, adrs, tdrs, components, useCases, retired_integrations: retired, suggestions, layers: facts.layers.length, systems: facts.systems.map((s) => ({ name: s.name, owned: s.owned })) };
+  // planning is asked once there is an architecture: here, by increment
+  let increments = []; try { increments = require(path.join(path.dirname(archFactsPath), 'increments.js')).slices(facts).increments.map((x) => ({ id: x.id, use_cases: x.use_cases, target: x.target || null })); } catch { increments = []; }
+  return { state, full: !!opts.full, releases, adrs, tdrs, components, useCases, retired_integrations: retired, suggestions, planning: { increments, questions: PLANNING }, layers: facts.layers.length, systems: facts.systems.map((s) => ({ name: s.name, owned: s.owned })) };
 }
 
 const MAPPING = `| What changed in the architecture | Where it lands in the PO Spec | Written as |
@@ -139,6 +142,8 @@ function render(d) {
     u.flows.length ? '| Flow | Use cases | Latency target |\n|---|---|---|\n' + u.flows.map((f) => `| ${f.code}. ${f.name} | ${f.use_cases.join(', ')} | ${f.latency_target || ''} |`).join('\n') : '', '');
   const open = (d.suggestions || []).filter((x) => x.status === 'Open');
   out.push(`## Implementation suggestions (${(d.suggestions || []).length}, ${open.length} open — answer each from the architecture: does it adopt it, and if not, how is the need met?)`, '', (d.suggestions || []).length ? '| # | Suggestion | Need | Status | Answer |\n|---|---|---|---|---|\n' + d.suggestions.map((x) => `| ${x.id} | ${x.suggestion} | ${x.need} | ${x.status} | ${x.answer} |`).join('\n') : '(none)', '');
+  const pl = d.planning;
+  out.push('## Planning (asked now that there is an architecture to estimate; answers go to the spec\'s Planning section, never scored)', '', pl.increments.length ? `Increments: ${pl.increments.map((x) => `${x.id} (${x.use_cases.join(', ') || 'no use case'}${x.target ? `; target ${x.target}` : ''})`).join(' · ')}` : 'Increments: none declared — the architecture is delivered whole', '', ...pl.questions.map((q) => `- ${q}`), '');
   out.push(`## Retired integrations (${d.retired_integrations.length})`, '', d.retired_integrations.length ? d.retired_integrations.map((i) => `- ${i.id}: ${i.from} → ${i.to} — ${i.boundary || ''}`).join('\n') : '(none)', '');
   return out.join('\n');
 }

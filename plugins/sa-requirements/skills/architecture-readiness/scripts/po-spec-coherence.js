@@ -168,7 +168,7 @@ function entriesOf(body, startLine) {
 function blockStatements(lines, sectionAnchor, { only = null, skip = [], read = entriesOf } = {}) {
   const sec = CK.SECTIONS.find((s) => s.anchor === sectionAnchor); const r = sec && CK.sectionLines(lines, sec); if (!r) return [];
   const body = lines.slice(r.start + 1, r.end), out = []; let cur = null, buf = [], bufStart = r.start + 1;
-  const flush = () => { const keep = only ? only.test(cur || '') : !skip.some((re) => re.test(cur || '')); if (keep) out.push(...read(buf, bufStart)); };
+  const flush = () => { const keep = CK.PLANNING.test(cur || '') ? false : only ? only.test(cur || '') : !skip.some((re) => re.test(cur || '')); if (keep) out.push(...read(buf, bufStart)); };
   body.forEach((l, k) => { if (/^###\s/.test(l)) { flush(); cur = l; buf = []; bufStart = r.start + 1 + k + 1; } else buf.push(l); });
   flush();
   return out;
@@ -193,7 +193,7 @@ function extract(text) {
   const { useCases } = parseSpec(lines.join('\n'));
   const goals = /Primary Business Goals|Objetivos Principales/i;
   let objectives = blockStatements(lines, 'Business Objectives', { only: goals });
-  if (!objectives.length) objectives = blockStatements(lines, 'Business Objectives', { skip: [/Success Criteria|Criterios de [ÉE]xito/i, /ROI|Retorno/i, /Timeline|Cronograma/i] });
+  if (!objectives.length) objectives = blockStatements(lines, 'Business Objectives', { skip: [/Success Criteria|Criterios de [ÉE]xito/i] });
   const metrics = [...blockStatements(lines, 'Business Objectives', { only: /Success Criteria|Criterios de [ÉE]xito/i }), ...blockStatements(lines, 'Success Metrics and KPIs', { skip: [/Measurement Approach|Enfoque de Medici[óo]n/i] })];
   // the claims: every line outside the appendix, aspirations and out-of-scope, comments removed
   const claims = []; let h2Off = false, h3Off = false;

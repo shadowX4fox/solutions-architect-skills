@@ -181,10 +181,11 @@ estimate a percentage.
 
 **Step 0.2c: Interview for gaps (if score < 7.5)**
 
-- Ask for the facts the script lists as not stated, highest worth first, with the question it prints, 2–3 per message.
-  Offer no value of your own: what the user does not know becomes an Open Question
+- Ask for what the script lists, in its order, 2–3 per message: the Product Owner's list first, then the architect's. Give
+  each question the proposal the script allows, with its source; write it only once it is accepted. What the user does
+  not know becomes an Open Question. Dates, budget, return and team are not asked
 - Append each answer, in the user's words, to `PO_CONTEXT.md` and run the script again
-- Continue until the score reaches ≥ 7.5 or the user has no more answers, and show the last table
+- Continue until the score reaches ≥ 7.5 with no contradiction open, or the user has no more answers, and show the last table
 
 **Step 0.2d: Generate inline PO Spec and proceed**
 
@@ -541,7 +542,7 @@ Type **skip** or press Enter to proceed without extra context.
 - **PO Spec Section 1 (Business Context)** → industry, domain, strategic direction → ADRs for architecture pattern, framework selection
 - **PO Spec Section 3 (Business Objectives)** → scalability/performance/cost targets → ADRs for infrastructure strategy, caching approach
 - **PO Spec Section 4 (Use Cases)** → sync vs async patterns, integration approaches → ADRs for communication patterns, API strategy
-- **PO Spec Section 7 (Business Constraints)** → technology mandates, vendor constraints, compliance requirements, budget → ADRs for technology choices, deployment platform, compliance approach
+- **PO Spec Section 7 (Business Constraints)** → technology mandates, vendor constraints, compliance requirements, budget when its Planning section gives one → ADRs for technology choices, deployment platform, compliance approach
 
 **Action**: Analyze the loaded PO Spec sections and present the ADR Candidate Table:
 
@@ -554,10 +555,10 @@ during architecture design. Each will become a formal ADR in the adr/ directory.
 | # | ADR Title (Candidate)              | Driver (PO Spec Source)                  | Impact |
 |---|------------------------------------|------------------------------------------|--------|
 | 1 | Select architecture pattern        | Business Objectives, Use Cases           | High   |
-| 2 | Choose primary programming language| Business Constraints (team skills)       | High   |
+| 2 | Choose primary programming language| Business Constraints (mandates)          | High   |
 | 3 | Select database technology         | Use Cases (data model requirements)      | High   |
 | 4 | Define API communication strategy  | Use Cases (sync/async needs)             | Medium |
-| 5 | Choose deployment platform         | Business Constraints (budget, cloud)     | High   |
+| 5 | Choose deployment platform         | Business Constraints (mandates, cloud)   | High   |
 | 6 | Select authentication approach     | Business Constraints (compliance)        | High   |
 | N | [Additional decisions from PO Spec]| [Source section]                         | ...    |
 

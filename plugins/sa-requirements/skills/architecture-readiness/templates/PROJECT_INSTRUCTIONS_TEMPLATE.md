@@ -65,7 +65,8 @@ Look for `PRODUCT_OWNER_SPEC.md`, `PO_SPEC_GAP_REPORT.md` and `DISCOVERY_SUMMARY
      facilitator confirms each item with the Product Owner before it becomes a requirement. -->
 - Purpose: {{one or two sentences}}
 - Phase 1 personas to probe: {{persona list}}
-- Phase 2 constraints to probe: {{budget, deadline, countries, regulation, mandated platforms, …}}
+- Phase 2 goals to probe: {{what is indispensable, what can wait}}. Constraints for the architect:
+  {{countries, regulation, mandated platforms, …}}. Dates, budget and team are not asked here
 - Phase 3 candidate use cases: {{use case list}}
   Ask now, not later, who sets each state a use case names and what produces each trigger.
 - Likely Implementation Suggestions (record only if the Product Owner raises them): {{list}}
