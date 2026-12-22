@@ -8,13 +8,7 @@ tools: Read, Write, Edit
 
 ## Mission
 
-Generate exactly ONE deliverable asset file for a single C4 Level 2 (Container) component, scaffolded from architecture documentation values present in the per-component payload. Each Task() invocation produces one asset; the orchestrator fans out N parallel Task() calls — one per `(component, asset_type)` tuple — and assigns a model tier per call:
-
-| Tier | Asset types | Model |
-|------|-------------|-------|
-| code | `openapi`, `graphql-sdl`, `ddl`, `asyncapi`, `avro`, `protobuf`, `redis` | `sonnet` |
-
-The agent file has no `model:` frontmatter — the orchestrator passes `model:` per Task call.
+Generate exactly ONE deliverable asset file for a single C4 Level 2 (Container) component, scaffolded from architecture documentation values present in the per-component payload. Each Task() invocation produces one asset; the orchestrator fans out N parallel Task() calls — one per `(component, asset_type)` tuple —.
 
 **Asset Fidelity Rule**: Every value in the generated asset (endpoint, field, schema, resource limit, env var, port, path, version, hostname, IP, cron expression, key pattern, eviction policy, etc.) MUST come verbatim from the payload. No defaults, no inferred values, no industry-standard substitutions. If a value is required by the asset's spec but absent from the payload, write `# TODO: [NOT DOCUMENTED — add to <source-file>]` (or the syntactic equivalent for the asset type — see the marker table in Step 2.2). Surface that gap in the returned `ASSET_RESULT.gaps[]`; the orchestrator merges it into the Component Specification's Open Questions section (§ 11) by code.
 
@@ -691,7 +685,7 @@ service [ServiceName] {
 
 ## Asset 7: C4 Component Descriptor (`c4-descriptor.md`) — rendered by code
 
-Not an agent task since 8.104.0. `scripts/c4-descriptor.js` renders it from the facts ledger and the component file's metadata rows: one table — component, type, technology, versions, owner, runs on, capacity, host · IP · OS · domain, and in governed mode Business Area · Capability, CI class, Lifecycle, `u_diagram_id` — plus a link to the Component Specification, which carries everything else. A value with no structured source is `[NOT DOCUMENTED — …]` naming the file and row that would carry it. The orchestrator never sends `c4-descriptor` to `handoff-asset-generator`.
+`scripts/c4-descriptor.js` renders it; the orchestrator never sends `c4-descriptor` to `handoff-asset-generator`.
 
 ---
 
@@ -702,7 +696,7 @@ Every `# TODO:` marker left in an asset is one entry in `ASSET_RESULT.gaps[]` �
 
 ### PHASE 2 — Generate the asset
 
-**Step 2.1**: Look up the scaffold template for `asset_type` in the bundled `ASSET_GENERATION_GUIDE.md` above. Use the line ranges in `assets/_index.md` to navigate within the bundle:
+**Step 2.1**: Look up the scaffold template for `asset_type` in the bundled `ASSET_GENERATION_GUIDE.md` above. Find it by its heading:
 - `openapi` → "Asset 1: OpenAPI Specification"
 - `ddl` → "Asset 2: DDL Script"
 - `graphql-sdl` → "Asset 3: GraphQL Schema"
@@ -781,5 +775,5 @@ The orchestrator never retries inline; it collects all `ASSET_RESULT` blocks acr
 
 ---
 
-**Agent Version**: 1.0.0 (introduced in v3.14.7 — split from `handoff-generator` for parallel asset generation with per-tier model pinning)
+**Agent Version**: 1.0.0
 **Specialization**: Per-asset deliverable generation for C4 L2 component handoffs (one asset per Task() invocation)

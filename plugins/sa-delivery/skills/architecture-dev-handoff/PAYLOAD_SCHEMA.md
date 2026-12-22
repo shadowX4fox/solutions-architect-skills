@@ -2,9 +2,7 @@
 
 This document defines the contract between the `architecture-dev-handoff`
 skill orchestrator (main context), `scripts/handoff-prepare.js` (payload
-assembly by code — since 8.23.0 the sole writer of all three shapes; the
-`handoff-context-builder` agent it replaced stays one release as the no-`bun`
-fallback), and the four generator sub-agents that consume payloads:
+assembly by code — the sole writer of all three shapes), and the four generator sub-agents that consume payloads:
 
 - `ekonte-generator` — reads the run-level payload
 - `settei-generator` — reads the run-level payload
@@ -45,7 +43,6 @@ sub-agent boundaries. Three payloads keep each generator's prompt tight.
 ```
 .cache/sa-skills/handoff-payloads/
 ├── _run.md                       ← shared run payload
-├── _shared.md                    ← optional excerpt dedup (unchanged from v2)
 ├── seams/
 │   └── <upstream>→<downstream>.md
 ├── <slug-1>.md                   ← per-component payload
@@ -53,9 +50,8 @@ sub-agent boundaries. Three payloads keep each generator's prompt tight.
 └── ...
 ```
 
-The `seams/` subdirectory is created by `handoff-prepare.js`. `_shared.md`
-is not produced by the script (the excerpts are short enough to stay inline);
-the generators' marker resolution stays for older payload sets.
+The `seams/` subdirectory is created by `handoff-prepare.js`. Excerpts
+stay inline in every payload.
 
 ---
 
@@ -252,7 +248,6 @@ project_name: <name>
 architect: <name or "Not specified">
 generation_date: YYYY-MM-DD
 doc_language: en|es
-shared_refs: [_shared.md]        # optional — only when dedup applied
 ---
 ```
 
@@ -349,26 +344,6 @@ payload frontmatter says so (`"docs/05 inbound I-20 → openapi, I-27 → openap
 Keywords decide only without such an edge. Another component's canonical name is removed from the signals first
 (a gateway named after GraphQL in a deployment section is not this component's GraphQL), and a `database` or `cache`
 gets no API contract from keywords at all. `**Asset Hints:**` still overrides everything.
-
----
-
-## Shared excerpts (`_shared.md`) — carried over from v2
-
-For runs with 3+ components sharing a verbatim excerpt (typically
-org-wide ADR paragraphs or shared docs/07/08/10 blocks), the
-context-builder writes the excerpt once to
-`.cache/sa-skills/handoff-payloads/_shared.md` under a stable
-`## Shared: <header>`, and replaces the excerpt in each per-component
-payload with a single-line marker:
-
-```markdown
-> See: _shared.md § Shared: ADR-012
-```
-
-Each per-component payload's frontmatter carries `shared_refs: [_shared.md]`.
-The cutsheet-generator resolves markers in PHASE 0.
-
-Threshold: 3 components. Below that, keep the excerpt inline.
 
 ---
 

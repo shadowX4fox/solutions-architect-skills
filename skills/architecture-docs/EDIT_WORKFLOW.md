@@ -256,7 +256,7 @@ Runs **only** when the edited file is `docs/02-architecture-principles.md` AND P
 
    **Why the order matters**: Anthropic's prompt cache is a prefix matcher. Any per-call discriminator above the marker would split the cache and force every parallel call to be a cache miss. Keep `downstream_file` as the LAST line; keep `principles_diff` and the five inlined blocks above it; keep them in the order shown so all calls in the batch share a byte-identical prefix.
 
-   **Backward compatibility**: when running the reviewer outside this orchestrator (e.g., direct invocation, older callers), the agent still accepts path-only inputs and falls back to `Read` — the four files by path and `adr/README.md` for the ADR set (`Read` is its only tool since 8.47.1). The path parameters (`system_overview_file`, `arch_layers_file`, `tech_stack_file`, `adr_index_glob`) remain in the prompt as fallback values; they are ignored when the inlined blocks are present.
+   **Backward compatibility**: when running the reviewer outside this orchestrator (e.g., direct invocation, older callers), the agent still accepts path-only inputs and falls back to `Read` — the four files by path and `adr/README.md` for the ADR set (`Read` is its only tool). The path parameters (`system_overview_file`, `arch_layers_file`, `tech_stack_file`, `adr_index_glob`) remain in the prompt as fallback values; they are ignored when the inlined blocks are present.
 
    **Parallelism**: dispatch in batches of 4. Wait for each batch before starting the next.
 

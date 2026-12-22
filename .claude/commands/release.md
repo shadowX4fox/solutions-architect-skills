@@ -18,8 +18,7 @@ If no argument is provided, default to `patch`.
    - Or accept an explicit version string like `2.5.0`
 3. **Update README.md** (do this before touching any other file):
    - Version badge: `version-OLD_VERSION-0C9DA3` → `version-NEW_VERSION-0C9DA3` (the badge is in Alia's `aqua-mark`)
-   - Installation verification line: `v OLD_VERSION` → `v NEW_VERSION`
-   - § Releases holds **one** entry: replace it with `### vNEW_VERSION (Current Release) ✅` and a short summary of this release (infer from git log / staged changes). The README never accumulates releases
+   - Nothing else: the README carries no release notes, they go to `CHANGELOG.md`
    - Add `## [NEW_VERSION]` at the top of `CHANGELOG.md` (Keep a Changelog: `### Added` / `### Changed` / `### Fixed`, one line per change, plus upgrade steps when a plugin or dependency is added)
 4. **Update version** in the version files (sa-skills and the plugins under `plugins/` move together, except sa-alia, which versions itself — `check:catalog` fails on drift):
    - `.claude-plugin/plugin.json`, `package.json` → `"version": "NEW_VERSION"`

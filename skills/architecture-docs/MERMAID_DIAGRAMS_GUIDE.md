@@ -917,58 +917,7 @@ class DomainServiceX domain
 
 ---
 
-## 12. Integration with solutions-architect-skills
-
-### Recommended Skill Enhancement
-
-**Skill Name**: `sa-skills:architecture-docs`
-
-**New Capabilities to Add**:
-
-1. **Generate Mermaid Diagrams**:
-   - Use this template as base
-   - Prompt for architecture layers
-   - Prompt for components per layer
-   - Prompt for data flows
-   - Auto-generate Mermaid code
-
-2. **Update Existing Diagrams**:
-   - Parse existing Mermaid diagram
-   - Identify components and flows
-   - Offer modification options (add/remove/update)
-   - Regenerate Mermaid code
-
-3. **Validate Diagrams**:
-   - Check syntax correctness
-   - Verify all IDs are unique
-   - Ensure all arrows reference valid components
-   - Validate legend completeness
-
-4. **Export Diagrams**:
-   - Generate PNG/SVG using Mermaid CLI
-   - Export for presentations
-
-### Implementation Hints
-
-**Prompt Templates**:
-- "Generate a Mermaid architecture diagram for [ARCHITECTURE_NAME]"
-- "Update the Mermaid diagram in ARCHITECTURE.md to add [COMPONENT_NAME]"
-- "Replace the ASCII diagram with a Mermaid diagram in [FILE_PATH]"
-
-**Required Inputs**:
-- Architecture layers (e.g., "5-layer ENTERPRISE architecture")
-- Components per layer
-- Data flow types (sync vs async)
-- Security protocols
-
-**Auto-Generated Sections**:
-- classDef declarations (use standard color palette)
-- Legend (use template from Section 7)
-- Component descriptions (from architecture doc)
-
----
-
-## 13. Reference Examples
+## 12. Reference Examples
 
 For complete, working Mermaid diagram examples, see the Section 4 templates:
 
@@ -1000,7 +949,7 @@ Each template includes:
 
 ---
 
-## 14. Conclusion
+## 13. Conclusion
 
 This document provides everything needed to create Mermaid architecture diagrams for any system architecture:
 

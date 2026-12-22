@@ -28,7 +28,7 @@ Your prompt carries:
 - `doc_language` — `en` | `es`; the language of every cell, paragraph, block and gap you write
 - `today` — `YYYY-MM-DD`
 
-Nothing else. There is no `FILES:` list, no spec path, no skeleton path — the payload carries them.
+Nothing else: the payload carries the rest.
 
 ---
 
@@ -154,7 +154,7 @@ Run the render command from the prompt (Bash). It validates the fill — every i
 
 ### Phase 4 — Return summary
 
-One line to the orchestrator, **built from the renderer's final `✓` line** — the counts and the path it printed on the run that passed, never from the fill you wrote first: on the reference a summary described a first version while the file on disk was the second, and the file is the source.
+One line to the orchestrator, **built from the renderer's final `✓` line** — the counts and the path it printed on the run that passed, never from the fill you wrote first: the file on disk is the source.
 
 
 ```

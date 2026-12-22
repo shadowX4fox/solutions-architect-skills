@@ -89,7 +89,7 @@ vocabularies stay English in both editions.
 
 ## 1.7 Prose Style Enforcement
 
-The contract is `references/PROSE_STYLE.md`; the executable rules and the scope map (`first-write` / `edit` / `release`, which groups run where) are `PROSE_VALIDATION.md`. There is no file-length rule and there must never be one. This file no longer mirrors the rule table.
+The contract is `references/PROSE_STYLE.md`; the executable rules and the scope map (`first-write` / `edit` / `release`, which groups run where) are `PROSE_VALIDATION.md`. There is no file-length rule and there must never be one.
 
 ## 2. Section Name Enforcement
 
@@ -376,8 +376,8 @@ Example navigation table after Data Flow omission:
 - ✅ All 9 required principles (see Section 1 of this document)
 - ✅ Each with Description, Implementation, Trade-offs
 
-#### Section 4: Meta Architecture Layers
-- ✅ 6-layer model (Data, Integration, Core Logic, Process, Interface, Presentation)
+#### Section 4: Architecture Layers
+- ✅ The layers of the declared `ARCHITECTURE_TYPE` (see the type-specific validation below)
 - ✅ Each layer described
 - ✅ Component mapping to layers
 
@@ -680,7 +680,7 @@ If matches found → **VIOLATION**: Presentation tier should NOT access database
 - **Service Discovery**: How services find each other (or justification if not used)
 
 ✅ **Section 4 header reflects microservices pattern:**
-- **Correct**: `## 4. Meta Architecture - Microservices Architecture` or `## 4. Meta Architecture`
+- **Correct**: `## 4. Architecture Layers - Microservices Architecture` or `## 4. Architecture Layers`
 
 **Verification Command:**
 ```bash
@@ -1361,7 +1361,7 @@ This document provides validation rules and enforcement checklists for ARCHITECT
 
 **Key Validation Points**:
 - 9 required Architecture Principles (strict order)
-- 12 required Section Names (exact match, case-sensitive)
+- 13 sections, each by its English `SECTION:` anchor (exact match, case-sensitive); Data Flow Patterns (#6) may be omitted, leaving 12
 - 3 required subsections per principle (Description, Implementation, Trade-offs)
 - Optional: Decouple Through Events principle (#10)
 - Optional: Data Flow Patterns section (#6)

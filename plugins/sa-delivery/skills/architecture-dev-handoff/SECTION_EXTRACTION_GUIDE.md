@@ -1,7 +1,7 @@
 # Section Extraction Guide — Handoff Kit (TEMPLATE_VERSION 4.3.1)
 
 This guide maps each section of the four Ekonte templates to the
-architecture source files (and analysis / compliance artefacts) from
+architecture source files (and analysis reports) from
 which data is extracted, and defines the extraction rules per field.
 
 The four templates:
@@ -13,8 +13,8 @@ The four templates:
 
 Each template is filled by a dedicated sub-agent
 (`ekonte-generator.md`, `settei-generator.md`, `seam-generator.md`,
-`cutsheet-generator.md`). The sub-agents receive pre-sliced payloads
-from `handoff-context-builder.md` — see `PAYLOAD_SCHEMA.md`.
+`cutsheet-generator.md`). The sub-agents receive payloads cut by
+`scripts/handoff-prepare.js` — see `PAYLOAD_SCHEMA.md`.
 
 ---
 

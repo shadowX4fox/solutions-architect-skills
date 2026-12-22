@@ -43,7 +43,7 @@ This skill is an **orchestrator** for two export modes: Solution Architecture an
 
 > **Runtime: Bun only — never Node.** All generator calls inside the sub-agent use `bun run $sa_skills_dir/tools/docgen/generate-doc.js` (absolute path). If `bun run` hangs:
 > 1. Ensure the docgen packages (`docx`, `pdfmake`) are installed: `bun install` in `$sa_skills_dir` (the workspace root — `bun scripts/setup-docgen.ts` there reports what is missing or off its pin)
-> 2. Confirm `plugin_dir` was resolved correctly in Step 0 — re-run the Glob if unsure
+> 2. Confirm `plugin_dir` was resolved correctly in Step 0 — re-run its command if unsure
 > 3. Never fall back to `node` — it is not an authorized runtime
 
 > **Documentation Fidelity**: In **native** exports — where the deliverable language matches the
@@ -277,7 +277,7 @@ Confirm `docs/01-system-overview.md` exists. If not:
 ### Step A.1b — Probe the optional briefing sources (orchestrator)
 
 Each optional source feeds one briefing subsection, the matching reference section, or both. Probe
-for presence only — the sub-agent reads them — and pass the results so it does not re-discover them:
+for presence only; the assembler reads them:
 
 ```bash
 for f in ARCHITECTURE.md TRACEABILITY_REPORT.md BIAN_ALIGNMENT.md \
@@ -419,7 +419,6 @@ twice yourself — the two commands of the agent's Step SA.4 with `--input
 - `export_language: <en|es>` (resolved at Step 0.6; defaults to `doc_language`)
 - `lang_suffix: <"" | -en | -es>` (empty when native; `-<export_language>` when translated)
 - `solution_name_slug: <from Step A.3>`
-- `optional_sources: <JSON object from Step A.1b — {"TRACEABILITY_REPORT.md": "present", "analysis/TECH_DEBT": "analysis/TECH_DEBT-2026-08-14.md", ...}>`
 - `items: <JSON array of absolute ADR file paths from Step A.2>`
 
 - `parts_dir: <project_root>/.cache/sa-skills/export/parts` — the agent translates one part per `Write` into `parts-<export_language>/`, holds them to their source with `scripts/translation-check.js` (a dropped row, a lost identifier or a converted number fails, and the part is re-translated once), joins them with `cat`, and runs the two `generate-doc.js` commands.

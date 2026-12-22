@@ -161,7 +161,6 @@ The orchestrator passes these in the prompt text — parse them verbatim:
 - `export_language`: `en` | `es` — the language this **deliverable** must be read in. Defaults to `doc_language` when the orchestrator does not pass it. Always passed to `generate-doc.js` as `--lang <export_language>`; when it differs from `doc_language`, also pass `--translated-from <doc_language>` and render the body per the translation contract in "Export language" above.
 - `lang_suffix`: the filename suffix for a translated export (`-en`, `-es`) or empty string in native mode. Supplied by the orchestrator; append it before the extension so a translation never overwrites the native deliverable.
 - `solution_name_slug`: kebab-case solution name (required for `solution-architecture`; unused otherwise)
-- `optional_sources`: **`solution-architecture` only** — JSON object mapping each optional briefing source to `"present"`, `"absent"`, or (for the globbed `analysis/TECH_DEBT` entry) the resolved path of the newest match. The orchestrator probes these in Step A.1b so you do not re-discover them. Treat an entry you were not given as `absent` rather than probing again; treat the object as advisory for *which* files to open, never as a substitute for reading them.
 - `items`: JSON array of export targets, per job type:
   - `solution-architecture` → list of absolute paths to ADR files (e.g., `["/.../adr/ADR-001-xxx.md", ...]`)
 - `parts_dir`, `translated_dir`: **`handoff` only** — the folder of parts `handoff-export.js` laid out, and the folder to write their translations into (same file names)
@@ -260,12 +259,13 @@ Solution name: the `# Title` from `docs/01-system-overview.md`; `solution_name_s
 against this document needs to know whether it describes a `Draft` or a `Released` baseline, and a
 hardcoded `1.0 / Draft` tells them the opposite of the truth on any released architecture. Fall
 back to `1.0` / `Draft` only when `ARCHITECTURE.md` is absent or carries no markers.
+Leave out `--translated-from` when `export_language == doc_language` (here and in Step SA.5).
 
 ```bash
 bun run [sa_skills_dir]/tools/docgen/generate-doc.js \
   --type    solution-architecture \
   --lang    [export_language] \
-  # when export_language != doc_language, add:  --translated-from [doc_language] \
+  --translated-from [doc_language] \
   --input   .cache/sa-skills/export/sa-briefing.md \
   --output  exports/SA-[solution_name_slug][lang_suffix].docx \
   --author  "Solution Architecture" \
@@ -275,7 +275,7 @@ bun run [sa_skills_dir]/tools/docgen/generate-doc.js \
 bun run [sa_skills_dir]/tools/docgen/generate-doc.js \
   --type    solution-architecture \
   --lang    [export_language] \
-  # when export_language != doc_language, add:  --translated-from [doc_language] \
+  --translated-from [doc_language] \
   --input   .cache/sa-skills/export/sa-reference.md \
   --output  exports/SA-[solution_name_slug]-reference[lang_suffix].docx \
   --author  "Solution Architecture" \
@@ -291,7 +291,7 @@ For each path in `items`:
 bun run [sa_skills_dir]/tools/docgen/generate-doc.js \
   --type    adr \
   --lang    [export_language] \
-  # when export_language != doc_language, add:  --translated-from [doc_language] \
+  --translated-from [doc_language] \
   --input   <absolute path to ADR file> \
   --output  exports/ADR-NNN-<slug>[lang_suffix].docx \
   --author  "Solution Architecture" \
@@ -364,12 +364,14 @@ Use the orchestrator-facing report exactly as above — it expects this block.
 
 ## Tool Discipline
 
-**ALLOWED Bash commands** (all routed through `bun` for OS-agnostic execution since v3.21.0):
+**ALLOWED Bash commands** (all through `bun`, so they run on every OS):
 1. `bun run [sa_skills_dir]/tools/docgen/generate-doc.js ...` (docgen)
 2. `bun [sa_skills_dir]/scripts/shared/check-dir.ts exports` (directory check)
 3. `bun [sa_skills_dir]/scripts/ensure-dir.ts exports` (ONLY when check-dir.ts output was empty; replaces `mkdir`)
 4. `bun [sa_skills_dir]/scripts/today.ts` (if date not provided; replaces `date +%Y-%m-%d`)
 5. `bun [sa_skills_dir]/scripts/remove-glob.ts <pattern>` (cleanup of composition temp files only — `sa-briefing.md` and `sa-reference.md` in PHASE SA; replaces `rm`)
+6. `bun [plugin_dir]/skills/architecture-docs-export/scripts/translation-check.js ...` (PHASE SA and Step HO.2)
+7. `bun [sa_skills_dir]/scripts/shared/component-facts.ts list <project_root>` (canonical component names)
 
 **FORBIDDEN**:
 - ❌ `node` (not an authorized runtime for the generator)

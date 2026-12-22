@@ -113,7 +113,6 @@ sub-agent.
        1. Layer 1 — `bun [plugin_dir]/skills/architecture-docs/scripts/principle-check.js <project_root>`: every rule of `PRINCIPLE_VALIDATION.md`, by code (8.31.1). Quote its receipt — the rule lines, the findings with their line numbers and the `LAYER1:` line — as the report; nothing is self-attested. Read `PRINCIPLE_VALIDATION.md` only to interpret a finding.
        2. Layer 2 — run `bun [plugin_dir]/skills/architecture-docs/scripts/principle-gate-prepare.js <project_root> --mode first-write --round <n>` and invoke `agents/reviewers/principle-quality-reviewer.md` with `.cache/sa-skills/payloads/principle-gate.md` as the prompt: the principles whole, the overview / layers / tech stack as the extracts the checks read (Key Metrics, Business Value, Problem and Solution; type and layer table; tech tables plus the descriptors' technologies), the ADR ids that exist. Never paste the four files whole.
        3. Both layers must return `status: PASS` (warnings allowed) before this section is considered finalized. On FAIL, fix each **BLOCKING** finding **at the line it names** (a phrase, a cost noun, a citation, a bullet) — warnings stay as they are, and no reason is attributed to an ADR that the ADR's text does not give — and re-run from Layer 1; regenerate the file only for a structural finding. Re-review as a repair round (8.118.7): save the review to `.cache/sa-skills/payloads/principle-review-round<n>.md` and run `principle-gate-prepare.js <project_root> --mode edit-delta --round <n+1> --prior <that file>` — the diff against the last reviewed version is computed by the script. Once Layer 2 passes, stamp it: `principle-check.js <project_root> --stamp-review PASS|WARNING` — the release check blocks without a current stamp. Cap at 3 rounds counted across both layers, then escalate to user. Do NOT proceed to the sections that cite the principles (S6 → S11) until S3 passes the gate.
-       The advisory VALIDATIONS.md checklist (now described in `VALIDATIONS.md` → "Validator-Enforced Rules") documents what the gate enforces.
    - `docs/03-architecture-layers.md` — Section 4 (Architecture Layers, type-specific template)
    - `docs/04-data-flow-patterns.md` — Section 6 (Data Flow Patterns)
    - `docs/05-integration-points.md` — Section 7 (Integration Points) — gate: `integration-check.js <project_root>` (8.93.0; Protocol cells in the registered form, blocking; the Mermaid HLD's edges each a row or a stated departure)
@@ -129,7 +128,6 @@ sub-agent.
    - `docs/11-references.md` — References: the link to `adr/README.md` (the derived ADR index — **never a per-ADR table here**), the applicable institutional ADR ids as one comma-separated line, project document links, in-scope BIAN specifications, technology documentation links, glossary. Budget 12 KB
 
 4. **Section 5 — the component files (C4 L1 systems, L2 containers, the guardian's index)**: read
-   `workflow1/05-components.md` when the run reaches item `s5` (8.88.0 — 10.7 KB a resumed segment that does
-   not write Section 5 no longer loads).
+   `workflow1/05-components.md` when the run reaches item `s5`.
 5. **`ARCHITECTURE.md`, the type metadata and the closing checks of Step 5**: read `workflow1/05-index.md`
    when the run reaches item `index`.

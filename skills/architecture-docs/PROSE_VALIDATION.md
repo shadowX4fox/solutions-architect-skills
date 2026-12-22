@@ -42,7 +42,7 @@ one. See `PROSE_STYLE.md` § "No file-length cap".
 | `references/PROSE_STYLE.md` | **Canonical contract.** This file is its executable form |
 | `references/LANGUAGE_POLICY.md` | Decides which language the prose is in. Every blocklist here carries both branches |
 | `PRINCIPLE_VALIDATION.md` | Sibling Layer-1 checklist for Section 3 semantics. `P-PLATITUDE-01` is the ancestor of `S-BAN-03`; `S-DENSITY-01` reuses the `P-SPECIFIC-01` token definition verbatim |
-| `VALIDATIONS.md` | Human-readable mirror table. This file is canonical |
+| `VALIDATIONS.md` | Points here (§1.7) and carries no copy of the rules |
 | `ARCHITECTURE_TYPE_SELECTION_WORKFLOW.md` Step 5.7 · `EDIT_WORKFLOW.md` Check F · `architecture-lifecycle` (`lifecycle.js check`) · `PROSE_RETROFIT_WORKFLOW.md` | The orchestrator contracts that run this file, one per scope |
 
 ---

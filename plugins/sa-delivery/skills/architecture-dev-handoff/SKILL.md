@@ -115,9 +115,7 @@ This skill produces the **four-part Service Handoff Kit**
 into `.cache/sa-skills/handoff-payloads/` — the run payload, one per-edge payload per edge incident
 on the selection, one per-component payload — computes every fingerprint and skip decision
 against the manifest, and prints the `CONTEXT_RESULT` block, in under a second and without a
-model token. It replaces the `handoff-context-builder` agent, which read 79 files in 134 turns
-(61 M cached tokens on the reference project) to route the same text; the agent file stays one
-release as the fallback for an environment without `bun`.
+model token.
 
 Sub-agents:
 

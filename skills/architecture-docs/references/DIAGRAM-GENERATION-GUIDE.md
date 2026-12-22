@@ -1,6 +1,6 @@
 # Architecture Diagram Generation Guide
 
-> **Load map.** Workflow 8 and Workflow 1 Step 7 read this guide whole. **A write that only adds or changes a connection label** on Diagram 2 / 3 / 4 — a Workflow 2 edit of one edge, a guardian regeneration, an ad-hoc "add X to the diagram" — reads two sections only: `## Design Language Governance` and `## Pre-Write Validation` (`rg -n \'^## \'` for the offsets). Everything else here is generation procedure that a label edit does not need.
+> **Load map.** Workflow 8 reads this guide whole; Workflow 1 Step 7 writes from its payload (`diagram-prepare.js`), which carries the sections it needs. **A write that only adds or changes a connection label** on Diagram 2 / 3 / 4 — a Workflow 2 edit of one edge, a guardian regeneration, an ad-hoc "add X to the diagram" — reads two sections only: `## Design Language Governance` and `## Pre-Write Validation` (`rg -n \'^## \'` for the offsets). Everything else here is generation procedure that a label edit does not need.
 
 > Reference for generating the 4 standard architecture diagrams in `docs/03-architecture-layers.md`.
 > Each diagram serves a different audience and zoom level. Generate all 4 when creating or updating architecture documentation.
@@ -672,7 +672,7 @@ graph TB
 | Actor / person, external system, out-of-scope neighbour | `#e7e6e3` | `#7e7d7b`, 2px, dashed `5 5` | `#52514e` | `ext` |
 | Connection line | — | `#7e7d7b`, 2px | — | `linkStyle default` |
 
-**Why layer-role tinting was retired.** Colour was doing a job the drawing already did. Every component in Diagram 4 already sits inside its layer's `subgraph` band, so the band states the layer and the fill only restated it — until the two disagreed, which is the failure mode a duplicated signal always has. Assigning fill by *what a box is* instead of *where it sits* removes the duplication and leaves each signal with one carrier: the band says which layer, the fill says which kind of thing, the shape and the edge say the rest. The test is the one from Diagram 1: strip the colour and the diagram must say exactly what it said. Under the old palette it did not — the layering vanished with the fills. Under this one it does, because the bands survive greyscale.
+**Fill never states the layer.** The `subgraph` band says which layer, the fill says which kind of thing, the shape and the edge say the rest. Strip the colour and the diagram must still say the same.
 
 This also settles a standing tension. Layer-role tinting is colour-as-meaning, the pattern the SA Design Language Standard grades `[Required]` against at Point 6 §3.7. The standard binds IcePanel views rather than this plugin's Markdown, so the old palette was never a conformance violation — but it meant the two most detailed diagrams in the corpus taught opposite habits to the same reader. They now teach one.
 

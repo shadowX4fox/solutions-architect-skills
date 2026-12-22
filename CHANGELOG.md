@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 10.1.0 is the first public release. Earlier versions were developed privately and their history is not published.
 
+## [11.12.1] - 2026-12-21
+
+### Fixed
+- **The architecture audit follows today's templates**: it cited the documentation guide by line numbers that had moved and asked eleven fields of every integration, where the template asks one inventory row and one short block — a correct document could get a HIGH finding.
+- **A translated Word export's commands run as written**: a comment in the middle of each one cut it before its input and output. The export agent's list of allowed commands now includes the translation check.
+- **Instructions that contradicted each other agree**: how many sections an architecture has and how Section 4 is titled, which guides the diagram step reads, and when the principles are read (a new architecture writes them after the layers, components and technology stack).
+- **Pointers to sections, an agent and a file format that no longer exist** are gone from the audit, restructuring and handoff instructions.
+
+### Changed
+- Instructions state the rule without the history of how it changed.
+
 ## [11.12.0] - 2026-12-21
 
 ### Changed

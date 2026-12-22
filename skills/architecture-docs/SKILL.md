@@ -116,8 +116,8 @@ Every guide below is loaded **only when its row's workflow fires**, never specul
 | `ARCHITECTURE_DOCUMENTATION_GUIDE.md` | ~2,144 | Workflow 1 section templates; Workflow 11 backfill scaffolds; a Workflow 2 edit that needs a section's template — read the section's block, not the whole file |
 | `EDIT_WORKFLOW.md` | ~406 | Workflow 2 — Context Anchor, Section 3 Enforcement Gate, Post-Write Audit (Checks A–I), Step 5.5 propagation with the Phase 1.5 Principle Alignment Audit, navigation-index rules. Workflow 1 Step 5 reads its "Section 3 Enforcement Gate" block |
 | `references/LANGUAGE_POLICY.md` | ~450 | Any workflow that writes a project file — Workflow 1 Step 0.1; the Language Resolution step of Workflows 2, 8, 9 — read §3 (resolution) and §4 (do-not-localize); §5 only when localizing a heading |
-| `MERMAID_DIAGRAMS_GUIDE.md` | ~1,024 | Workflow 8 and Workflow 1 Step 7 (diagram generation) |
-| `references/DIAGRAM-GENERATION-GUIDE.md` | ~1,054 | Workflow 8 and Workflow 1 Step 7 whole. **Any write that adds or changes a connection label** on Diagram 2 / 3 / 4 — a Workflow 2 edit, a guardian regeneration, an ad-hoc request — reads only its Load map's "label edit" rows (§ Design Language Governance + § Pre-Write Validation) |
+| `MERMAID_DIAGRAMS_GUIDE.md` | ~1,024 | Workflow 8 (diagram generation). Workflow 1 Step 7 writes from its payload and opens this only when the audit fails |
+| `references/DIAGRAM-GENERATION-GUIDE.md` | ~1,054 | Workflow 8 whole; Workflow 1 Step 7 writes from its payload and opens this only when the audit fails. **Any write that adds or changes a connection label** on Diagram 2 / 3 / 4 — a Workflow 2 edit, a guardian regeneration, an ad-hoc request — reads only its Load map's "label edit" rows (§ Design Language Governance + § Pre-Write Validation) |
 | `LAYOUT_MIGRATION_WORKFLOW.md` | ~125 | Workflow 11 |
 | `PROSE_RETROFIT_WORKFLOW.md` | ~90 | Workflow 12 — stages, fact rule, qualifier and retired-claim review |
 | `QUERY_SECTION_MAPPING.md` | ~650 | Workflow 3 / 7 when the section is not obvious from `ARCHITECTURE.md` |

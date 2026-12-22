@@ -32,7 +32,7 @@ Verify structural integrity and compliance with architecture documentation stand
 1. Executive Summary
 2. System Overview
 3. Architecture Principles
-4. Architecture Layers (formerly "Meta Architecture")
+4. Architecture Layers
 5. Component Details
 6. Data Flow Patterns
 7. Integration Points
@@ -126,7 +126,6 @@ The validator covers ~95% of Section 3 quality issues. The reviewer focuses on w
 **Reference (for the validator-enforced rules)**:
 - `PRINCIPLE_VALIDATION.md` — Layer 1 rule reference (P-STRUCT-01, P-PLATITUDE-01, P-TRADEOFF-QUANT-01, etc.)
 - `agents/reviewers/principle-quality-reviewer.md` — Layer 2 semantic review checktypes (decision-rule, specificity, tradeoff-honesty, adr-alignment, cross-principle, conflation, type-sanity)
-- `VALIDATIONS.md` → "Validator-Enforced Rules" — human-readable summary of every rule
 
 **Common Phase 1 Failure Modes** (after the validator pass):
 - Trade-off list passes `P-TRADEOFF-QUANT-01` (has a quantification token) but the cost is misattributed (e.g., naming infrastructure cost when the real cost is engineering time) — Layer 2's `tradeoff-honesty` should catch most of these; this audit is the safety net.
@@ -252,7 +251,7 @@ Every Phase 2 recommendation in this workflow explicitly references the architec
 
 1. **Issue Title** with location in user's document
 2. **What It Is**: Problem description and category
-3. **Standard Violated**: Guide document, section, and line numbers
+3. **Standard Violated**: Guide document, section, and block heading — never a line number: the guide moves
 4. **Standard Requirement**: Direct quote from ARCHITECTURE_DOCUMENTATION_GUIDE.md
 5. **Guide Example**: Reference to example showing proper implementation
 6. **Current State**: What the user's document shows now
@@ -272,12 +271,12 @@ Every Phase 2 recommendation in this workflow explicitly references the architec
 
 | Standard | Location in Guide | Referenced By |
 |----------|-------------------|---------------|
-| **Component Template** | ARCHITECTURE_DOCUMENTATION_GUIDE.md, §5, lines 1007-1050 | HIGH.1, HIGH.4 |
-| **Integration Template** | ARCHITECTURE_DOCUMENTATION_GUIDE.md, §7, lines 1133-1179 | HIGH.5 |
-| **Architecture Principles Structure** | ARCHITECTURE_DOCUMENTATION_GUIDE.md, §3, lines 467-649 | HIGH.2 |
-| **Trade-off Quality Standards** | ARCHITECTURE_DOCUMENTATION_GUIDE.md, §3, lines 280-286, 641-648 | HIGH.2 |
-| **Metrics Specification** | ARCHITECTURE_DOCUMENTATION_GUIDE.md, §1 (lines 213-243), §10 (lines 1351-1368) | HIGH.3 |
-| **Component Formatting** | ARCHITECTURE_DOCUMENTATION_GUIDE.md, §5, lines 1010-1050 | MEDIUM.3 |
+| **Component Template** | ARCHITECTURE_DOCUMENTATION_GUIDE.md, §5 → "Component Template" | HIGH.1, HIGH.4 |
+| **Integration Template** | ARCHITECTURE_DOCUMENTATION_GUIDE.md, §7 → "Integration Points" template | HIGH.5 |
+| **Architecture Principles Structure** | ARCHITECTURE_DOCUMENTATION_GUIDE.md, §3 → "Template Structure" | HIGH.2 |
+| **Trade-off Quality Standards** | `PRINCIPLE_VALIDATION.md` → `P-TRADEOFF-QUANT-01`, `P-TRADEOFF-COUNT-01`, `P-TRADEOFF-NEG-01` | HIGH.2 |
+| **Metrics Specification** | ARCHITECTURE_DOCUMENTATION_GUIDE.md, §1 → "Key Metrics", §10 → "Performance Targets" | HIGH.3 |
+| **Component Formatting** | ARCHITECTURE_DOCUMENTATION_GUIDE.md, §5 → "Component Template" | MEDIUM.3 |
 | **Navigation Index Standard** | ARCHITECTURE_DOCUMENTATION_GUIDE.md → "Document Index & Navigation" | LOW.5 |
 
 ---
@@ -301,12 +300,12 @@ HIGH criticality issues prevent the document from serving as a trustworthy refer
 **What It Is**:
 Critical components lack technical specifications necessary for implementation, deployment, or operations.
 
-**Standard Violated**: ARCHITECTURE_DOCUMENTATION_GUIDE.md, Section 5 (lines 1007-1050)
+**Standard Violated**: ARCHITECTURE_DOCUMENTATION_GUIDE.md, Section 5 → "Component Template"
 
 **Standard Requirement**:
 > Component Template requires: **Type**, **Technology**, **Version**, **Location**, **Purpose**, **Responsibilities**, **APIs/Interfaces**, **Dependencies**, **Configuration**, **Scaling**, **Failure Modes**, **Monitoring**
 
-**Guide Example**: See ARCHITECTURE_DOCUMENTATION_GUIDE.md, lines 1052-1101 for complete OrderService component example showing all required fields
+**Guide Example**: See ARCHITECTURE_DOCUMENTATION_GUIDE.md, Section 5 → "User Service" for a complete component example showing all required fields
 
 **Examples of Missing Details**:
 - Component has no technology stack specified (language, framework, runtime)
@@ -321,9 +320,9 @@ Critical components lack technical specifications necessary for implementation, 
 
 1. **Missing Implementation Details - OrderService** (Section 5.2)
    - Issue: No failure mode analysis provided
-   - Standard Violated: ARCHITECTURE_DOCUMENTATION_GUIDE.md, §5, lines 1007-1050 (Component Template)
+   - Standard Violated: ARCHITECTURE_DOCUMENTATION_GUIDE.md, §5 → "Component Template"
    - Standard Requirement: Component Template requires **Failure Modes** field documenting what happens when dependencies fail
-   - Guide Example: Lines 1052-1101 show OrderService with complete failure mode analysis
+   - Guide Example: Section 5 → "User Service" shows a component with complete failure mode analysis
    - Current: OrderService documented but **Failure Modes** subsection missing
    - Impact: Engineers cannot design error handling, retry logic, or monitoring alerts
    - Recommendation: Follow Component Template by adding **Failure Modes** subsection:
@@ -345,14 +344,14 @@ Critical components lack technical specifications necessary for implementation, 
 **What It Is**:
 Architecture Principles (Section 3) list trade-offs that are vague, generic, or only mention positive aspects without real downsides.
 
-**Standard Violated**: ARCHITECTURE_DOCUMENTATION_GUIDE.md, Section 3 (lines 467-649)
+**Standard Violated**: ARCHITECTURE_DOCUMENTATION_GUIDE.md, Section 3 → "Template Structure"
 
 **Standard Requirement**:
-> - "Each principle requires 3 subsections: **Description**, **Implementation**, **Trade-offs**" (lines 487-507)
-> - "Trade-offs must be **honest and substantive** (not superficial or generic)" (lines 641-648)
+> - "Each principle requires 3 subsections: **Description**, **Implementation**, **Trade-offs**"
+> - "Trade-offs must be **honest and substantive** (not superficial or generic)"
 > - "Minimum 3 trade-offs per principle"
 
-**Guide Example**: See ARCHITECTURE_DOCUMENTATION_GUIDE.md, lines 280-286 for examples of good vs. bad trade-offs
+**Guide Example**: See the good and bad trade-offs below
 
 **Characteristics of Superficial Trade-offs**:
 - Generic statements: "More complexity", "Higher costs", "Additional overhead"
@@ -372,9 +371,9 @@ Architecture Principles (Section 3) list trade-offs that are vague, generic, or 
 ```markdown
 2. **Dishonest Trade-off - High Availability Principle** (Section 3.2)
    - Issue: Trade-off is vague and non-quantified
-   - Standard Violated: ARCHITECTURE_DOCUMENTATION_GUIDE.md, §3, lines 641-648
+   - Standard Violated: `PRINCIPLE_VALIDATION.md` → `P-TRADEOFF-QUANT-01`
    - Standard Requirement: "Trade-offs must be honest and substantive (not superficial or generic)"
-   - Guide Example: Lines 280-286 show good trade-offs with specific quantification
+   - Guide Example: The good / bad pair under HIGH.2
    - Current: "Increased operational complexity managing multiple instances"
    - Impact: Cannot assess true operational burden, staffing requirements, or cost implications
    - Recommendation: Follow guide example by quantifying specific costs:
@@ -397,14 +396,14 @@ Architecture Principles (Section 3) list trade-offs that are vague, generic, or 
 **What It Is**:
 Key performance metrics are either missing from Executive Summary or inconsistent beyond what Phase 1 catches.
 
-**Standard Violated**: ARCHITECTURE_DOCUMENTATION_GUIDE.md, Section 1 (lines 213-243) and Section 10 (lines 1351-1368)
+**Standard Violated**: ARCHITECTURE_DOCUMENTATION_GUIDE.md, Section 1 → "Key Metrics" and Section 10 → "Performance Targets"
 
 **Standard Requirement**:
 > - Executive Summary must specify: **Read TPS**, **Processing TPS**, **Write TPS**, **Availability SLA**, **Latency Targets** (p95, p99)
 > - Include "**Measurement Period**" context (e.g., "measured over last 30 days")
 > - Metrics must be consistent between Section 1 and Section 10
 
-**Guide Example**: See ARCHITECTURE_DOCUMENTATION_GUIDE.md, lines 213-243 for proper metrics documentation format
+**Guide Example**: See ARCHITECTURE_DOCUMENTATION_GUIDE.md, Section 1 → "Key Metrics" for proper metrics documentation format
 
 **Examples**:
 - No Read TPS specified in Section 1 (cannot assess scalability requirements)
@@ -416,9 +415,9 @@ Key performance metrics are either missing from Executive Summary or inconsisten
 ```markdown
 3. **Missing Metrics - Executive Summary** (Section 1)
    - Issue: No Read TPS or Write TPS specified in Section 1
-   - Standard Violated: ARCHITECTURE_DOCUMENTATION_GUIDE.md, §1, lines 213-243
+   - Standard Violated: ARCHITECTURE_DOCUMENTATION_GUIDE.md, §1 → "Key Metrics"
    - Standard Requirement: Executive Summary must include Read TPS, Write TPS with measurement period context
-   - Guide Example: Lines 213-243 show format: "Read TPS: 500 TPS (average), 1,200 TPS (peak) - measured over last 30 days"
+   - Guide Example: Section 1 → "Key Metrics" gives the format, e.g. "Read TPS: 500 TPS (average), 1,200 TPS (peak) - measured over last 30 days"
    - Current: Section 1 Key Metrics subsection missing TPS metrics entirely
    - Impact: Cannot assess whether architecture supports expected load, cannot design scaling strategy
    - Recommendation: Follow guide format by adding:
@@ -439,13 +438,13 @@ Key performance metrics are either missing from Executive Summary or inconsisten
 **What It Is**:
 Critical components in Section 5 (Component Details) are missing essential information required for implementation or operations.
 
-**Standard Violated**: ARCHITECTURE_DOCUMENTATION_GUIDE.md, Section 5 (lines 1007-1050)
+**Standard Violated**: ARCHITECTURE_DOCUMENTATION_GUIDE.md, Section 5 → "Component Template"
 
 **Standard Requirement**:
 > Component Template requires: **Type**, **Technology**, **Version**, **Location**, **Purpose**, **Responsibilities**, **APIs/Interfaces**, **Dependencies**, **Configuration**, **Scaling**, **Failure Modes**, **Monitoring**
 > (Same as HIGH.1 - uses Component Template standard)
 
-**Guide Example**: See ARCHITECTURE_DOCUMENTATION_GUIDE.md, lines 1052-1101 for complete OrderService component example
+**Guide Example**: See ARCHITECTURE_DOCUMENTATION_GUIDE.md, Section 5 → "User Service" for a complete component example
 
 **Required Component Information**:
 - **Purpose**: What the component does and why it exists
@@ -461,9 +460,9 @@ Critical components in Section 5 (Component Details) are missing essential infor
 ```markdown
 4. **Incomplete Component Documentation - PaymentService** (Section 5.4)
    - Issue: Missing **Failure Modes** and **Monitoring** subsections
-   - Standard Violated: ARCHITECTURE_DOCUMENTATION_GUIDE.md, §5, lines 1007-1050 (Component Template)
+   - Standard Violated: ARCHITECTURE_DOCUMENTATION_GUIDE.md, §5 → "Component Template"
    - Standard Requirement: Component Template requires **Failure Modes** (dependency failures, mitigation) and **Monitoring** (metrics, alerts, SLOs)
-   - Guide Example: Lines 1052-1101 show OrderService with complete failure modes and monitoring
+   - Guide Example: Section 5 → "User Service" shows a component with complete failure modes and monitoring
    - Current: PaymentService documented but missing critical operational details
    - Impact: Engineers cannot implement resilient payment processing, no monitoring strategy, risk payment failures without recovery
    - Recommendation: Follow Component Template by adding:
@@ -484,36 +483,35 @@ Critical components in Section 5 (Component Details) are missing essential infor
 **What It Is**:
 External integrations (Section 7) lack essential details for secure, reliable communication.
 
-**Standard Violated**: ARCHITECTURE_DOCUMENTATION_GUIDE.md, Section 7 (lines 1133-1179)
+**Standard Violated**: ARCHITECTURE_DOCUMENTATION_GUIDE.md, Section 7 → "Integration Points" template
 
 **Standard Requirement**:
-> Integration documentation requires: **Type**, **Provider**, **Purpose**, **Protocol & Authentication**, **Rate Limits & SLA**, **Error Handling**, **Data Exchanged**, **Failure Behavior**, **Monitoring & Health Checks**, **Security**, **Cost**
+> One inventory row per integration (`# | From | To | Protocol | Pattern | Boundary`) and one detail block (≤ 150 words, row included): why it exists, what crosses it, authentication, timeout and failure behaviour, and the ADR that governs it. Rate limits, SLAs and costs belong to Sections 10 and 11, credentials to Section 9 — the block cites them
 
-**Guide Example**: See ARCHITECTURE_DOCUMENTATION_GUIDE.md, lines 1180-1230 for complete Stripe integration example
+**Guide Example**: See ARCHITECTURE_DOCUMENTATION_GUIDE.md, Section 7 → the **I-01** block of the template
 
 **Required Integration Information**:
-- **Authentication**: How system authenticates (API keys, OAuth, JWT)
-- **Error Handling**: Timeout values, retry logic, circuit breaker
-- **SLA**: Expected uptime, response time from external service
-- **Rate Limiting**: Request limits, backoff strategy
-- **Data Format**: Request/response schemas, content types
-- **Failure Behavior**: What happens when integration is unavailable
+- **Purpose and payload**: why it exists and what crosses it
+- **Authentication**: how the caller authenticates (the mechanism, never a credential)
+- **Timeout and failure behaviour**: timeout, retry, circuit breaker, what the caller does when it is down
+- **Governing ADR**: linked
+- **Rate limits, SLA, cost**: in Sections 10 and 11, cited from the block when they matter
 
 **Example Issue**:
 ```markdown
 5. **Critical Integration Missing Details - Stripe Payment Gateway** (Section 7.1)
-   - Issue: Missing **Error Handling** and **Rate Limits & SLA** fields
-   - Standard Violated: ARCHITECTURE_DOCUMENTATION_GUIDE.md, §7, lines 1133-1179 (Integration Template)
-   - Standard Requirement: Integration Template requires **Error Handling** (timeout, retry, circuit breaker) and **Rate Limits & SLA** (request limits, uptime guarantees)
-   - Guide Example: Lines 1180-1230 show Stripe integration with complete error handling and rate limits
+   - Issue: The detail block states no timeout or failure behaviour, and Section 10 no rate limit
+   - Standard Violated: ARCHITECTURE_DOCUMENTATION_GUIDE.md, §7 → "Integration Points" template
+   - Standard Requirement: the detail block states authentication, timeout and failure behaviour; rate limits and SLAs live in Sections 10 and 11
+   - Guide Example: Section 7 → the **I-01** block states authentication, timeout and failure behaviour
    - Current: Stripe integration documented but missing resilience and performance details
    - Impact: Payment processing can hang indefinitely, no resilience if Stripe experiences degraded performance, risk exceeding rate limits
-   - Recommendation: Follow Integration Template by adding:
-     - **Error Handling**: Timeout (10s per request), retry logic (3 retries, exponential backoff 1s/2s/4s), circuit breaker (open after 50% error rate over 10 requests, 30s timeout before retry)
-     - **Rate Limits & SLA**: Max 100 requests/second (Stripe limit), 99.99% uptime SLA, <500ms response time (p95)
+   - Recommendation: Follow the template by adding:
+     - **Detail block (Section 7)**: Timeout (10s per request), retry logic (3 retries, exponential backoff 1s/2s/4s), circuit breaker (open after 50% error rate over 10 requests, 30s timeout before retry)
+     - **Rate limits and SLA (Sections 10 and 11, cited from the block)**: Max 100 requests/second (Stripe limit), 99.99% uptime SLA, <500ms response time (p95)
    - Compliance Checklist:
-     - [ ] Includes **Error Handling** with timeout, retry, circuit breaker
-     - [ ] Includes **Rate Limits & SLA** with request limits and uptime guarantees
+     - [ ] The detail block states timeout, retry and circuit breaker
+     - [ ] Sections 10 and 11 carry the request limits and uptime guarantees
      - [ ] Specifies backoff strategy for rate limiting
      - [ ] Follows guide example structure
    - Location: Section 7.1, lines 412-432
@@ -935,8 +933,6 @@ All structural validation checks passed. Proceeding to Phase 2: Content Improvem
 
 **Integration Point**: When user says "review", "audit", or "validate", SKILL.md follows this workflow
 
-**Update Required**: SKILL.md should reference REVIEW_AUDIT_WORKFLOW.md and replace informal checklist (lines 1598-1610) with reference to this workflow
-
 ---
 
 ### ARCHITECTURE_DOCUMENTATION_GUIDE.md Integration
@@ -948,9 +944,9 @@ All structural validation checks passed. Proceeding to Phase 2: Content Improvem
 - REVIEW_AUDIT_WORKFLOW.md provides **prioritization framework** (categorizes issues by criticality) and **explicit standard references**
 
 **How Phase 2 References Standards**:
-- Each HIGH/MEDIUM issue includes **"Standard Violated"** field with specific guide section and line numbers
+- Each HIGH/MEDIUM issue includes **"Standard Violated"** field with the specific guide section and block heading
 - Recommendations quote **"Standard Requirement"** directly from guide
-- Examples point to **"Guide Example"** showing proper implementation (with line numbers)
+- Examples point to **"Guide Example"** showing proper implementation (by heading)
 - Compliance checklists help users verify fixes match template requirements
 
 **No Duplication**: This workflow does not duplicate content guidance, only references it with explicit citations to ensure all proposed changes are grounded in documented standards
@@ -976,12 +972,12 @@ and Phase 2 of this audit workflow.
   ADR Alignment check extend Phase 1 with semantic cross-section validation
 - **Phase 2 (Content Improvement)**: When recommending edits to any downstream
   section, this workflow should note which context anchor files must be loaded
-  before implementing the recommendation (see SKILL.md dependency table)
+  before implementing the recommendation (`ARCHITECTURE_DOCUMENTATION_GUIDE.md` → "Foundational Context & Source Attribution Requirement")
 - **Source Attribution**: Phase 2 issues should flag missing citation links as
   LOW-priority findings — untraced metrics, unsourced ADR decisions, or
   uncited principle references all violate the Source Attribution Rules
 - **Change Propagation**: When Phase 1 or Phase 2 identifies changes in any
-  section, consult the Change Propagation Detection table in SKILL.md to surface
+  section, consult the Reverse Dependency Table in `EDIT_WORKFLOW.md` to surface
   all transitively affected downstream sections
 
 ---

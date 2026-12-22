@@ -1066,7 +1066,7 @@ name (comma-separated, backticks allowed), and either an **Inside boundary** col
 `arch-facts.js`, `scene-from-docs.js` and the command center read these columns by header; a
 layer table without them is a layer table the tooling cannot see.
 
-> **Foundational Traceability**: Before writing/editing S4, load: **S1** (business scope/scale), **S3** (scalability/modularity principles), **ADRs** (architecture style decisions). S4 derives the layer model directly from business requirements and governing principles.
+> **Foundational Traceability**: Before writing/editing S4, load: **S1** (business scope/scale), **ADRs** (architecture style decisions) and, on an edit, **S3** (scalability/modularity principles — a create writes S3 after S4). S4 derives the layer model from the business requirements and the ADRs.
 
 **Purpose**: Define the architecture model that organizes system components according to their responsibilities and functions.
 
@@ -1359,7 +1359,7 @@ Document each microservice using this template:
 
 ## Section 5: Component Details
 
-> **Foundational Traceability**: Before writing/editing S5, load: **S1** (key metrics/use cases), **S3** (separation of concerns), **S4** (layer structure — components must map to layers), **ADRs** (component boundary decisions). Layer boundaries from S4 determine component grouping.
+> **Foundational Traceability**: Before writing/editing S5, load: **S1** (key metrics/use cases), **S4** (layer structure — components must map to layers), **ADRs** (component boundary decisions) and, on an edit, **S3** (separation of concerns — a create writes S3 after S5). Layer boundaries from S4 determine component grouping.
 
 **Purpose**: Deep dive into each component within the architecture, organized according to your chosen architecture type.
 
@@ -1708,7 +1708,7 @@ tooling reads it as retired, never as absent. `arch-facts.js`, `scene-from-docs.
 
 **Purpose**: Document every integration between the documented containers and the systems around them.
 
-**Template** (the machine-read shape above, then one detail block per integration — ≤ 150 words each, inventory row included, per *Authoring budgets*; 8.102.0 replaced a per-integration prose template that contradicted both):
+**Template** (the machine-read shape above, then one detail block per integration — ≤ 150 words each, inventory row included, per *Authoring budgets*):
 ```markdown
 ## 7. Integration Points <!-- SECTION: Integration Points -->
 
@@ -1730,7 +1730,7 @@ The **Protocol** cell follows the connection label grammar the payload prints (p
 
 ## Section 8: Technology Stack
 
-> **Foundational Traceability**: Before writing/editing S8, load: **S1** (constraints), **S3** (tech selection criteria), **S4** (architecture type — constrains tech patterns, e.g., microservices → containers/mesh), **S5** (per-component tech — S8 aggregates component-level choices), **ADRs** (technology decisions).
+> **Foundational Traceability**: Before writing/editing S8, load: **S1** (constraints), **S4** (architecture type — constrains tech patterns, e.g., microservices → containers/mesh), **S5** (per-component tech — S8 aggregates component-level choices), **ADRs** (technology decisions) and, on an edit, **S3** (tech selection criteria — a create writes S3 after S8).
 
 **Purpose**: Comprehensive list of all technologies used in the system.
 

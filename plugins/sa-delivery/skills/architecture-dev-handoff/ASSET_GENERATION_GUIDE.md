@@ -476,7 +476,7 @@ service [ServiceName] {
 
 ## Asset 7: C4 Component Descriptor (`c4-descriptor.md`) — rendered by code
 
-Not an agent task since 8.104.0. `scripts/c4-descriptor.js` renders it from the facts ledger and the component file's metadata rows: one table — component, type, technology, versions, owner, runs on, capacity, host · IP · OS · domain, and in governed mode Business Area · Capability, CI class, Lifecycle, `u_diagram_id` — plus a link to the Component Specification, which carries everything else. A value with no structured source is `[NOT DOCUMENTED — …]` naming the file and row that would carry it. The orchestrator never sends `c4-descriptor` to `handoff-asset-generator`.
+`scripts/c4-descriptor.js` renders it; the orchestrator never sends `c4-descriptor` to `handoff-asset-generator`.
 
 ---
 

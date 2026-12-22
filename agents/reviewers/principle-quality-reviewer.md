@@ -119,7 +119,7 @@ Your prompt will contain all of these (orchestrator passes them inline):
 | `system_overview_file` | always | Absolute path to `docs/01-system-overview.md` (used as fallback when `<system_overview>` block is absent) |
 | `arch_layers_file` | always | Absolute path to `docs/03-architecture-layers.md` (used as fallback when `<arch_layers>` block is absent) |
 | `tech_stack_file` | always | Absolute path to `docs/06-technology-stack.md` (used as fallback when `<tech_stack>` block is absent) |
-| `adr_index_glob` | always | Kept for older callers, informational only — the reviewer never globs (8.47.1: `Read` is its only tool). When the `<adr_index>` block is absent it reads `adr/README.md`, the derived index every ADR write rebuilds |
+| `adr_index_glob` | always | Kept for older callers, informational only — the reviewer never globs (`Read` is its only tool). When the `<adr_index>` block is absent it reads `adr/README.md`, the derived index every ADR write rebuilds |
 | `principles_diff` | when mode=`edit-delta` or `downstream-impact` | Unified diff or per-principle delta summary of S3 (before vs. after) |
 | `downstream_file` | when mode=`downstream-impact` | Absolute path to one downstream file to assess against new/changed principles |
 | `round` | always | Integer 1, 2, or 3 (revision-loop counter) |
