@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 10.1.0 is the first public release. Earlier versions were developed privately and their history is not published.
 
+## [11.13.2] - 2026-12-22
+
+### Fixed
+- **Claude Code installs the plugin's npm packages.** It does so only when a plugin's `bun.lock` lists the plugin as its only workspace, and `tools/docgen` was a second one: every install and update ended without `node_modules`, and the Word / PDF export and the contract checks asked for `bun install`. The packages are now all in the root `package.json`, at the same versions.
+- The warning of a PO Spec whose PDF could not be generated names the plugin's directory for `bun install`.
+- The release ZIP carries `bun.lock`.
+
+### Added
+- A test that fails when a workspace comes back, or when `package.json` and `bun.lock` name different dependencies.
+
+### Upgrade
+- `bun install` after an update is no longer a step. Run it in the plugin directory only when `claude plugin list` says the packages are not installed. They take about 700 MB per installed version.
+- A repository with the CI templates moves its pin to `v11.13.2`.
+
 ## [11.13.1] - 2026-12-22
 
 ### Fixed

@@ -384,7 +384,7 @@ Use the orchestrator-facing report exactly as above — it expects this block.
 - docgen error on one input → continue with remaining inputs; record in `failures` list; final `status: PARTIAL`
 - `bun run` hangs → do NOT retry with `node`; abort with:
   ```
-  ❌ docgen hung. Ensure `docx` and `pdfmake` are installed: run `bun install` in [sa_skills_dir] (the workspace root)
+  ❌ docgen hung. Ensure `docx` and `pdfmake` are installed: run `bun install` in [sa_skills_dir]
   ```
 - Empty `items` array → abort with `❌ No items provided for [job_type] export.`
 

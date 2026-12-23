@@ -120,8 +120,8 @@ what breaks and the command that fixes it:
 | `mermaid-cli` (`mmdc`) | ⬜ | every Mermaid diagram exports as monospace source instead of a picture |
 | a browser for Puppeteer | ⬜ | `mmdc` resolves but cannot render — diagrams still export as source |
 
-All four install with **`bun install` from the plugin directory** — `pdfmake` and
-`@mermaid-js/mermaid-cli` are `optionalDependencies` of `tools/docgen`, so a machine that cannot
+Claude Code installs the packages with the plugin; when one is missing, **`bun install` from the plugin directory** brings them — `pdfmake` and
+`@mermaid-js/mermaid-cli` are `optionalDependencies`, so a machine that cannot
 build one still gets a working Word path. The browser is the exception: **Bun does not run
 Puppeteer's post-install browser download**, so a machine with no Chrome needs
 `bunx puppeteer browsers install chrome` or `PUPPETEER_EXECUTABLE_PATH` pointing at one.
@@ -216,8 +216,8 @@ bun "$plugin_dir/scripts/setup-contracts.ts"
 (AsyncAPI 3.0), `schema.graphql` (GraphQL SDL), `*.avsc` (Avro), `ddl.sql` and `schema.proto` with
 `contract-check.js`, whose layers are **`@redocly/openapi-core`**, **`graphql`** (graphql-js), **`avsc`**,
 **`libpg-query`** (PostgreSQL's own parser), **`node-sql-parser`** (MySQL, SQL Server, …) and **`protobufjs`** —
-dependencies of the plugin, run in-process (no binary, no account). Claude Code's plugin install and update do not
-run `bun install`, so they can be missing on a fresh or updated install. The helper reports thirteen lines:
+dependencies of the plugin, run in-process (no binary, no account). Claude Code installs them with
+the plugin, but they can be missing when Bun was not on the `PATH` or the install ran past its time limit. The helper reports thirteen lines:
 
 | Line | What it proves |
 |---|---|

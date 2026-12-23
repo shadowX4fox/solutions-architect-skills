@@ -65,14 +65,14 @@ PNGs are cached by a hash of the source plus every option that changes the pixel
 `${TMPDIR}/sa-docgen/mermaid` (override with `SA_DOCGEN_MERMAID_CACHE`), so re-exporting an unchanged
 architecture launches no browser at all. Unit tests: `tools/docgen/render-mermaid.test.js`.
 
-## npm packages and the docgen workspace
+## npm packages
 
-**npm packages load pinned** (8.129.1): every `require` of an npm package goes through `scripts/shared/pinned.js` (`pinnedRequire(root, spec, { installIn })`) — the package must be on disk under `<root>/node_modules`, inside the range `<root>/package.json` pins, or it is refused with the `bun install` command. Claude Code's plugin install runs no `bun install`, and with no `node_modules` Bun auto-installs on first use at the latest version whatever the pin (an installed 8.129.0 got graphql 17.0.2 against `^16.14.2`); a shipped `bunfig.toml` cannot stop it, since Bun reads that file from the working directory, the user's project. docgen (`docx`, `pdfmake`), the contract checks (through sa-delivery's `requireFromSaSkills`) and both `/setup` checks (`setup-docgen.ts`, `setup-contracts.ts`, which print `<version> installed, pinned <range>` for an off-pin package) use it. Tests: `scripts/pinned.test.ts`.
+**npm packages load pinned** (8.129.1): every `require` of an npm package goes through `scripts/shared/pinned.js` (`pinnedRequire(root, spec)`) — the package must be on disk under `<root>/node_modules`, inside the range `<root>/package.json` pins, or it is refused with the `bun install` command. An install can end without its packages, and with no `node_modules` Bun auto-installs on first use at the latest version whatever the pin (an installed 8.129.0 got graphql 17.0.2 against `^16.14.2`); a shipped `bunfig.toml` cannot stop it, since Bun reads that file from the working directory, the user's project. docgen (`docx`, `pdfmake`), the contract checks (through sa-delivery's `requireFromSaSkills`) and both `/setup` checks (`setup-docgen.ts`, `setup-contracts.ts`, which print `<version> installed, pinned <range>` for an off-pin package) use it. Tests: `scripts/pinned.test.ts`.
 
-`tools/docgen/` is a **workspace member**, not a separate install: root `package.json` declares
-`"workspaces": ["tools/docgen"]`, and `tools/docgen/node_modules/{docx,pdfmake}` are symlinks into
-the shared `node_modules/.bun/` store. Run **`bun install` from the repo root** — a
-`cd tools/docgen && bun install` is not the documented path and is not needed. `pdfmake` is an
+**One `package.json`, no `workspaces`** (11.13.2): Claude Code installs a plugin's npm packages itself, but only when its
+`bun.lock` lists the plugin as its only workspace, and only when `package.json` and the lockfile name the same dependencies.
+While `tools/docgen` was a workspace member nobody got them. docgen's packages are the root's; run `bun install` from the
+repo root after changing one and commit `bun.lock`. Held by `scripts/base-invariants.test.ts`. `pdfmake` is an
 `optionalDependency`: `generate-doc.js` requires `render-pdf.js` lazily inside the
 `format === 'pdf'` branch, so an install carrying only `docx` keeps a fully working Word path and
 fails with an actionable message only when `--format pdf` is requested. Runtime is **Bun only**;

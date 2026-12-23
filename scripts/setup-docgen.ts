@@ -21,7 +21,7 @@
  * piece is a degraded export, not a broken install.
  */
 
-import { existsSync, mkdtempSync, rmSync } from "fs";
+import { mkdtempSync, rmSync } from "fs";
 import { tmpdir } from "os";
 import { join, dirname } from "path";
 import { fileURLToPath } from "url";
@@ -42,20 +42,18 @@ type Check = {
   cost?: string;
 };
 
-/** A package counts when `bun install` put it under tools/docgen/node_modules at the version tools/docgen/package.json
+/** A package counts when `bun install` put it under node_modules at the version package.json
  *  pins (scripts/shared/pinned.js — the check docgen itself loads it through); Bun's auto-install takes the latest major. */
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const { pinState } = require(join(ROOT, "scripts", "shared", "pinned.js"));
 function resolves(pkg: string): { ok: boolean; detail: string } {
-  const s = pinState(DOCGEN, pkg);
+  const s = pinState(ROOT, pkg);
   return { ok: s.ok, detail: s.ok ? `installed ${s.version}` : s.reason };
 }
 
 /** Where `bun install` would have put the shim, for a message that names a path the user can check. */
 function shimHint(): string {
-  const candidates = [join(DOCGEN, "node_modules", ".bin"), join(ROOT, "node_modules", ".bin")];
-  const found = candidates.find((d) => existsSync(d));
-  return found ? found : join(ROOT, "node_modules", ".bin");
+  return join(ROOT, "node_modules", ".bin");
 }
 
 async function smokeRender(binary: string): Promise<{ ok: boolean; detail: string }> {
@@ -103,7 +101,7 @@ async function run(opts: { smoke: boolean }): Promise<Check[]> {
   checks.push({
     id: "mmdc", label: "mermaid-cli (diagrams as pictures)", required: false, ok: Boolean(bin),
     detail: bin ? bin : `no mmdc in ${shimHint()}, on PATH, or at MMDC_PATH`,
-    fix: bin ? undefined : "bun install    (from the repository root — it is an optionalDependency of tools/docgen)",
+    fix: bin ? undefined : "bun install    (from the repository root — it is an optionalDependency)",
     cost: bin ? undefined : "every Mermaid diagram exports as monospace source instead of a picture",
   });
 

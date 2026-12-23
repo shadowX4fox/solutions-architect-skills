@@ -14,6 +14,17 @@ const files = spawnSync("git", ["ls-files", "-co", "--exclude-standard"], { cwd:
 const textOf = (f: string) => readFileSync(join(ROOT, f), "utf8").replace(/\r\n?/g, "\n");
 const isTest = (f: string) => /(^|\/)tests\/|\.test\.tsx?$/.test(f) || f.startsWith("evals/");
 
+describe("Claude Code can install the plugin's npm packages", () => {
+  // it installs only from a bun.lock whose one workspace is the plugin, naming the dependencies package.json names
+  test("no workspaces, and bun.lock lists what package.json does", () => {
+    const pkg = JSON.parse(textOf("package.json")), lock = Bun.JSONC.parse(textOf("bun.lock")) as any;
+    expect(pkg.workspaces).toBeUndefined(); expect(Object.keys(lock.workspaces)).toEqual([""]);
+    for (const k of ["dependencies", "optionalDependencies", "devDependencies"]) expect(lock.workspaces[""][k]).toEqual(pkg[k]);
+    expect([lock.lockfileVersion <= 2, lock.patchedDependencies, lock.overrides]).toEqual([true, undefined, undefined]);
+    expect(files.filter((f) => /(^|\/)package\.json$/.test(f) && !/fixtures?\//.test(f))).toEqual(["package.json"]);
+  });
+});
+
 describe("compliance is isolated", () => {
   // what compliance writes; the command center's dossier shows it, and is the one reader
   const OUTPUT = /compliance-docs|COMPLIANCE_MANIFEST|\bCC-\d{3}\b/;

@@ -1,12 +1,9 @@
 {
   "name": "sa-skills",
-  "version": "11.13.1",
+  "version": "11.13.2",
   "description": "Claude Code plugin for architecture documentation",
   "license": "MIT",
   "type": "module",
-  "workspaces": [
-    "tools/docgen"
-  ],
   "scripts": {
     "build": "tsc",
     "test": "bun test",
@@ -27,10 +24,16 @@
   "dependencies": {
     "@redocly/openapi-core": "^2.57.0",
     "avsc": "^5.7.9",
+    "docx": "^8.5.0",
     "graphql": "^16.14.2",
     "libpg-query": "^18.1.5",
     "node-sql-parser": "^5.4.0",
     "protobufjs": "^8.8.0"
+  },
+  "//optionalDependencies": "Only the PDF path (pdfmake) and the Mermaid pictures (mermaid-cli, which pulls Puppeteer) of tools/docgen need these: a machine that cannot install one keeps the Word path. Bun does not run Puppeteer's browser download; `bun scripts/setup-docgen.ts` reports what is missing. They live here and not in a workspace of tools/docgen because Claude Code installs a plugin's packages only when its bun.lock lists the plugin as its only workspace.",
+  "optionalDependencies": {
+    "pdfmake": "^0.2.10",
+    "@mermaid-js/mermaid-cli": "^11.4.2"
   },
   "devDependencies": {
     "@types/bun": "latest",

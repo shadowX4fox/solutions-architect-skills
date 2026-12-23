@@ -92,14 +92,14 @@ bun "$HOME/.claude/plugins/marketplaces/shadowx4fox-solution-architect-marketpla
 ### `<package>: … run bun install in <dir> (pinned <range>)`
 
 - **Symptom:** an export, a contract check or a `/sa-skills:setup` line refuses to load a package such as `docx`, `graphql` or `@redocly/openapi-core`.
-- **Cause:** Claude Code's plugin install and update do not run `bun install`. The plugin loads a package only from its own `node_modules`, at the version it pins, so a missing or off-pin package is refused.
+- **Cause:** the plugin's npm packages were not installed with it: a version before 11.13.2, an older Claude Code, Bun not on the `PATH`, or a download cut at the 60-second limit. The plugin loads a package only from its own `node_modules`, at the version it pins, so a missing or off-pin package is refused.
 - **Fix:**
 
   ```bash
   cd "<sa_skills_dir>" && bun install
   ```
 
-  Repeat after each update: every version is installed in a new directory.
+  Each version is installed in a new directory, so an update can need it again.
 
 ## Exports and diagrams
 

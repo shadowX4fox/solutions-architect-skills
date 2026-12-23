@@ -3,11 +3,10 @@
 // <root>/package.json pins. Never through Bun's auto-install.
 //
 //   const { pinnedRequire, pinState } = require('<sa-skills>/scripts/shared/pinned.js');
-//   const docx = pinnedRequire(__dirname, 'docx', { installIn }); // root = the folder whose package.json pins it;
-//                                                                // installIn = where `bun install` runs (a workspace's root)
+//   const docx = pinnedRequire(root, 'docx');   // root = the folder whose package.json pins it, where `bun install` runs
 //   pinState(root, 'graphql')  →  { name, range, version, ok, reason }
 //
-// Why: Claude Code's plugin install does not run `bun install`, and with no node_modules Bun auto-installs a missing
+// Why: an install can end without its packages (Claude Code before it installed them, no Bun on PATH, its 60 s limit), and with no node_modules Bun auto-installs a missing
 // package on first use — at the registry's latest version, whatever package.json pins (measured 2026-10-06 on an installed
 // sa-skills 8.129.0: graphql 17.0.2 against `^16.14.2` — a major the contract checks were never run on). The range test
 // stops that; the exact version inside the range is the lockfile's, which `bun install` applies. A shipped `bunfig.toml`
@@ -34,10 +33,10 @@ function pinState(root, spec) {
 
 // require(spec) from <root>, or throw a MODULE_NOT_FOUND naming the fix — callers that treat a missing package as
 // "absent" (try { … } catch) keep doing so, and now also treat an off-pin one that way
-function pinnedRequire(root, spec, opts = {}) {
+function pinnedRequire(root, spec) {
   const s = pinState(root, spec);
   if (!s.ok) {
-    const e = new Error(`${s.name}: ${s.reason} — run \`bun install\` in ${opts.installIn || root}${s.range ? ` (pinned ${s.range})` : ''}`);
+    const e = new Error(`${s.name}: ${s.reason} — run \`bun install\` in ${root}${s.range ? ` (pinned ${s.range})` : ''}`);
     e.code = 'MODULE_NOT_FOUND'; e.pin = s;
     throw e;
   }

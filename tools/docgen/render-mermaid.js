@@ -8,13 +8,13 @@
  * block, so the deliverable degrades to the pre-v6.2.0 behaviour (Mermaid source
  * in monospace) rather than failing.
  *
- * Rendering is delegated to mermaid-cli (`mmdc`), which is NOT a dependency of
- * this workspace: it pulls Puppeteer and a browser, which is far too heavy to
+ * Rendering is delegated to mermaid-cli (`mmdc`), which is an
+ * optionalDependency: it pulls Puppeteer and a browser, which is far too heavy to
  * impose on an install that only wants Word output. It is auto-detected at
- * runtime — from MMDC_PATH, from the workspace `node_modules/.bin`, or from PATH.
+ * runtime — from MMDC_PATH, from the plugin's `node_modules/.bin`, or from PATH.
  * Install it where the exports run:
  *
- *     bun install                                 # mermaid-cli is an optionalDependency of tools/docgen
+ *     bun install                                 # in the plugin's directory
  *     bun add -d @mermaid-js/mermaid-cli          # standalone; or: npm i -g @mermaid-js/mermaid-cli
  *
  * Puppeteer's browser download is skipped by Bun (post-install scripts are not
@@ -109,8 +109,7 @@ const BIN_NAMES = process.platform === 'win32'
 
 function binDirs() {
   const dirs = [];
-  // tools/docgen/node_modules/.bin, then the workspace root's — a workspace
-  // install hoists the shim to the root, a standalone install keeps it local.
+  // up from here to the plugin's root, where `bun install` puts the shim
   let dir = __dirname;
   for (let i = 0; i < 4; i++) {
     dirs.push(path.join(dir, 'node_modules', '.bin'));

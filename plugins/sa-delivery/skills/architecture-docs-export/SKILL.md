@@ -42,7 +42,7 @@ This skill is an **orchestrator** for two export modes: Solution Architecture an
 ---
 
 > **Runtime: Bun only — never Node.** All generator calls inside the sub-agent use `bun run $sa_skills_dir/tools/docgen/generate-doc.js` (absolute path). If `bun run` hangs:
-> 1. Ensure the docgen packages (`docx`, `pdfmake`) are installed: `bun install` in `$sa_skills_dir` (the workspace root — `bun scripts/setup-docgen.ts` there reports what is missing or off its pin)
+> 1. Ensure the docgen packages (`docx`, `pdfmake`) are installed: `bun install` in `$sa_skills_dir` (`bun scripts/setup-docgen.ts` there reports what is missing or off its pin)
 > 2. Confirm `plugin_dir` was resolved correctly in Step 0 — re-run its command if unsure
 > 3. Never fall back to `node` — it is not an authorized runtime
 
@@ -568,7 +568,7 @@ exports/
 
 ## Dependency Check
 
-If the sub-agent reports `docx: not installed` (or off its pin), run `bun install` in sa-skills' directory — the workspace root, not `tools/docgen`:
+If the sub-agent reports `docx: not installed` (or off its pin), run `bun install` in sa-skills' directory, not in `tools/docgen`:
 
 ```bash
 cd "$sa_skills_dir" && bun install

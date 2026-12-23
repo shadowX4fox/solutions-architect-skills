@@ -45,7 +45,7 @@ describe("pinned.js", () => {
 
   test("the real installs this repository pins: docgen's docx and the contract checks' graphql", () => {
     const repo = join(import.meta.dir, "..");
-    expect(pinState(join(repo, "tools", "docgen"), "docx").ok).toBe(true);
+    expect(pinState(repo, "docx").ok).toBe(true);
     expect(pinState(repo, "graphql").ok).toBe(true);
   });
 });

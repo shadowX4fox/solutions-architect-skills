@@ -26,7 +26,7 @@ bun test plugins/sa-records/skills/architecture-definition-record/tests/catalog-
 bun evals/run.ts --changed --plan        # the cases the uncommitted instruction changes touch, and their cost
 bun evals/run.ts cheap --ab HEAD --yes   # HEAD against the working tree
 
-# Install workspace dependencies (root + tools/docgen)
+# Install the npm packages (one package.json, no workspaces: Claude Code installs a plugin's packages only then)
 bun install
 
 # Build a release package (ZIP + SHA256)
@@ -116,7 +116,7 @@ Six plugins move together with one version — sa-skills and the five it depends
 | `scripts/judge.js` | The one judge (below) |
 | `scripts/plugin-root.ts` | The one answer to where the plugin is installed — never a Glob over `~/.claude/plugins/cache/` |
 | `scripts/skill-catalog.json` | One category per skill and its `depends_on`; `bun run check:catalog` fails on an undeclared cross-skill coupling |
-| `tools/docgen/` | Word and PDF generation, a workspace member: `bun install` from the repo root |
+| `tools/docgen/` | Word and PDF generation; its packages are the root `package.json`'s |
 | `docs/` | User documentation, plus `DESIGN_NOTES.md` |
 | `.claude/rules/` | The detail of each skill, script and contract, loaded by path; not shipped in the release package |
 

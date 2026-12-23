@@ -6,8 +6,8 @@
  *
  * `architecture-dev-handoff` validates every generated `openapi.yaml`, `asyncapi.yaml` and `schema.graphql` with
  * `plugins/sa-delivery/skills/architecture-dev-handoff/scripts/contract-check.js` (sa-delivery, which loads them from sa-skills' install), whose schema layers are `@redocly/openapi-core`
- * (OpenAPI, AsyncAPI) and `graphql` (graphql-js, GraphQL SDL) — dependencies of the plugin, run in-process. Claude Code's plugin install does not run `bun install`, so a
- * fresh install or an update can leave it missing; the handoff skill then refuses to start (Step 1.2).
+ * (OpenAPI, AsyncAPI) and `graphql` (graphql-js, GraphQL SDL) — dependencies of the plugin, run in-process. Claude Code installs them with the plugin, but not
+ * when Bun is off PATH or the install runs past its time limit; the handoff skill then refuses to start (Step 1.2).
  *
  * A package that resolves is not evidence the validator works, so this validates three throwaway contracts — an
  * OpenAPI 3.1, an AsyncAPI 3.0 and a GraphQL SDL file, all valid — through contract-check.js itself, and reports

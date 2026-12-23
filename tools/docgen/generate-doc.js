@@ -23,8 +23,8 @@ const {
   WidthType, ShadingType, VerticalAlign, PageNumber, PageBreak,
   ExternalHyperlink, ImageRun, HeightRule
 } = (() => {
-  // at tools/docgen's pin, never Bun's auto-install (scripts/shared/pinned.js); `bun install` runs at sa-skills' root, the workspace
-  try { return require('../../scripts/shared/pinned.js').pinnedRequire(__dirname, 'docx', { installIn: path.join(__dirname, '..', '..') }); }
+  // at sa-skills' pin, never Bun's auto-install (scripts/shared/pinned.js)
+  try { return require('../../scripts/shared/pinned.js').pinnedRequire(path.join(__dirname, '..', '..'), 'docx'); }
   catch (e) { if (!e.pin) throw e; console.error(`generate-doc: ${e.message}`); process.exit(1); }
 })();
 

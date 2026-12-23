@@ -3,7 +3,7 @@
 <div align="center">
 
 [![check](https://github.com/shadowX4fox/solutions-architect-skills/actions/workflows/check.yml/badge.svg)](https://github.com/shadowX4fox/solutions-architect-skills/actions/workflows/check.yml)
-[![Version](https://img.shields.io/badge/version-11.13.1-0C9DA3.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-11.13.2-0C9DA3.svg)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-0A7177.svg)](LICENSE)
 [![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-1B1F24.svg)](https://claude.com/claude-code)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-1B7148.svg)](CONTRIBUTING.md)
@@ -163,9 +163,8 @@ Install the Solutions Architect Skills suite for me, from a shell
    Then run `claude plugin list` and install every
    "Dependency <name>@… is not installed" the same way.
 4. Run `bun "$HOME/.claude/plugins/marketplaces/shadowx4fox-solution-architect-marketplace/scripts/plugin-root.ts" --quiet`
-   (`$HOME` works in Git Bash and in PowerShell) and run
-   `bun install` in the directory it prints. Each version is a new
-   directory, so this repeats after every update.
+   (`$HOME` works in Git Bash and in PowerShell). If the directory it
+   prints has no `node_modules`, run `bun install` there.
 5. Run `bun <that directory>/scripts/setup-docgen.ts --no-smoke`.
    If it reports no browser, offer
    `bunx puppeteer browsers install chrome` — Mermaid diagrams
@@ -191,11 +190,11 @@ claude plugin marketplace add shadowX4fox/solutions-architect-skills
 claude plugin install sa-skills@shadowx4fox-solution-architect-marketplace --scope user
 # optional: Alia in Claude Code
 claude plugin install sa-alia@shadowx4fox-solution-architect-marketplace --scope user
-cd "$(bun "$HOME/.claude/plugins/marketplaces/shadowx4fox-solution-architect-marketplace/scripts/plugin-root.ts" --quiet)" && bun install
 ```
 
-`bun install` brings the npm packages the Word / PDF export and the handoff kit's contract checks need; Claude Code's
-plugin install does not run it, and each update is a new directory.
+Claude Code also installs the npm packages the Word / PDF export and the handoff kit's contract checks need. If
+`claude plugin list` says they are not installed, run
+`cd "$(bun "$HOME/.claude/plugins/marketplaces/shadowx4fox-solution-architect-marketplace/scripts/plugin-root.ts" --quiet)" && bun install`.
 
 </details>
 

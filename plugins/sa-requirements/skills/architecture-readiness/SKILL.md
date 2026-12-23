@@ -269,7 +269,7 @@ workflow's normal closing message.
 
 ```
 ⚠️  PO Spec saved, but the distribution PDF could not be generated: [one-line error]
-   Install docgen dependencies:  cd [sa_skills_dir]/tools/docgen && bun install
+   Install docgen dependencies:  cd [sa_skills_dir] && bun install
 ```
 
 **Step 5.6 — Report.** On success, append this line to the workflow's closing message:

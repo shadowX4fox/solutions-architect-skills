@@ -11,9 +11,9 @@
  */
 
 const fs = require('fs');
-const { pinnedRequire } = require('../../scripts/shared/pinned.js');   // at tools/docgen's pin, never Bun's auto-install
-const INSTALL_IN = { installIn: require('path').join(__dirname, '..', '..') };   // `bun install` runs at sa-skills' root, the workspace
-const PdfPrinter = pinnedRequire(__dirname, 'pdfmake', INSTALL_IN);
+const { pinnedRequire } = require('../../scripts/shared/pinned.js');   // at sa-skills' pin, never Bun's auto-install
+const SA_SKILLS = require('path').join(__dirname, '..', '..');   // its package.json pins the packages
+const PdfPrinter = pinnedRequire(SA_SKILLS, 'pdfmake');
 const { fitDimensions } = require('./render-mermaid.js');
 
 // ─── Fonts ────────────────────────────────────────────────────────────────────
@@ -22,7 +22,7 @@ const { fitDimensions } = require('./render-mermaid.js');
 // dependency on a system font. The export shape moved between pdfmake 0.1 and 0.2,
 // hence the three-way unwrap.
 function loadFonts(theme) {
-  const mod = pinnedRequire(__dirname, 'pdfmake/build/vfs_fonts.js', INSTALL_IN);
+  const mod = pinnedRequire(SA_SKILLS, 'pdfmake/build/vfs_fonts.js');
   const vfs = mod.pdfMake ? mod.pdfMake.vfs : (mod.vfs || mod);
   const buf = (name) => {
     if (!vfs[name]) throw new Error(`pdfmake vfs is missing ${name}`);

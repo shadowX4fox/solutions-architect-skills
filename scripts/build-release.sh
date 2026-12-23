@@ -189,6 +189,7 @@ if ! zip -r "${RELEASE_FILE}" \
     CHANGELOG.md \
     CLAUDE.md \
     package.json \
+    bun.lock \
     tsconfig.json \
     .gitignore \
     -x "*.git*" "*.DS_Store" "__pycache__/*" "*.pyc" "node_modules/*" "*/node_modules/*" \
@@ -228,7 +229,8 @@ required_in_zip=(
     "tools/docgen/themes/alia/theme.json"
     "tools/docgen/themes/alia/cover.png"
     "tools/docgen/themes/alia/blazon.png"
-    "tools/docgen/package.json"
+    "package.json"
+    "bun.lock"
     "scripts/setup-docgen.ts"
     "skills/architecture-docs/SKILL.md"
     "plugins/sa-records/.claude-plugin/plugin.json"

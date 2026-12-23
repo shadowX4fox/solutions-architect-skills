@@ -23,8 +23,7 @@ Install the Solutions Architect Skills suite for me, from a shell (the `claude` 
    `claude plugin update <name>@shadowx4fox-solution-architect-marketplace --scope user`.
    Then run `claude plugin list` and install every "Dependency <name>@… is not installed" the same way.
 4. Run `bun "$HOME/.claude/plugins/marketplaces/shadowx4fox-solution-architect-marketplace/scripts/plugin-root.ts" --quiet`
-   (`$HOME` works in Git Bash and in PowerShell) and run `bun install` in the directory it prints. Each version is a
-   new directory, so this repeats after every update.
+   (`$HOME` works in Git Bash and in PowerShell). If the directory it prints has no `node_modules`, run `bun install` there.
 5. Run `bun <that directory>/scripts/setup-docgen.ts --no-smoke`. If it reports no browser, offer
    `bunx puppeteer browsers install chrome` — Mermaid diagrams render as pictures in Word and PDF only with one.
 6. Report every plugin with its version. Then tell me to run /reload-plugins, and /sa-skills:setup once in each project.
@@ -149,8 +148,9 @@ What she shows, with screenshots: [ALIA.md § In Claude Code](ALIA.md#part-3--in
 
 ### Install the npm packages
 
-Claude Code's plugin install does not run `bun install`. The Word / PDF export and the handoff kit's contract checks
-need the plugin's npm packages, so install them once in the plugin directory (and again after each update):
+The Word / PDF export and the handoff kit's contract checks need the plugin's npm packages. Since 11.13.2 Claude Code
+installs them with the plugin and with each update, when Bun is on the `PATH`. If `claude plugin list` says they are not
+installed (an older Claude Code, or a download cut at its 60-second limit), install them in the plugin directory:
 
 ```bash
 cd "$(bun "$HOME/.claude/plugins/marketplaces/shadowx4fox-solution-architect-marketplace/scripts/plugin-root.ts" --quiet)"
@@ -285,7 +285,8 @@ Then:
 1. **Install any new dependency.** An update does not install a dependency that a new version adds. If
    `claude plugin list` shows `Dependency "<name>@…" is not installed`, run
    `claude plugin install <name>@shadowx4fox-solution-architect-marketplace` with the same scope.
-2. **Re-run `bun install`** in the plugin directory ([§ 2](#install-the-npm-packages)). Each version is a new directory.
+2. **Check the npm packages.** If `claude plugin list` says they are not installed, run `bun install` in the plugin
+   directory ([§ 2](#install-the-npm-packages)).
 3. **Reload.** A running session keeps the version it loaded at startup. Run `/reload-plugins` or restart Claude Code.
 4. **Re-run `/sa-skills:setup`** in each project, so the permission grants match the new version.
 
