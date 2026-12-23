@@ -479,7 +479,8 @@ of the four templates, read at run time, against `ROW_LABELS.json`, the closed E
 are registered as themselves; `--lang` overrides the `DOC_LANGUAGE` marker), **an
 Interface Contract's Interaction label row held to its seam payload** (`interaction-label-missing` / `-drift` /
 `-ungoverned` — under `design_language: governed` the row carries `interaction_label` verbatim, under `fallback` it is
-absent; the mode is the payload's, never the orchestrator's: the standard ships in the plugin, not the project), a
+absent; the mode is the payload's, never the orchestrator's: the standard ships in the plugin, not the project), **every
+integration of the pair in § Interaction** (`integration-missing` — a pair with several `I-nn` has one contract, which states each), a
 phase drawn once, and every ```mermaid fence through
 `mermaid-check.js` (the phase panels and each flow's main image are cut by `handoff-prepare.js` and carried verbatim — a fence that
 fails was edited by a generator), **every Architecture Version row the architecture's** (`version-stale` — the

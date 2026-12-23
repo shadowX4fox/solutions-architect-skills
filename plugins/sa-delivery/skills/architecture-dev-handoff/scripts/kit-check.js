@@ -138,12 +138,21 @@ function versionFindings(src, file) {
     if (v !== comp) out.push({ rule: 'version-stale', line: i + 1, text: `Component Version ${v || `"${plainCell(cells[2] || '')}"`} — the component is ${comp}; kit-check --fix moves the row` }); });
   return out;
 }
+// integration-missing — an Interface Contract is one per pair and states every I-nn its payload carries (11.13.1).
 // interface-missing — every interface the component's security obligations list (security-obligations.js, from docs/05 by code:
 // each live I-nn the component sends or receives) is named in § 2 Position of its Component Specification, or by an Interface
 // Contract § 2 links (8.152.0). An I-nn whose other end is no component of the architecture has no Interface Contract, and the
 // specification dropped it while the security part still listed it: the builder read two different lists of inputs.
 const INT_ID = /\bI-\d+[a-z]?\b/g;
 const idRe = (id) => new RegExp(`(^|[^\\w-])${id}(?![\\w])`);
+/** The integrations of a pair an Interface Contract does not state in § Interaction; a pair with one has nothing to tell apart. */
+function missingIntegrations(src, ids) {
+  if (ids.length < 2) return [];
+  const lines = stripFences(src).split('\n'), at = lines.findIndex((l) => /^##\s.*<!--\s*SECTION:\s*Interaction\s*-->/.test(l));
+  let end = lines.findIndex((l, i) => i > at && /^##\s/.test(l)); if (end < 0) end = lines.length;
+  const body = at < 0 ? '' : stripComments(lines.slice(at + 1, end).join('\n'));
+  return ids.filter((id) => !idRe(id).test(body));
+}
 function securityInterfaces(sec) {
   const out = []; let dir = null;
   sec.replace(/\r\n?/g, '\n').split('\n').forEach((l) => {
@@ -175,7 +184,8 @@ function seamPayloadOf(file) {
   const fm = (fs.readFileSync(p, 'utf8').replace(/\r\n?/g, '\n').match(/^---\n([\s\S]*?)\n---/) || [])[1] || '';
   const key = (k) => { const m = fm.match(new RegExp(`^${k}:\\s*(.*)$`, 'm')); if (!m) return null; const v = m[1].trim(); try { return /^"/.test(v) ? JSON.parse(v) : v; } catch { return v; } };
   const mode = key('design_language'), up = key('upstream_name'), down = key('downstream_name');
-  return mode || up ? { mode, label: key('interaction_label'), path: p, upstream: key('upstream'), downstream: key('downstream'), upstreamName: up, downstreamName: down } : null;
+  const integrations = String(key('integrations') || '').match(/I-\d+[a-z]?/g) || [];
+  return mode || up ? { mode, integrations, label: key('interaction_label'), path: p, upstream: key('upstream'), downstream: key('downstream'), upstreamName: up, downstreamName: down } : null;
 }
 
 const titleOf = (sp, lang) => `${lang === 'es' ? 'Contrato de Interfaz' : 'Interface Contract'}: ${sp.upstreamName} → ${sp.downstreamName}`;
@@ -252,6 +262,9 @@ function checkFile(file, opts = {}) {
   // H1 is `Interface Contract: <upstream> → <downstream>` (`Contrato de Interfaz:` under es); a slug in visible text —
   // outside code spans, links, comments, fences and file names — is the slug where the name belongs. `--fix` writes both.
   if (sp && sp.upstreamName && sp.downstreamName) slugFindings(src, sp, langOf(file, opts.lang)).forEach((x) => findings.push(x));
+
+  // every integration of the pair — the contract is one per pair, and each I-nn its payload carries is stated in § Interaction
+  if (sp) missingIntegrations(src, sp.integrations).forEach((id) => findings.push({ rule: 'integration-missing', line: 1, text: `${id} — the payload carries it and § Interaction does not state it; the contract covers every integration of the pair` }));
 
   versionFindings(src, file).forEach((x) => findings.push(x));
 
@@ -337,7 +350,7 @@ function descriptorsOf(d) { const a = path.join(d, 'assets'); return fs.existsSy
 function walk(dir) { const out = []; fs.readdirSync(dir, { withFileTypes: true }).forEach((e) => { const p = path.join(dir, e.name); if (e.isDirectory()) { if (e.name !== 'assets') out.push(...walk(p)); } else out.push(p); }); return out; }
 const render = (r) => (r.fixed && r.fixed.length ? r.fixed.map((x) => `${x.file}: fixed ${[x.labels ? `${x.labels} row label(s)` : '', x.names ? `${x.names} name(s)` : ''].filter(Boolean).join(', ')}`).join('\n') + '\n' : '') + r.files.map((f) => `${f.file}: ${f.findings.length ? 'FAIL\n' + f.findings.map((x) => `    ✗ line ${x.line} [${x.rule}]: ${x.text}`).join('\n') : 'ok'}${(f.warnings || []).length ? `  (${f.warnings.length} warning(s) — contract-check.js <file> lists them)` : ''}`).join('\n') + `\nmermaid: ${r.mermaid.render}${r.contracts && r.contracts.files ? `\ncontracts: ${r.contracts.files} file(s) · ${r.contracts.redocly}` : ''}\n${r.status}`;
 
-module.exports = { check, checkFile, PLACEHOLDER, lexicon, langOf, seamPayloadOf, versionFindings, descriptorFindings, interfaceFindings, securityInterfaces };
+module.exports = { check, checkFile, PLACEHOLDER, lexicon, langOf, seamPayloadOf, versionFindings, descriptorFindings, interfaceFindings, securityInterfaces, missingIntegrations };
 
 if (require.main === module) {
   const args = process.argv.slice(2); const li = args.indexOf('--lang'); const lang = li >= 0 ? args[li + 1] : undefined; const targets = args.filter((a, i) => !a.startsWith('--') && !(li >= 0 && i === li + 1));

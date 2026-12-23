@@ -25,7 +25,7 @@ The four-part handoff kit has three distinct data scopes:
 - **Run-level** — flows, edges, latency budgets, blast-radius rows,
   institutional ADRs. Shared across the entire run;
   Runtime View and Cross-Cutting Standards both read it.
-- **Per-edge** — the integration row from docs/05, boundary rows from
+- **Per-edge** — every integration row of the pair from docs/05, boundary rows from
   each endpoint's component file, cascade class from blast-radius,
   coupling row, related ADRs. Distinct per adjacent-service pair.
 - **Per-component** — the trimmed v2 payload plus per-component budget
@@ -173,7 +173,8 @@ upstream: <canonical slug>
 downstream: <canonical slug>
 upstream_name: "<canonical name>"          # 8.112.0 — the H1 and every visible mention; the slug is for file names and links
 downstream_name: "<canonical name>"
-edge_id_in_ekonte: E-<index>
+edge_id_in_ekonte: E-<index>               # several integrations between the pair: E-01 (I-01), E-09 (I-09)
+integrations: [I-01, I-09]                # 11.13.1 — only when the pair has several
 doc_language: en|es
 generation_date: YYYY-MM-DD
 design_language: governed|fallback        # 8.110.0 — the Design Language Standard in the plugin, present or absent
@@ -189,7 +190,7 @@ Runtime View and Component Specifications alongside English Interface Contracts.
 
 ```markdown
 ## Integration Row
-<the docs/05-integration-points.md row for this edge, verbatim including the table header, followed by its `**I-nn — title**` block when docs/05 carries one>
+<the docs/05-integration-points.md row of every integration from <upstream> to <downstream>, verbatim under one table header, followed by the `**I-nn — title**` block of each when docs/05 carries one>
 
 ## Panel
 <the two endpoints on the docs/03 container diagram (C4 Level 2, else the Detailed View) with the edges between them — or the shortest route through intermediaries when none is drawn — parsed and re-emitted with the diagram's own head, classDefs, subgraphs and class lines, linted by mermaid-check.js; [NOT DOCUMENTED] when there is no such diagram or no node carries the endpoint's canonical name>

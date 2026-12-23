@@ -263,6 +263,8 @@ verbatim from the template.
 | Contract | `## Integration Row` Contract/Schema cell OR the downstream's contract asset (`assets/NN-<downstream>/openapi.yaml`); if none, `[NOT DOCUMENTED — add contract reference to docs/05-integration-points.md]` |
 | Compatibility | Cite Cross-Cutting Standards: `see [CROSS_CUTTING_STANDARDS § Versioning](../CROSS_CUTTING_STANDARDS.md#versioning)` unless the payload has edge-specific compatibility notes |
 
+With several integrations between the pair (frontmatter `integrations`), each of these cells states one value per `I-nn`: `I-01: …<br>I-09: …`.
+
 ### Entry / Exit state
 
 Derive bullets from `## Boundaries Downstream`. Entry = preconditions

@@ -147,8 +147,10 @@ every mention in visible text; `kit-check.js` fails a slug there), `edge_id_in_e
 "Documentation Language" above); if the field is absent, default to `en`.
 
 Locate the body sections:
-- `## Integration Row` — the docs/05-integration-points.md row for this
-  edge (source, target, protocol, purpose, retry, breaker).
+- `## Integration Row` — the docs/05-integration-points.md row of every
+  integration between the two (source, target, protocol, purpose, retry,
+  breaker), each with its block. Frontmatter `integrations` lists their
+  `I-nn` when there are several: see "A pair with several integrations".
 - `## Boundaries Upstream` — the upstream component file's boundaries
   entries referencing this edge.
 - `## Boundaries Downstream` — the downstream component file's
@@ -195,6 +197,12 @@ Template embedded in the BUNDLE region below.
 | Observability rows — Correlation | fixed literal `per [CROSS_CUTTING_STANDARDS § Observability](../CROSS_CUTTING_STANDARDS.md#observability-conventions)` |
 | Observability rows — Required metrics | union of RED/USE metrics from `## Related ADRs` and boundary rows; if none, `[NOT DOCUMENTED — add per-interface metrics to docs/09-operational-considerations.md]` |
 | Observability rows — Log fields | from `## Related ADRs`; if none, `[NOT DOCUMENTED — see CROSS_CUTTING_STANDARDS § Observability]` |
+
+**A pair with several integrations** (frontmatter `integrations`): the contract is one document and covers them all. In § Interaction,
+the Style, Transport and Contract cells state one value per integration, each opened by its id and joined with `<br>` —
+`I-01: HTTPS/JSON<br>I-09: WebSocket`. An entry or exit state, assumption or failure behaviour that holds for only some of them
+opens with their ids. Never merge two integrations into one value or drop one: `kit-check.js` fails an `I-nn` § Interaction does not
+state (`integration-missing`).
 
 **Preservation rules**:
 1. PRESERVE the structure exactly — every heading with its `<!-- SECTION: … -->` anchor, every table's shape and its

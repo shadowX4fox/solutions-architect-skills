@@ -21,12 +21,18 @@ const posix = (p) => p.split(path.sep).join('/');
 const IDENTIFIERS = /^docs\/(?:0[458]-[^/]*|components\/.*)\.md$/;
 const HEADED = /^docs\/(?:\d\d-[^/]*|components\/.*)\.md$/;
 
-/** The checks one file takes, in order. */
-function plan(root, rel) {
-  const out = [{ check: 'F prose', blocks: true, argv: [path.join(__dirname, 'prose-check.js'), root, '--scope', 'edit', '--file', rel] },
-    { check: 'G budgets', blocks: true, argv: [path.join(__dirname, 'docs-stats.js'), root, '--file', rel] }];
-  if (HEADED.test(rel) && rel !== 'docs/components/README.md') out.push({ check: 'H header', blocks: true, argv: [path.join(SHARED, 'explorer-cli.ts'), 'check', root, '--file', rel] });
-  if (IDENTIFIERS.test(rel)) out.push({ check: 'I identifiers', blocks: false, argv: [path.join(SHARED, 'identifier-check.js'), root, '--file', rel] });
+/**
+ * The checks these files take, in order. F and I ask a judge, so each runs once over every file: one worksheet per rule for
+ * the whole edit. Run file by file, each file's worksheet replaced the one before it and its items were never judged.
+ */
+function plan(root, files) {
+  const rels = [].concat(files), named = (l) => l.flatMap((f) => ['--file', f]), ids = rels.filter((f) => IDENTIFIERS.test(f));
+  const out = [{ check: 'F prose', files: rels, blocks: true, argv: [path.join(__dirname, 'prose-check.js'), root, '--scope', 'edit', ...named(rels)] }];
+  for (const rel of rels) {
+    out.push({ check: 'G budgets', files: [rel], blocks: true, argv: [path.join(__dirname, 'docs-stats.js'), root, '--file', rel] });
+    if (HEADED.test(rel) && rel !== 'docs/components/README.md') out.push({ check: 'H header', files: [rel], blocks: true, argv: [path.join(SHARED, 'explorer-cli.ts'), 'check', root, '--file', rel] });
+  }
+  if (ids.length) out.push({ check: 'I identifiers', files: ids, blocks: false, argv: [path.join(SHARED, 'identifier-check.js'), root, ...named(ids)] });
   return out;
 }
 const bun = (argv) => { const r = spawnSync(process.execPath, argv, { encoding: 'utf8', maxBuffer: 1 << 26 }); return { code: r.status == null ? 2 : r.status, out: `${r.stdout || ''}${r.stderr || ''}`.trim() }; };
@@ -35,12 +41,13 @@ const quiet = (r) => r.code === 0 && !/[✗⚠△]|undecided|: (?:PENDING|WARN)\
 
 function check(root, files) {
   root = path.resolve(root);
-  const results = [];
+  const results = [], found = [];
   for (const f of files) {
     const rel = posix(path.relative(root, path.resolve(root, f)));
     if (rel.startsWith('..') || !fs.existsSync(path.join(root, rel))) { results.push({ file: rel, check: 'file', blocks: true, code: 1, out: `${rel}: no such file in the project` }); continue; }
-    for (const p of plan(root, rel)) results.push(Object.assign({ file: rel, check: p.check, blocks: p.blocks }, bun(p.argv)));
+    if (!found.includes(rel)) found.push(rel);
   }
+  for (const p of found.length ? plan(root, found) : []) results.push(Object.assign({ file: p.files.length === 1 ? p.files[0] : `${p.files.length} files`, check: p.check, blocks: p.blocks }, bun(p.argv)));
   const facts = bun([path.join(SHARED, 'arch-facts.js'), root]);
   results.push({ file: null, check: 'facts ledger', blocks: true, code: facts.code, out: facts.out });
   return { results, failed: results.filter((r) => r.blocks && r.code !== 0) };
@@ -61,7 +68,7 @@ if (require.main === module) {
       if (quiet(x)) console.log(`✓ ${at}: clean`);
       else console.log(`${x.code === 0 ? '△' : x.blocks ? '✗' : '△'} ${at}\n${x.out.split('\n').map((l) => '    ' + l).join('\n')}`);
     }
-    console.log(`EDIT_CHECK: ${r.failed.length ? `FAIL — ${r.failed.map((x) => x.check).join(', ')}: fix at the line each names and run this again` : 'PASS'}`);
+    console.log(`EDIT_CHECK: ${r.failed.length ? `FAIL — ${[...new Set(r.failed.map((x) => x.check))].join(', ')}: fix at the line each names and run this again` : 'PASS'}`);
   }
   process.exit(r.failed.length ? 1 : 0);
 }

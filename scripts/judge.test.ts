@@ -297,6 +297,14 @@ describe("agent engine — answers kept per item, worksheets that fit one read (
     const ids = [...t.matchAll(/^### (\S+)$/gm)].map((m: any) => m[1]).filter((i: string) => !drop.includes(i));
     fs.writeFileSync(out, JSON.stringify({ worksheet: hash, answers: Object.fromEntries(ids.map((i: string) => [i, p])) })); return ids;
   };
+  test("two runs over different items, neither answered: each keeps its worksheet, and both answers count", async () => {
+    const run = (b: string, o: any = {}) => judge(spec, [{ id: "p0", state: { a: "pair", b } }], { engine: "agent", root: dir, ...o });
+    const one = await run("first"), two = await run("second");
+    expect(two.pending).not.toBe(one.pending); expect(fs.readFileSync(one.pending, "utf8")).toContain("first");
+    expect((await run("second")).pending).toBe(two.pending);   // asked again while open: the same file
+    answer(one.pending, 0.9); answer(two.pending, 0.1);
+    expect((await run("second", { answers: true })).answers.p0.p).toBe(0.1); expect((await run("first")).answers.p0.p).toBe(0.9);
+  });
   test("an edit re-asks only the item it touched, whatever its id is now", async () => {
     const first = await judge(spec, [{ id: "x1", state: { a: "one", b: "two" } }, { id: "x2", state: { a: "one", b: "three" } }], { engine: "agent", root: dir });
     answer(first.pending, 0.9);

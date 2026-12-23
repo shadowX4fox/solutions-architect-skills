@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "fs";
 import { tmpdir } from "os";
 import { dirname, join } from "path";
 const { plan, check, quiet } = require("../scripts/edit-check.js");
@@ -21,6 +21,18 @@ test("the checks a file takes: identifiers where the assets copy them, no header
 test("a clean file passes and the facts ledger is rebuilt", () => {
   const r = check(root, ["docs/08-scalability-and-performance.md"]);
   expect(r.failed).toEqual([]); expect(r.results.map((x: any) => [x.check, quiet(x)])).toEqual([["F prose", true], ["G budgets", true], ["H header", true], ["I identifiers", true], ["facts ledger", true]]);
+}, 30_000);
+test("several files: the checks that ask a judge run once, so one worksheet carries every file's candidates", () => {
+  const p = plan("/p", ["docs/04-data-flow-patterns.md", "docs/07-security-architecture.md", "docs/08-scalability-and-performance.md"]);
+  expect(p.map((x: any) => x.check[0]).join("")).toBe("FGHGHGHI");
+  expect([p[0].files.length, p[p.length - 1].files]).toEqual([3, ["docs/04-data-flow-patterns.md", "docs/08-scalability-and-performance.md"]]);
+  w("docs/08-scalability-and-performance.md", doc("", "The relay no longer retries a failed order."));
+  w("docs/09-operational-considerations.md", doc("", "The gateway previously accepted 100 rps."));
+  const env = { ...process.env, SA_JUDGE: "agent" };
+  const r = Bun.spawnSync([process.execPath, join(import.meta.dir, "../scripts/edit-check.js"), root, "--file", "docs/08-scalability-and-performance.md", "--file", "docs/09-operational-considerations.md"], { env });
+  expect(r.stdout.toString()).toContain("undecided: 2 candidate(s)");
+  const sheet = readFileSync(join(root, ".cache/sa-skills/judge/prose-s-hist-01.worksheet.md"), "utf8");
+  expect([sheet.includes("no longer retries"), sheet.includes("previously accepted")]).toEqual([true, true]);
 }, 30_000);
 test("a blocking finding of one check fails the command and names the check; a missing file too", () => {
   w("docs/08-scalability-and-performance.md", doc("team: desk\n", "This section provides a visual representation of the limits."));

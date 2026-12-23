@@ -116,8 +116,9 @@ function useCasePoints(body, suggestions) {
 }
 /** Section 5 by code: the stories (a heading or an "As a …" line each) and how many have the format, the criteria and the priority. */
 function storyPoints(body) {
-  const lines = clean(body).split('\n'), starts = [];
-  const asA = /^\W*(?:as an? |como (?!se\b))/i, head = /^#{3,6}\s+.*\b(?:story|historia|US)\b[- ]*\d+/i;
+  // emphasis is not the text's: `**As a** clerk **I want** …` is the same story as the plain line
+  const lines = clean(body).replace(/\*+|__/g, '').split('\n'), starts = [];
+  const asA = /^\W*(?:as an? |como (?!se\b))/i, head = /^#{3,6}\s+.*\b(?:story|historia|US|HU)\b[- ]*\d+/i;
   lines.forEach((l, i) => { if (head.test(l)) starts.push(i); });
   if (!starts.length) lines.forEach((l, i) => { if (asA.test(l)) starts.push(i); });
   const st = starts.map((s, i) => ({ id: `story ${i + 1}`, t: lines.slice(s, starts[i + 1] ?? lines.length).join('\n') })), n = st.length;

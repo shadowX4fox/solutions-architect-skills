@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 10.1.0 is the first public release. Earlier versions were developed privately and their history is not published.
 
+## [11.13.1] - 2026-12-22
+
+### Fixed
+- **An Interface Contract carries every integration between its two components.** The contract is one per pair, and each integration of a pair overwrote the one before it: only the last reached the kit. The payload now carries them all, the contract states each in § Interaction, and `kit-check.js` fails one that is left out (`integration-missing`).
+- **User stories are scored whatever their id prefix and their emphasis**: `HU-01` headings and `**As a** … **I want** …` / `**Como** … **quiero** …` counted as no story, 0 of the section's 0.6 points.
+- **The checkability review reads every story**: the goal written on one line with its role, and the criteria under `**Acceptance Criteria:**`, the template's own form, were skipped; the lines it reports are the document's.
+- **A judge worksheet still waiting for its answers is not overwritten** by a run over other items: each keeps its own file. `edit-check.js` checks the prose and the identifiers of all the edited files in one run, so one worksheet per rule covers the edit.
+
+### Upgrade
+- A kit whose components share several integrations: generate the handoff again. Only the contracts that lack an integration are written whole; the rest are kept.
+- A PO Spec may score differently with no change to it: its stories now count, and their goals and criteria are held to the checkability rule.
+- A repository with the CI templates moves its pin to `v11.13.1`.
+
 ## [11.13.0] - 2026-12-21
 
 ### Changed

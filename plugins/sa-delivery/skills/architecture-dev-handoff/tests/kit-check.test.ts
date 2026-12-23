@@ -147,6 +147,14 @@ describe("interaction label — an Interface Contract against its seam payload",
     expect(rules(f)).toEqual([]);
   });
 
+  test("a pair with several integrations: § Interaction states each; one, or a payload without the key, is not checked", () => {
+    payload("i→j.md", "design_language: fallback\nintegrations: [I-01, I-09]\n");
+    expect(rules(contract("i→j.md", "| Transport | I-09: WebSocket |\n"))).toEqual(["integration-missing"]);
+    expect(rules(contract("i→j.md", "| Transport | I-01: HTTPS<br>I-09: WebSocket |\n"))).toEqual([]);
+    payload("k→l.md", "design_language: fallback\n");
+    expect(rules(contract("k→l.md", "| Transport | HTTPS |\n"))).toEqual([]);
+  });
+
   test("fallback: no row; a payload from before 8.110.0 or none at all: not checked", () => {
     payload("c→d.md", "design_language: fallback\n");
     expect(rules(contract("c→d.md", "| Interaction label | HTTPS/JSON [Command] |\n"))).toEqual(["interaction-label-ungoverned"]);

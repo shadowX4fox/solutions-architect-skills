@@ -183,9 +183,14 @@ function extract(text) {
     }
     let body = lines.slice(r.start + 1, r.end);
     if (sec.anchor === 'User Stories') {   // a story's requirement is its goal and its acceptance criteria — priority, value and notes are not
-      const keep = []; let inAc = false;
-      body.forEach((l) => { if (/^\*\*(?:Acceptance Criteria|Criterios de Aceptaci[óo]n)\*\*/i.test(l)) { inAc = true; return; } if (/^\*\*[^*]+\*\*/.test(l) || /^#{3,6}\s/.test(l)) inAc = false;
-        keep.push(inAc || /^(?:I want|Quiero)\b/i.test(l.trim()) ? l : ''); });
+      // one entry per line, or the lines reported move up; the goal may open its line or follow the role, emphasized or not
+      const LABEL = /^\*\*(?:Acceptance Criteria|Criterios? de Aceptaci[óo]n)\s*:?\s*\*\*\s*:?\s*/i, keep = []; let inAc = false;
+      body.forEach((l) => {
+        if (LABEL.test(l)) { inAc = true; keep.push(l.replace(LABEL, '')); return; }
+        const t = l.replace(/\*+|__/g, '').trim(), goal = /^(?:[-+>]\s*)?(?:as an? |como (?!se\b)|I (?:want|need)\b|quiero\b|necesito\b)/i.test(t) && t.match(/\b(?:I (?:want|need)|quiero|necesito)\b.*/i);
+        if (goal) { inAc = false; keep.push(goal[0]); return; }
+        if (/^\*\*[^*]+\*\*/.test(l) && !/^\*\*(?:given|when|then|and|dad[oa]s?|cuando|entonces|y)\b/i.test(l) || /^#{3,6}\s/.test(l)) inAc = false;
+        keep.push(inAc ? l : ''); });
       body = keep;
     }
     statementsOf(body, r.start + 1).forEach((s) => statements.push({ section: sec.anchor, part: null, where: sec.anchor, ...s }));

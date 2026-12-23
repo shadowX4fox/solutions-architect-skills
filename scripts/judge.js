@@ -238,10 +238,23 @@ function writeSheet(spec, part, file, out) {
   fs.writeFileSync(file, body);
   return hash;
 }
+/**
+ * Is the plain-named worksheet still waiting for its answers, about other items than these? Two runs of one command over
+ * different files ask different items under one spec id: the second used to write over the first, whose items nobody was
+ * then asked. A sheet that shares an item with the new one is the same question moved on by an edit, and is replaced.
+ */
+function plainIsTaken(spec, items, opts, store) {
+  if (!store) return false;
+  const mine = new Set(items.map((it) => agentKey(spec, it, opts))), dir = cacheDirOf(opts), sheet = path.join(dir, `${spec.id}.worksheet.md`);
+  if (!fs.existsSync(sheet)) return false;
+  const text = fs.readFileSync(sheet, 'utf8');
+  return Object.entries(store.issued).some(([hash, x]) => x.file === `${spec.id}.answers.json` && !x.answered && text.includes(hash) && !Object.values(x.keys).some((k) => mine.has(k)));
+}
 function runAgent(spec, items, opts, store) {
+  const taken = plainIsTaken(spec, items, opts, store);
   const parts = dealItems(items, opts), sheets = parts.map((part) => {
     const id = itemsHash(spec, part.items), open = store && store.issued[id];   // a sheet still open keeps its name: a subagent may be answering it
-    const tag = parts.length > 1 || (open && open.file !== `${spec.id}.answers.json`) ? `.${id.slice(0, 8)}` : '', file = path.join(cacheDirOf(opts), `${spec.id}${tag}.worksheet.md`), out = path.join(cacheDirOf(opts), `${spec.id}${tag}.answers.json`);
+    const tag = parts.length > 1 || (taken && !open) || (open && open.file !== `${spec.id}.answers.json`) ? `.${id.slice(0, 8)}` : '', file = path.join(cacheDirOf(opts), `${spec.id}${tag}.worksheet.md`), out = path.join(cacheDirOf(opts), `${spec.id}${tag}.answers.json`);
     const hash = writeSheet(spec, part, file, out);
     if (store) store.issued[hash] = { file: path.basename(out), keys: Object.fromEntries(part.items.map((it) => [it.id, agentKey(spec, it, opts)])) };
     return { file, out, hash };
@@ -454,7 +467,11 @@ async function judge(spec, items, opts = {}) {
   if (!ENGINES.includes(engine)) throw new JudgeError(`engine must be one of ${ENGINES.join(' | ')}`, 'engine');
   if (opts.answers === true) {   // read the answers the session wrote beside the worksheet, or write the worksheet when there are none yet
     const f = answersPath(spec, opts);
-    if (!fs.existsSync(f)) return runAgent(spec, items, opts);
+    if (opts.cache !== false) {   // the answers may sit beside a tagged worksheet
+      const store = loadStore(spec, opts); harvest(spec, opts, store);
+      const got = fromStore(spec, items, opts, store); if (!got.unanswered.length) return got;
+    }
+    if (!fs.existsSync(f)) return opts.cache === false ? runAgent(spec, items, opts) : judgeAgent(spec, items, opts);
     return applyGiven(spec, items, opts, f);
   }
   if (opts.answers) return applyGiven(spec, items, opts, opts.answers);

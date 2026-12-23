@@ -37,6 +37,7 @@ const { collect } = require(fromSaSkills('scripts', 'shared', 'arch-facts.js'));
 const { removeHeader } = require(fromSaSkills('scripts', 'shared', 'header-detector.ts'));
 const { hashPayload, loadManifest, saveManifest, shouldSkip, restampVersion, restampComponentVersion } = require(path.join(__dirname, '..', 'utils', 'manifest.ts'));
 const { editBaselines } = require(path.join(__dirname, 'kit-edit.js'));
+const { missingIntegrations } = require(path.join(__dirname, 'kit-check.js'));
 
 const TEMPLATE_VERSION = '4.3.1', SCHEMA_VERSION = '4';
 const { blocksOf, lint } = require(fromSaSkills('scripts', 'shared', 'mermaid-check.js'));
@@ -328,21 +329,24 @@ ${institutional.length ? institutional.map((a) => adrEntry(a.id, 900, payloadDir
   const seamEdges = edges.filter((e) => e.up && e.down && (selectedSlugs.has(e.upSlug) || selectedSlugs.has(e.downSlug)));
   const couplingRows = (c) => { for (const t of couplingTables) { const iC = t.headers.findIndex((h) => /component|componente/i.test(h)); if (iC < 0) continue; const rs = t.rows.filter((r) => norm(cells(r)[iC] || '') === norm(c.name)); if (rs.length) return { t, rs }; } return null; };
   const boundary = (c, dir, other) => { if (!c.file_backed) return `_${c.name} is declared in its system's Containers table only — no descriptor file._ ${ND('no boundary rows')}`; const tb = commOf(c)[dir]; if (!tb) return ND(`${c.file} has no ${dir === 'outbound' ? 'Outbound' : 'Inbound'} communication table`); const rs = rowsWith(tb, [other.name]); return `From \`${c.file}\` § Communication Patterns (${dir === 'outbound' ? 'Outbound' : 'Inbound'}):\n\n${renderRows(tb, rs.length ? rs : tb.rows)}${rs.length ? '' : `\n\n_No row names ${other.name}; the whole table is shown._`}`; };
-  const seams = seamEdges.map((e) => { const key = `${e.upSlug}→${e.downSlug}`; const p = path.join(seamDir, `${key}.md`);
+  // one Interface Contract per pair, carrying every integration of the pair: the file is named by the pair, and a payload per
+  // edge left only the last one on disk (11.13.1). A pair with one integration keeps the payload it always had.
+  const pairs = new Map(); seamEdges.forEach((e) => { const k = `${e.upSlug}→${e.downSlug}`; if (!pairs.has(k)) pairs.set(k, []); pairs.get(k).push(e); });
+  const seams = [...pairs].map(([key, es]) => { const e = es[0], ids = es.map((x) => x.int.id), rows = ids.map((id) => inv && invRow(id)).filter(Boolean), noRow = ids.filter((id) => !(inv && invRow(id))); const p = path.join(seamDir, `${key}.md`);
     const blastRows = [e.up, e.down].map((c) => blastRow(c)).filter(Boolean); const cRows = [e.up, e.down].map((c) => couplingRows(c)).filter(Boolean);
     // Two provenances, and the order between them is the point. `edge`: the docs/05 row's own Related ADRs
     // (in the row's order — the author put the governing decision first) and the boundary rows' citations.
     // `endpoint`: the descriptors' header ADRs, filler for a thin list. The Interface Contract's Decision cell
     // is the FIRST edge ADR; through 8.27.0 the list was merged and sorted by number, so an interface created
     // by ADR-120 cited ADR-004 (the deployment framework) as its decision.
-    const edgeAdrs = [...new Set([...e.adrs, ...adrIds(boundary(e.up, 'outbound', e.down)), ...adrIds(boundary(e.down, 'inbound', e.up))])];
+    const edgeAdrs = [...new Set([...es.flatMap((x) => x.adrs), ...adrIds(boundary(e.up, 'outbound', e.down)), ...adrIds(boundary(e.down, 'inbound', e.up))])];
     const endpointAdrs = edgeAdrs.length < 3 ? [...new Set([...(e.up.related_adrs || []), ...(e.down.related_adrs || [])])].filter((id) => !edgeAdrs.includes(id)).sort((a, b) => adrNum(a) - adrNum(b)) : [];
     const relAdrs = [...edgeAdrs, ...endpointAdrs]; const provenance = (id) => (edgeAdrs.includes(id) ? 'edge' : 'endpoint');
-    const md = fm({ upstream: e.upSlug, downstream: e.downSlug, upstream_name: JSON.stringify(e.up.name), downstream_name: JSON.stringify(e.down.name), edge_id_in_ekonte: e.id, doc_language: lang, generation_date: today, design_language: GOVERNED ? 'governed' : 'fallback', ...(GOVERNED ? { interaction_label: JSON.stringify(interactionLabel(e)) } : {}) }) + `
+    const md = fm({ upstream: e.upSlug, downstream: e.downSlug, upstream_name: JSON.stringify(e.up.name), downstream_name: JSON.stringify(e.down.name), edge_id_in_ekonte: es.length > 1 ? es.map((x) => `${x.id} (${x.int.id})`).join(', ') : e.id, ...(es.length > 1 ? { integrations: ids } : {}), doc_language: lang, generation_date: today, design_language: GOVERNED ? 'governed' : 'fallback', ...(GOVERNED ? { interaction_label: JSON.stringify(interactionLabel(e)) } : {}) }) + `
 ## Integration Row <!-- SECTION: Integration Row -->
 
-${inv && invRow(e.int.id) ? renderRows(inv, [invRow(e.int.id)]) : ND(`no ${e.int.id} row in docs/05`)}
-${e.block ? `\n${e.block}\n` : ''}
+${[...(rows.length ? [renderRows(inv, rows)] : []), ...noRow.map((id) => ND(`no ${id} row in docs/05`))].join('\n\n')}
+${[...new Set(es.map((x) => x.block).filter(Boolean))].map((b) => `\n${b}\n`).join('')}
 ## Panel <!-- SECTION: Panel -->
 
 ${(() => { const a = nodeOf(e.up), b = nodeOf(e.down); [[e.up, a], [e.down, b]].forEach(([c, n]) => { if (graph && !n && !report.panels.unmatched_nodes.includes(c.name)) report.panels.unmatched_nodes.push(c.name); }); if (graph && a && b) { const r = route(a.id, b.id); return r ? cut(r, `${e.up.name} → ${e.down.name}${r.length > 2 ? ' (via ' + r.slice(1, -1).map((id) => graph.nodes[id].label).join(', ') + ')' : ''}`) : cut([a.id, b.id], `${e.up.name} → ${e.down.name} (no route drawn between them)`); } return graph ? ND(`the container diagram has no node labelled ${!a ? e.up.name : e.down.name}`) : cut([], ''); })()}
@@ -366,7 +370,7 @@ ${couplingFile ? `\n## Coupling Row <!-- SECTION: Coupling Row -->\n\n${cRows.le
 ## Related ADRs <!-- SECTION: Related ADRs -->
 
 ${relAdrs.length ? relAdrs.map((id) => adrEntry(id, 500, seamDir).replace(/^- (\S+) — /, `- $1 (${provenance(id)}) — `)).join('\n\n') : ND('no ADR cited by the docs/05 row, the boundary rows or the descriptors')}
-`; fs.writeFileSync(p, (md + rowLabels.payloadSection(['seam'], lang)).replace(/\n{3,}/g, '\n\n')); return { edge_key: key, edge: e, payload_path: p, related_adrs: relAdrs }; });
+`; fs.writeFileSync(p, (md + rowLabels.payloadSection(['seam'], lang)).replace(/\n{3,}/g, '\n\n')); return { edge_key: key, edge: e, edges: es, payload_path: p, related_adrs: relAdrs }; });
 
   // ---- component payloads
   const ASSETS = [[/graphql/i, 'api-service', ['graphql-sdl']], [/\bgrpc\b|protobuf|proto3/i, 'api-service', ['protobuf']], [/\bapi\b|\brest\b|service|endpoint|backend|bff/i, 'api-service', ['openapi']], [/gateway|edge|ingress|reverse proxy/i, 'api-service', ['openapi']], [/database|\bdb\b|data store|postgres|mysql|mongodb|cassandra|dynamodb|couchbase server|oracle|sql server/i, 'database', ['ddl']], [/redis|cache|elasticache|memcached|valkey|keydb/i, 'cache', ['redis']], [/kubernetes|k8s|deployment|\bpod\b|\baks\b|\beks\b|\bgke\b|openshift|\becs\b|fargate|container|docker/i, 'k8s-workload', []], [/consumer|producer|queue|topic|event|message|kafka|rabbitmq|\bsqs\b|\bsns\b|eventbridge|pub\/sub|\bnats\b/i, 'message-consumer', ['asyncapi']], [/cronjob|\bcron\b|scheduled|batch|scheduler/i, 'scheduled-job', []], [/library|\bsdk\b|utility|config|documentation|schema-only/i, 'skip', []]];
@@ -486,7 +490,7 @@ ${b.length ? `${latencyFile ? `Source: \`${rel(root, latencyFile)}\`` : `Source:
 
 ## Seams incident on this component <!-- SECTION: Seams -->
 
-${incident.length ? incident.map((s) => `- ../interfaces/${s.edge_key}.md   ← ${s.edge.downSlug === c.slug ? 'inbound' : 'outbound'} (${s.edge.int.id}, ${s.edge.id})`).join('\n') : uncontracted(c).length ? '' : ND('no docs/05 edge has this component as an endpoint')}
+${incident.length ? incident.map((s) => `- ../interfaces/${s.edge_key}.md   ← ${s.edge.downSlug === c.slug ? 'inbound' : 'outbound'} (${s.edges.map((x) => `${x.int.id}, ${x.id}`).join('; ')})`).join('\n') : uncontracted(c).length ? '' : ND('no docs/05 edge has this component as an endpoint')}
 ${uncontracted(c).length ? `\n**Interfaces without an Interface Contract** — the other end is no component of this architecture, so no contract is written; § 2 lists each one, pending, and it fails closed:\n\n${uncontracted(c).map((e) => { const inb = !!(e.down && e.down.slug === c.slug); const pending = undecidedSides.has(`${e.int.id}:${inb ? 'from' : 'to'}`);
   return `- ${e.int.id}   ← ${inb ? `inbound, from ${plain(e.int.from)}` : `outbound, to ${plain(e.int.to)}`} · ${plain(e.int.protocol || 'Not documented')}${pending ? ' — the other end is undecided: the judge\'s worksheet is pending, and a contract may follow once it is answered' : ''}`; }).join('\n')}\n` : ''}
 ## Panel <!-- SECTION: Panel -->
@@ -522,7 +526,11 @@ ${relAdrs.length ? relAdrs.map((id) => adrEntry(id, 500, payloadDir)).join('\n\n
   const result = { status: report.status, payload_dir: payloadDir, generation_date: today, doc_language: lang, shared_docs_read: report.read.shared_docs.length, analyses_read: report.read.analyses.length, institutional_adrs_read: report.read.institutional_adrs, warnings: report.warnings, edge_cross_check_warnings: report.edge_cross_check_warnings, unresolved_endpoints: report.unresolved_endpoints, undecided_endpoints: report.undecided_endpoints, endpoint_review: report.endpoint_review,
     panels: report.panels,
     run: { ekonte_payload_path: runPath, settei_payload_path: runPath, ekonte_payload_hash: runHash, settei_payload_hash: runHash, ekonte_decision: ek.decision, settei_decision: st.decision, ekonte_reason: ek.reason, settei_reason: st.reason },
-    seams: seams.map((s) => { const h = hashPayload(s.payload_path, templateVersion); const d = decide({ section: 'seams', edgeKey: s.edge_key, payloadHash: h, outputFileAbsPath: path.join(handoffsDir, 'interfaces', `${s.edge_key}.md`) }); return { edge_key: s.edge_key, edge_id: s.edge.id, integration: s.edge.int.id, payload_path: s.payload_path, payload_hash: h, decision: d.decision, reason: d.reason, seam_file_rel: `interfaces/${s.edge_key}.md`, related_adrs: s.related_adrs }; }),
+    seams: seams.map((s) => { const h = hashPayload(s.payload_path, templateVersion); const d = decide({ section: 'seams', edgeKey: s.edge_key, payloadHash: h, outputFileAbsPath: path.join(handoffsDir, 'interfaces', `${s.edge_key}.md`) });
+      // a contract written before the pair's integrations were gathered covers one of them: written whole again, never kept or edited
+      const out = path.join(handoffsDir, 'interfaces', `${s.edge_key}.md`), lost = exists(out) ? missingIntegrations(read(out), s.edges.map((x) => x.int.id)) : [];
+      if (lost.length && !opts.baseline) { d.decision = 'REGEN'; d.reason = `the contract does not carry ${lost.join(', ')}`; }
+      return { edge_key: s.edge_key, edge_id: s.edges.map((x) => x.id).join(', '), integration: s.edges.map((x) => x.int.id).join(', '), payload_path: s.payload_path, payload_hash: h, decision: d.decision, reason: d.reason, seam_file_rel: `interfaces/${s.edge_key}.md`, related_adrs: s.related_adrs }; }),
     cut_sheets: cutSheets.map((x) => { const h = hashPayload(x.payload_path, templateVersion); const nn = String(x.c.index || '').split('.').pop().padStart(2, '0'); const f = `components/${nn}-${x.c.slug}.md`; const d = decide({ section: 'cut_sheets', slug: x.c.slug, payloadHash: h, outputFileAbsPath: path.join(handoffsDir, f) }); return { slug: x.c.slug, name: x.c.name, component_index_position: x.c.index, payload_path: x.payload_path, payload_hash: h, decision: d.decision, reason: d.reason, asset_types: x.asset_types, asset_hints_override: x.hint, doc_language: lang, cut_sheet_file_rel: f, component_version: x.c.component_version || '1.0.0', seams_incident: x.incident }; }) };
   // edit mode (kit-edit.js, 10.9.0): a REGEN part that exists is edited against the delta of its sources since the release it
   // was written at — never rewritten in other words; a part whose re-cut payload did not move is kept

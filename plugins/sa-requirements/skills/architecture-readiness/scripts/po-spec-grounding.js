@@ -29,10 +29,10 @@ const SPEC = {
 };
 const FIGURE = /\d+(?:[.,:]\d+)*/g, NAME = /\b(?:[A-Z][A-Z0-9]{1,}(?:[-/][A-Z0-9]+)*|[A-Z]+[a-z]+[A-Z]\w*)\b/g;
 // the document's own ids and the words every spec uses are nobody's facts
-const OURS = /^(?:UC|US|OBJ|KPI|KPIS|ROI|PO|NPS|CSAT|ID|IDS|URL|PDF|SMS|FAQ|MVP|SLA|SLAS|P\d+|Q[1-4]|H[12]|AND|OR|NOT|IF)$/;
+const OURS = /^(?:UC|CU|US|HU|OBJ|KPI|KPIS|ROI|PO|NPS|CSAT|ID|IDS|URL|PDF|SMS|FAQ|MVP|SLA|SLAS|P\d+|Q[1-4]|H[12]|AND|OR|NOT|IF)$/;
 const num = (x) => x.replace(/^0+(?=\d)/, '').replace(/[.,](?=\d{3}(?!\d))/g, '').replace(',', '.');
 function figuresOf(text) {
-  const t = String(text).replace(/\b(?:UC|US|OBJ|KPI|IS|AC|M|O)-?\d+\b/gi, ' ').replace(/^\s*(?:goal|kpi|metric|story|journey|phase|use case|objetivo|m[ée]trica|historia|fase|caso de uso)\s+\d+\b/gim, ' ');
+  const t = String(text).replace(/\b(?:UC|CU|US|HU|OBJ|KPI|IS|AC|M|O)-?\d+\b/gi, ' ').replace(/^\s*(?:goal|kpi|metric|story|journey|phase|use case|objetivo|m[ée]trica|historia|fase|caso de uso)\s+\d+\b/gim, ' ');
   return [...new Set((t.match(FIGURE) || []).map(num))];
 }
 const NUMBER_WORD = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, twelve: 12, uno: 1, una: 1, un: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, doce: 12 };

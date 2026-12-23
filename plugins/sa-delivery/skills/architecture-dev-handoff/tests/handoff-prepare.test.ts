@@ -74,7 +74,7 @@ describe("handoff-prepare", () => {
     expect(r.report.undecided_endpoints[1]).toMatch(/^I-04 downstream "Fraud Screen" — undecided/);
     expect(r.result.undecided_endpoints).toEqual(r.report.undecided_endpoints);
     expect(r.result.panels.undecided_labels).toEqual(['"Fraud Screen"']);   // the external node's label names no component exactly — the judge's, pending
-    expect(r.result.panels.worksheet).toMatch(/resolve-name\.worksheet\.md$/);
+    expect(r.result.panels.worksheet).toMatch(/resolve-name\.[0-9a-f]{8}\.worksheet\.md$/);   // its own sheet: the endpoints' one is still open
     // no latency analysis: the docs/04 budget tables stand in, flagged as documented targets
     expect(run).toMatch(/## Latency Budget <!-- SECTION: Latency Budget -->\n\n\[NOT DOCUMENTED — no analysis\/LATENCY_BUDGET-\*\.md; run \/sa-analysis:architecture-analysis latency-budget\]\n\nBudgets declared in `docs\/04-data-flow-patterns\.md` § Latency budget breakdown[^\n]*\n\n\| Hop \| Budget \|/);
     expect(run).toMatch(/## Blast Radius <!-- SECTION: Blast Radius -->\n\nSource: `analysis\/BLAST_RADIUS-2026-09-01\.md`\.\n\n### High-Blast Components\n\n\| # \| Component \| Tier \| Direct Consumers \| Cascade Risk \|\n\|[-|]+\n\| B1 \| `Hub API`/);
@@ -112,6 +112,28 @@ describe("handoff-prepare", () => {
     expect(rd(r.result.seams[1].payload_path)).toMatch(/## Boundaries Downstream <!-- SECTION: Boundaries Downstream -->\n\n\[NOT DOCUMENTED — docs\/components\/order-desk\/03-order-db\.md has no Inbound communication table\]/);
     // cross-check: the hub's Outbound table does not name Order DB
     expect(r.report.edge_cross_check_warnings).toEqual(["⚠ blast-radius stale: docs/05 has edge web-app→hub-api (I-01) but analysis/BLAST_RADIUS-2026-09-01.md fan-out for Web App does not list Hub API. Rerun /sa-analysis:architecture-analysis blast-radius.", "⚠ boundary mismatch: docs/05 has edge hub-api→order-db (I-02) but docs/components/order-desk/02-hub-api.md does not list Order DB in its Outbound table."]);
+  });
+
+  test("a pair with several integrations: one payload carrying all of them, and a contract that covers only one is written again", async () => {
+    const f = "docs/05-integration-points.md", src = rd(join(TMP, f));
+    try {
+      w(f, src.replace("| I-03 |", "| I-06 | `Web App` | `Hub API` | WebSocket | Event | Internal |\n| I-03 |").replace("**I-02 — Persist", "**I-06 — Order status push**\n\nThe hub pushes each status, per [ADR-101](../adr/ADR-101-x.md).\n\n**I-02 — Persist"));
+      const r = await prepare(TMP, { components: "hub-api", date: "2026-09-08" });
+      const pair = r.result.seams.filter((s: any) => s.edge_key === "web-app→hub-api"); expect(pair).toHaveLength(1);
+      expect(new Set(r.result.seams.map((s: any) => s.payload_path)).size).toBe(r.result.seams.length);
+      expect(pair[0]).toMatchObject({ integration: "I-01, I-06", decision: "REGEN" });
+      const p = rd(pair[0].payload_path);
+      expect(p).toMatch(/edge_id_in_ekonte: E-01 \(I-01\), E-\d+ \(I-06\)\nintegrations: \[I-01, I-06\]\n/);
+      for (const x of ["| I-01 | `Web App`", "| I-06 | `Web App`", "The web app submits an order", "The hub pushes each status"]) expect(p).toContain(x);
+      expect(pair[0].related_adrs.slice(0, 2)).toEqual(["ADR-102", "ADR-101"]);
+      expect(rd(r.result.cut_sheets[0].payload_path)).toMatch(/web-app→hub-api\.md   ← inbound \(I-01, E-01; I-06, E-\d+\)/);
+      const contract = (cell: string) => w("handoffs/interfaces/web-app→hub-api.md", `# X\n\n## Interaction <!-- SECTION: Interaction -->\n\n| Aspect | Value |\n|---|---|\n| Transport | ${cell} |\n`);
+      const again = async () => (await prepare(TMP, { components: "hub-api", date: "2026-09-08" })).result.seams.find((s: any) => s.edge_key === "web-app→hub-api");
+      w("handoffs/.manifest.json", JSON.stringify({ version: "4", generator: "sa-skills:architecture-dev-handoff", generator_version: "8.23.0", run: null, cut_sheets: {},
+        seams: { "web-app→hub-api": { payload_hash: pair[0].payload_hash, template_version: TEMPLATE_VERSION, schema_version: SCHEMA_VERSION, seam_file: pair[0].seam_file_rel, related_adrs: [], generated: "2026-09-08" } } }));
+      contract("I-06: WebSocket"); expect(await again()).toMatchObject({ decision: "REGEN", reason: "the contract does not carry I-01" });
+      contract("I-01: HTTPS/JSON<br>I-06: WebSocket"); expect(await again()).toMatchObject({ decision: "SKIP" });
+    } finally { rmSync(join(TMP, "handoffs"), { recursive: true, force: true }); w(f, src); }
   });
 
   test("component payloads: frontmatter from the descriptor, asset types by keyword or by the Asset Hints override, the raw file, the derived sections, only L2 descriptors are accepted", async () => {
@@ -229,7 +251,7 @@ describe("handoff-prepare", () => {
     expect(out).toMatch(/\n  cut_sheets:\n    - slug: hub-api\n[\s\S]*      asset_types: \[openapi, asyncapi, c4-descriptor\]\n      asset_hints_override: true\n      doc_language: en\n      cut_sheet_file_rel: components\/02-hub-api\.md\n      component_version: 1\.0\.0/);
     const err = r.stderr.toString();
     expect(err).toMatch(/^Payloads: [^\n]*_run\.md \(\d+ KB\), 2 seam\(s\), 1 component payload\(s\); 4 shared docs, 2 analyses, 1 institutional ADRs, 3 descriptors read\nEdges: 4 active \(1 async\) — 2 endpoint\(s\) UNDECIDED \(no seam until the judge answers\): I-03 upstream "Order Events topic"/);
-    expect(err).toMatch(/\nPanels: [^\n]* — 1 node label\(s\) UNDECIDED \("Fraud Screen"; answer [^\n]*resolve-name\.worksheet\.md and re-run\)\n/);
+    expect(err).toMatch(/\nPanels: [^\n]* — 1 node label\(s\) UNDECIDED \("Fraud Screen"; answer [^\n]*resolve-name\.[0-9a-f]{8}\.worksheet\.md and re-run\)\n/);
     expect(out).toMatch(/\n  unresolved_endpoints: \[\]\n  undecided_endpoints:\n    - "I-03 upstream/);
     expect(err).toMatch(/\nDecisions: Runtime View REGEN/);
     expect(err).not.toMatch(/[Cc]ompliance/);

@@ -97,6 +97,12 @@ const fakeJudge = (byText: Record<string, { choice: string; confidence?: number 
 });
 
 describe("stage 1 — statements", () => {
+  test("a story's goal and its criteria, on one line or several, emphasized or not, at the line they are written", () => {
+    const spec = (b: string) => `# Spec\n\n## 5. User Stories <!-- SECTION: User Stories -->\n\n${b}\n`;
+    const got = (b: string) => C.extract(spec(b)).statements.map((s: any) => [s.line, s.text]);
+    expect(got("#### HU-01: Ver\n\n**Como** agente **quiero** ver los pedidos **para** ayudar.\n\n**Criterios de aceptación**:\n\n- **Dado** un pedido, **entonces** se muestra.\n\n**Prioridad**: Alta")).toEqual([[7, "quiero ver los pedidos para ayudar."], [11, "Dado un pedido, entonces se muestra."]]);
+    expect(got("#### Story 1: See\n\nAs a clerk,\nI want to see the orders,\nSo that I can help.\n\n**Acceptance Criteria:**\n- [ ] Shown in 2 seconds.\n\n**Notes**: none")).toEqual([[8, "I want to see the orders,"], [12, "Shown in 2 seconds."]]);
+  });
   test("a use case splits into its parts; Out of Scope, Aspirations and the appendix hold no requirement", () => {
     const ex = C.extract(SPEC);
     const where = ex.statements.map((s: any) => s.where);

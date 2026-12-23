@@ -31,6 +31,14 @@ describe("the score", () => {
     const fixed = await run(CLEAN, (s: any) => ({ p: 0.9, quote: s.note ? firstWords(s.text) : "words nobody ever wrote there", by: "agent" }));
     expect(fixed.total).toBe(all.total);
   });
+  test("a story counts whatever its id prefix, its language and its emphasis", async () => {
+    const story = async (body: string) => { const r = await run(`${CLEAN.split(/^## 5\./m)[0]}## 5. User Stories <!-- SECTION: User Stories -->\n\n${body}\n`, () => ({ p: 0.1, by: "agent" })); return r.sections.find((s: any) => s.n === 5).completeness; };
+    const es = (a: string, b: string, c: string) => `${a} agente ${b} ver los pedidos ${c} atender al cliente.\n\n**Criterios de aceptación**:\n\n- **Dado** un pedido, **entonces** se muestra.\n\n**Prioridad**: Alta`;
+    const en = (a: string, b: string, c: string) => `${a} clerk ${b} to see the orders ${c} I can help.\n\n**Acceptance Criteria:**\n- Shown in 2 seconds.\n\n**Priority**: Must Have`;
+    for (const body of [`#### HU-01: Ver pedidos\n\n${es("**Como**", "**quiero**", "**para**")}`, `#### HU-01: Ver pedidos\n\n${es("Como", "quiero", "para")}`, `#### Ver pedidos\n\n${es("**Como**", "**quiero**", "**para**")}`,
+      `#### US-01: See orders\n\n${en("**As a**", "**I want**", "**so that**")}`, `#### Story 1: See orders\n\n${en("As a", "I want", "so that")}`]) expect(await story(body)).toBe(100);
+    expect(await story("#### Pedidos\n\nComo se indica arriba, hay pedidos.")).toBe(0);
+  });
   test("what is not stated is worth 0 and is listed with its worth and its question; the total is arithmetic", async () => {
     const r = await run(CLEAN, () => ({ p: 0.1, by: "agent" }));
     const four = r.sections.find((s: any) => s.n === 4); expect(four.completeness).toBe(90);   // counted by code: two of five use cases state no alternative flow
